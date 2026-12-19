@@ -11,3 +11,9 @@ $code=$LASTEXITCODE
 Get-Content $log -Tail 14
 if($code){exit $code}
 if(!(Test-Path "$dir\Saved\StagedBuilds\Windows\ToyWeapons.exe")){throw 'No staged game.'}
+$manifest=(Get-Content "$dir\Saved\StagedBuilds\Windows\Manifest_UFSFiles_Win64.txt" | ForEach-Object {($_ -split "`t")[0].Replace('\','/')})
+$art=Get-ChildItem "$dir\Content\Illuminations" -File -Filter *.png
+foreach($image in $art){
+    if("ToyWeapons/Content/Illuminations/$($image.Name)" -notin $manifest){throw "Missing runtime art $($image.Name). Update ToyWeapons.Build.cs and rebuild Shipping."}
+}
+Write-Host "Verified all $($art.Count) runtime textures in the staged manifest."
