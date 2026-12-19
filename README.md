@@ -19,6 +19,8 @@ Press **1** within 18 simulation seconds to give Luma its first fire while the e
 
 Hover a card to preview the immediate outcome. Compare the changes in followers, then press Tab to check the same card on the other world. Pause to consider a card. Commands still resolve while time is stopped. Observe the target and the fire danger at top left. See GAME_DESIGN.md for detailed rules.
 
+The flame above the unlit hearth matches First Fire. The drop above a burning hearth points to Sweet Rain when it can still be played. The frame around a card is a suggestion. Other legal cards remain available. A lit hearth adds one food per grain delivery up to storage capacity.
+
 ## Build and verify
 
 From Windows PowerShell at the project root, use the following commands. Close the running game before relinking.

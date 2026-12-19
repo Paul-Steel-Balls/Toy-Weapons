@@ -10,6 +10,10 @@ A moving celestial miniature should reward a closer look. Carry one visual idea 
 - Preserve the hood, dark face, bright eyes, petal ears and springing seed. Lead a glance with the eyes, shift weight before a turn, plant a foot under the load. Let friends answer each other. Distinguish grain from timber in silhouette.
 - Keep the portrait face clear through turns. Use camera placement first and local cutaways for remaining obstructions. Keep skin, eyes and fire cores legible across day and night.
 
+## Reading work at a glance
+
+Frame the face and both hands. A shallow basket with upright millet should read differently from three horizontal logs bound in two places. The hearth needs a visible stone rim, split colors in the flames and room for faces on both sides. In the opening and rescue, echo the usable card picture above the hearth. Gold edges mark a suggested action. Retain separate hood meanings for allegiance.
+
 ## Cards and interventions
 
 Use indigo grounds, engraved borders, a single symbolic scene and a reserved cost medallion. Match the gesture of a card to its effect in the world. Rain falls through turquoise arcs. A violet crescent closes around a protected town. Telegraph an unsafe gift before play and leave a readable consequence after the light fades.

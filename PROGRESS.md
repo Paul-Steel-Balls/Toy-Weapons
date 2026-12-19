@@ -67,3 +67,11 @@ The six new production documents and AGENTS links are in place. Tools/Continuity
 Game revision 183b900. UE 5.9 compiled. Eleven policies, eight cues, five score scenes and twelve views passed on D3D11 RX 7700 XT. Reviewed all views. Improve the rear portrait of Pip next.
 
 Compared level-raised mono excerpts from the Unreal master before and after softening the busy fire crackle. Sustained harmony fills the gaps and the mature town adds a distinct plucked response. The final stereo 48 kHz master lasted 52.01 seconds, peak 2654/32767, intentional mute 2.01 seconds. No physical listening or real-time frame-rate claim.
+
+## Checkpoint 11 - first light
+
+Game c4afc4c compiled and linked with the UE 5.9 wrapper. Eleven policies retained both wins. Eight signal and five music settings passed, as did rain expiry, last turn, no power and shield checks. Verified sixteen 1440x900 scenes twice on D3D11 RX 7700 XT. The fixed offline stereo recording measured 52.01 s at 48 kHz, peak 2654/32767 with 2.01 s intentional mute. The plucked response is easier to distinguish than the two cultures by ear. Variable offscreen run recorded 29,508 tick samples, median 2.07 ms and p95 3.10 ms. Displayed performance, hardware listening, physical mouse and fresh-player testing remain open.
+
+The first follow adjustment still lost Pip on a rapid reversal. Easing the visible turn fixed the sampled shot. Moving loads forward made the two deliveries distinguishable at follow distance. Reviewed the paired first light, village, Pip, timber, grain, spent rain and wildfire shots against Checkpoint 10. Ran the older renderer with the extra test scenes in isolation. Concurrent editors contested a local listener, so repeated the comparison alone without errors. Run capture sessions serially.
+
+The local review in Saved/DirectorReview/FirstLight.html compares seven pairs and links the recorded mix. Five representative lines fell from 36 to 18 words excluding number keys, bonuses and timers. This was a focused pass on the opening and rescue. The rest of the interface still needs review.

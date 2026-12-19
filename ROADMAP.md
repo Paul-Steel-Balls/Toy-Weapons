@@ -2,11 +2,11 @@
 
 ## Current handoff
 
-Checkpoint 06 was published as a881ea2. The restart is complete and the GitHub push was verified. Local ZIP checkpoints contain source, executable editor module, art, guides and captures. It still requires the matching Unreal 5.9.0 installation.
+See HANDOFF.md for the tested revision and next action. Local ZIP checkpoints contain source, executable editor module, art, guides and captures. It still requires the matching Unreal 5.9.0 installation.
 
 ## Implemented and tested
 
-Two cultures, nine views, named people and friends, dedicated timber routes, farms, lantern houses, galleries, observatory, Herald turns, five cards, committed omens, fire rescue and Moon Veil. Both Concord and Invention remain viable in eleven simulated policies. Verification covers the fire, street camera, rescue and ward through player input. Twelve captures include both worlds under Moon Veil, a Concord ending and a paused preview after restart.
+Two cultures, named people and friends, dedicated timber routes, farms, lantern houses, galleries, observatory, Herald turns, five cards, committed omens, fire rescue and Moon Veil. Both Concord and Invention remain viable in eleven simulated policies. Verification covers the fire, street camera, rescue and ward through player input. Sixteen captures include the double shield, Concord, restart, two wildfire decisions and two worker routes. The first gift and rescue cues pair a picture in the world with the card in hand.
 
 ## Next development loop
 

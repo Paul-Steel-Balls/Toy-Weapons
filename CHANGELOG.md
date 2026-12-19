@@ -2,6 +2,7 @@
 
 Newest first. See PROGRESS.md for validation evidence and DECISIONS.md for reasoning.
 
+- **11** `c4afc4c` First light, staggered reactions, face tracking, visible cargo and playable rescue hints. Four added test scenes.
 - **10** `183b900` Adaptive theme, ambient wind, rain and embers, full mute and offline mixer review.
 - **09** `c06ebe0` Permanent restart protocol, production standards, asset provenance and continuity checks.
 - **08** `a94902b` Immediate card forecasts, both Concord thresholds, double-shield guidance and restart coverage.

@@ -2,6 +2,10 @@
 
 These are production targets. A checkpoint records actual results and untested areas. A passing build alone never establishes player quality.
 
+## Juice Pass for player-facing text
+
+Review one decision at a time. Start with the world and match the cue to the action in hand. Keep short prompts to one idea, ideally six words or fewer. Leave exact costs, deadlines, consequences and exceptions available for inspection. Test unavailable actions and wrong-world states. Keep a paired capture and record how much copy changed, with the counting scope. Check with a new player who skips the guide.
+
 ## Review rhythm
 
 Every gameplay or content milestone, run the README checks, inspect fresh captures and play the affected path where possible. Compare before and after at the same scale. Review the mix for any sound or timing change. At each major transition play a whole duel from a cold start, including a loss and restart. Log hardware, conditions, observations and the next fix in PROGRESS.md. Track unresolved defects in KNOWN_ISSUES.md. Mark unavailable physical checks pending.

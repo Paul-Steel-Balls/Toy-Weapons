@@ -6,6 +6,8 @@ Start with AGENTS.md and HANDOFF.md. Git excludes editor binaries, caches and ca
 
 Review the working tree and target branch. Test code and inspect fresh output before committing. Record the tested game commit in HANDOFF.md after the code commit, then commit the updated handoff separately so no file must contain its own commit hash. Use Tools/Continuity.ps1 to compare game paths with the recorded revision. For documentation-only work keep the last tested game hash. Push verified commits to origin/main and compare git rev-parse HEAD with git ls-remote origin refs/heads/main. A verified local ZIP via Tools/Checkpoint.ps1 is the fallback. A source-only clone needs fresh captures before archiving.
 
+Checkpoint 11 extends the capture after the mix recording with SpentRain, Wildfire, Grain and Timber. The extra scenes use paused snapshots from the rules. Run captures serially. The fixed recording ends at the original restart. Use both timing modes for portraits. Keep review media under Saved.
+
 Checkpoint 08 adds DoubleVeil.png, Concord.png and Forecast.png to the capture run. Card previews run play on a copy of the live duel. Keep immediate outcomes in the rules layer and do not simulate future ticks on hover.
 
 Checkpoint 07 adds crowd spacing. Route coordinates drive gameplay. Use drawX and drawY for the rendered positions, portrait tracking and cutaways. The approved Git workflow succeeded after restart. Keep using the live branch check below.
