@@ -6,7 +6,8 @@ All paths below are relative to the project. The project scripts and synthesis a
 | --- | --- | --- |
 | 0.png, 1.png, 2.png, 3.png, 4.png | Original seeded illustration code in Tools/Illuminate.ps1 | Run in fresh Windows PowerShell. Order is First Fire, Sweet Rain, Star Compass, The Chorus, Moon Veil. |
 | Sky.png, Halo.png, Sun.png | Original procedural panorama and glow textures in Tools/Sky.ps1 | Run separately. Inspect sky seams and solar exposure. |
-| M_Firmament.uasset, M_Lantern.uasset | Project material graphs from Tools/Materials.py with Unreal nodes and engine default texture | Tools/Bake.ps1 creates missing graphs and preserves existing ones. |
+| M_Firmament.uasset, M_Lantern.uasset, M_Relief.uasset | Project material graphs from Tools/Materials.py with Unreal nodes and engine default texture | Tools/Bake.ps1 creates missing graphs and preserves existing ones. |
+| Globe relief, procedural coastlines and enamel panels | Original mesh and texture generation in Source/ToyWeapons/Maker.cpp | Unreal ProceduralMeshComponent, vertex colors and M_Relief. Panels are generated at runtime. |
 | Citizens, houses, landscapes, orbits and effects | Original instancing and animation in Source/ToyWeapons/Maker.cpp | Engine BasicShapes meshes, default shape material and HUD font are Unreal dependencies. Keep engine content under its applicable engine terms. |
 | Seed theme and local ambience | Original composition and synthesis in Source/ToyWeapons/SeedSong.h | 24 kHz mono stream. Eight bars, two answers, plucked and bell layers, wind, crackle and rain. Saved/ToyMix.wav is a generated Unreal master for review only. |
 | Eight two-second signals | Original 24 kHz mono synthesis in Source/ToyWeapons/Glass.h | No samples. Fire, rain, compass, chorus, Herald, Vesper, warning and veil. Tests/Rules.cpp renders signals in memory. |

@@ -18,4 +18,6 @@ Frame the face and both hands. A shallow basket with upright millet should read 
 
 Use indigo grounds, engraved borders, a single symbolic scene and a reserved cost medallion. Match the gesture of a card to its effect in the world. Rain falls through turquoise arcs. A violet crescent closes around a protected town. Telegraph an unsafe gift before play and leave a readable consequence after the light fades.
 
-Current meshes are instanced engine primitives. Use original modeled assets as the visual language matures. Record replacements and their editable sources in ASSET_REGISTRY.md.
+A raised village overlooks moving falls and a sculpted shoreline. Keep the village quiet enough to read individual workers. The key light leads the cool fills in forward shading throughout the day. Reserve gold for actionable prompts and keep shortcuts off the play surface until requested.
+
+Terrain uses a procedural mesh. Most town and citizen meshes are instanced engine primitives. Use original modeled assets as the visual language matures. Record replacements and their editable sources in ASSET_REGISTRY.md.

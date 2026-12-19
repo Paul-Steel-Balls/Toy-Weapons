@@ -1,27 +1,37 @@
 # Toy Weapons | The Last Seed
 
-Double-click **Play Toy Weapons.cmd** on this Windows machine. It runs the game through Unreal Engine 5.9 in a window. The editor module in Binaries/Win64 is specific to this installation. Allow time for shader compilation on the first launch.
+[Download the Windows playtest (248 MB)](https://github.com/Paul-Steel-Balls/Toy-Weapons/releases/download/playtest-12/ToyWeapons-Windows-12.zip)
 
-## First orbit
+1. Sign into GitHub with access to this private project.
+2. Choose **Extract All** on the ZIP.
+3. Open **ToyWeapons.exe** and choose **Learn as you play**.
 
-Press **1** within 18 simulation seconds to give Luma its first fire while the earth is damp. Press **B** to meet the people by the flames, **P** to see the town from orbit and **O** to see the two worlds. Switch to Sable with **Tab**. Use **4** to win followers there. Press **5** to shield the selected world from both Makers' card conversions until the next Herald return. The Herald returns every 30 simulation seconds, refreshing all cards and restoring power to three.
+Click the glowing fire card. Take your time. The game waits for you.
+
+<details>
+<summary>Controls and rules</summary>
+
+The lesson continues into the same match. You can skip it or choose **Start a match** to play freely. Use **Help & options** for the two ways to win. Hover a card to see what it will change on the selected world. You can play cards while paused.
 
 | Input | Action |
 | --- | --- |
-| Click a card or use 1 through 5 | Give it to the world named at top left |
-| Tab | Switch between Luma and Sable |
-| Mouse wheel or O / P / V / B | System, planet, village, hearth |
-| A / D | Orbit the settlement |
-| C / V | Follow the next person or leave follow mode |
-| G / M | Open the rules and pause time, or toggle all game audio |
-| Space / F | Pause time or toggle triple speed |
-| H / R / Esc | Hide interface, restart duel, quit |
+| Click or 1 through 5 | Play a card |
+| Tab | Switch worlds |
+| Wheel or O / P / V / B | Sky, planet, village, hearth |
+| A / D | Orbit |
+| C / V | Follow a citizen or leave follow mode |
+| G or Esc during play | Goals, shortcuts, main menu and quit |
+| M | Sound |
+| Space / F | Pause or change speed |
+| H / R | Hide interface or restart |
 
-Hover a card to preview the immediate outcome. Compare the changes in followers, then press Tab to check the same card on the other world. Pause to consider a card. Commands still resolve while time is stopped. Observe the target and the fire danger at top left. See GAME_DESIGN.md for detailed rules.
+See [game rules](GAME_DESIGN.md) for exact effects and scoring.
 
-The flame above the unlit hearth matches First Fire. The drop above a burning hearth points to Sweet Rain when it can still be played. The frame around a card is a suggestion. Other legal cards remain available. A lit hearth adds one food per grain delivery up to storage capacity.
+</details>
 
 ## Build and verify
+
+For local development, **Play Toy Weapons.cmd** runs through the installed editor after a build. The download above runs independently of Unreal Editor.
 
 From Windows PowerShell at the project root, use the following commands. Close the running game before relinking.
 
@@ -37,6 +47,6 @@ The launcher looks up 5.9 in the current user's Unreal Engine Builds registry ke
 
 For an audio pass, use `.\Tools\Play.ps1 -Capture -Mix` instead of silent capture. Run `.\Tools\Verify.ps1` and `.\Tools\VerifyMix.ps1`. The offline Unreal master is Saved/ToyMix.wav. Check the first gift, the intentional two-second mute near 14 seconds, the return to orbit, both cultures and restart. Listen separately on real hardware. Run `.\Tools\Continuity.ps1` after updating HANDOFF.md for the verified revision.
 
-Tools/Illuminate.ps1 and Tools/Sky.ps1 regenerate original art with Windows PowerShell and System.Drawing. Run each in a fresh PowerShell session. Tools/Bake.ps1 runs Tools/Materials.py through the installed Unreal Python commandlet. It creates any missing lantern and sky materials. No regeneration is needed to play.
+Tools/Illuminate.ps1 and Tools/Sky.ps1 regenerate original art with Windows PowerShell and System.Drawing. Run each in a fresh PowerShell session. Tools/Bake.ps1 runs Tools/Materials.py through the installed Unreal Python commandlet. It creates missing lantern, sky and terrain materials. No regeneration is needed to play.
 
 AGENTS.md preserves the owner's brief and development directive. Check PROGRESS.md before resuming work.

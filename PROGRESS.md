@@ -1,5 +1,15 @@
 # Progress | 2026-12-19
 
+## Checkpoint 12 - the playable Windows duel
+
+Game da81110 passed the editor and Shipping builds. Eleven match policies, eight cue tests and five score settings passed. The stereo mixer check covered 52.01 seconds at 48 kHz including 2.01 seconds muted. The 1440x900 editor capture on the RX 7700 XT exercised lesson targets, a blocked card, a Vesper Concord finish and replay. All 23 scene checks passed with screen messages enabled. The reported competing directional lights warning was absent. Primary and fill priorities are 3, 2 and 1.
+
+Compared Village and Planet against Saved/Pass12/Before. The two old corner shortcuts listed 14 commands. The guided opening shows just Skip lesson in those corners. The nine action hints run from two to five words, counting 300 as one. The world marker and matching card carry the first step. Inspect legibility of small secondary text and how quickly people notice a rival threat when the lesson lets go.
+
+The 248,215,350-byte ZIP verified all 20 extracted files against the stage. The extracted launcher exited successfully with 23 images each at 1280x720, 1440x900 and 1920x1080. Reviewed title, guided steps, hover, warnings, results and the new planetary relief across these sets. The packaging test was offscreen and silent. Physical input, speaker balance, presented performance, fresh-player comprehension and the laptop remain unverified.
+
+Windows ZIP SHA-256 `9cf350aaa483fd8341f231fc4f90adc7c255f8617c220cdbf416aff664f2cf23`.
+
 ## Playable checkpoint 01 - The Last Seed
 
 Use Play Toy Weapons.cmd. This is a Windows editor-hosted game for the verified local UE 5.9.0 installation. All game code, guides, source art generators and assets are in the workspace.

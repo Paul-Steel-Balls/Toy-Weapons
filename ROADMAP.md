@@ -2,19 +2,19 @@
 
 ## Current handoff
 
-See HANDOFF.md for the tested revision and next action. Local ZIP checkpoints contain source, executable editor module, art, guides and captures. It still requires the matching Unreal 5.9.0 installation.
+See HANDOFF.md for the tested revision and next action. Download the standalone Windows game from the private release. Developer recovery ZIPs still require the matching Unreal 5.9.0 installation.
 
 ## Implemented and tested
 
-Two cultures, named people and friends, dedicated timber routes, farms, lantern houses, galleries, observatory, Herald turns, five cards, committed omens, fire rescue and Moon Veil. Both Concord and Invention remain viable in eleven simulated policies. Verification covers the fire, street camera, rescue and ward through player input. Sixteen captures include the double shield, Concord, restart, two wildfire decisions and two worker routes. The first gift and rescue cues pair a picture in the world with the card in hand.
+Two cultures, named people and friends, dedicated timber routes, farms, lantern houses, galleries, observatory, Herald turns, five cards, committed omens, fire rescue and Moon Veil. Both Concord and Invention remain viable in eleven simulated policies. Verification covers the fire, street camera, rescue and ward through player input. Twenty-three captures include the guided game, title, results, the double shield, Concord, restart, two wildfire decisions and two worker routes. The first gift and rescue cues pair a picture in the world with the card in hand.
 
 ## Next development loop
 
 1. Check branch, status and remote before each publication. Push verified milestones and retain local ZIPs if blocked.
 2. Exercise interactive controls, mouse hover, chimes and the actual displayed frame rate on the RX 7700 XT. Silent offscreen timings only measure tick deltas.
 3. Test multiple walking routes and camera angles under crowding. Check the new shoulder spacing and greeting gestures in motion. Verify character visibility near towers and farms.
-4. Add neighborhood-led civic projects with distinct silhouettes and strategic tradeoffs. Improve the ground terrain, sky transitions and planetary coastlines. Assess Blender availability.
-5. Inspect the HUD at additional resolutions. Add save and replay support. Evaluate packaging including non-asset PNG dependencies.
+4. Add neighborhood-led civic projects with distinct silhouettes and strategic tradeoffs. Improve the join between the new coastlines and the raised village.
+5. Check post-lesson decisions with a fresh player and test the ZIP on another Windows computer. Prioritize scalable type, reduced motion, save and replay.
 
 ## Audio production
 

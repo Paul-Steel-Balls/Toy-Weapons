@@ -1,5 +1,7 @@
 # Decisions
 
+- Checkpoint 12 pairs the existing card illustrations with one instruction at a time. Keep strategy and keyboard details in optional help. Run the lesson inside the real duel so choices persist. Use a unique forward priority for each directional light and keep engine messages visible during editor verification. Distribute the Windows playtest as a private release asset to keep compiled files out of source history.
+
 - 2026-12-19. The complete owner brief supersedes placeholders. Use 5.9.0 CL 61469031. Never edit the engine installation for this project.
 - Begin with a deterministic fixed-step simulation, two permanent settlements, and a common intervention command for both Makers. Keep simulation data free of UObject references to enable fast offline testing and later replay.
 - Treat the planets as miniature hand-crafted globes. Use an indigo sky, honey lights, enamel roofs and illustrated celestial cards. Prioritize readable citizens at the hearth.

@@ -2,17 +2,17 @@
 
 ## Current milestone
 
-Checkpoint 11 makes the first hearth, worker loads and rescue options visible. It builds on the adaptive music and ambience in Checkpoint 10.
+Checkpoint 12 adds a standalone Windows playtest. Start with Learn as you play. The lesson opens a real duel against Vesper and waits for each action. See README.md for the download.
 
-Latest verified game commit: `c4afc4cb0df40c30e7f364d6ec4f0408d6149312`
+Latest verified game commit: `da811104e80f0dacce23d3d0ddd170e64570f5a5`
 
 This identifies the tested gameplay revision. Documentation commits can follow it. Check the current tip with `git log -1 --oneline`, `git status -sb` and `git ls-remote origin refs/heads/main` before publishing. Preserve any local work.
 
 ## Status and next action
 
-- UE 5.9 editor-hosted build passed on Windows with D3D11 RX 7700 XT. Eleven policies, eight cues, five score settings, sixteen scenes at fixed and variable timing and a stereo master passed. Pip faces the camera in both test runs. Sol carries a grain basket and Rio carries tied timber. The first light and rescue prompts echo card art above the hearth.
-- Next follow Sol and Rio through a complete pickup, turn and delivery at 1x and 3x. Check for sliding, plants crossing the load, and hands losing contact. Add a visible handoff and distinct grain and wood sounds at the actual delivery. Keep social timing unchanged. Then review the rules panel and crowded HUD at 720p and 1080p.
-- No owner action. See OWNER_ACTION_REQUIRED.md only for real blockers. Known limitations include portrait overlap, procedural geometry, untested physical mouse and audio, and no packaged build. See KNOWN_ISSUES.md for the UBA workaround.
+- Editor and Windows Shipping builds passed. The warm sun now has the highest forward shading priority. Editor capture with screen messages enabled showed no light conflict. Verified 23 scenes, including the guided opening, loss and restart. Launched the unpacked ZIP at 720p, 900p and 1080p on this PC.
+- Preserve the little people and the low-reading approach. Next check the first independent round after Keep playing. Can a fresh player spot a faith threat and save Luma? Review physical controls, actual display timing, speaker playback and laptop compatibility when possible. Continue with character deliveries, civic silhouettes and distinct sounds. See ROADMAP.md.
+- No owner action required. Leave local editor settings and launcher formatting untouched. Review local configuration before archiving. Use a clean checkout for continuity and source recovery if the editor added machine-specific settings. The private playtest ZIP belongs on GitHub Releases. Keep generated files out of source history.
 
 ## Resume
 

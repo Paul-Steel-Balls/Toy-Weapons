@@ -6,6 +6,20 @@ Start with AGENTS.md and HANDOFF.md. Git excludes editor binaries, caches and ca
 
 Review the working tree and target branch. Test code and inspect fresh output before committing. Record the tested game commit in HANDOFF.md after the code commit, then commit the updated handoff separately so no file must contain its own commit hash. Use Tools/Continuity.ps1 to compare game paths with the recorded revision. For documentation-only work keep the last tested game hash. Push verified commits to origin/main and compare git rev-parse HEAD with git ls-remote origin refs/heads/main. A verified local ZIP via Tools/Checkpoint.ps1 is the fallback. A source-only clone needs fresh captures before archiving.
 
+## Windows playtest
+
+Build the editor module first and run the README checks. From the project root use the following commands in PowerShell. Choose an unused version for each new archive.
+
+```powershell
+.\Tools\Build.ps1 -Target ToyWeapons
+.\Tools\Package.ps1
+.\Tools\WindowsZip.ps1 -Version 12
+```
+
+Package runs the installed cooker on Entry, the project materials and engine shapes. The module stages all eight PNG dependencies. The Windows target uses DirectX 11. Use a clean checkout or review local configuration first. Inspect the stage and notices. WindowsZip excludes staging manifests and checks extracted hashes. Smoke-test the root launcher in Saved/Unpacked-12 using -ToyCapture -RenderOffscreen -Unattended -windowed -ResX=1280 -ResY=720 -NoSound -UseFixedTimeStep -FPS=30. Check the actual screenshots in ToyWeapons/Saved. Repeat at 1440x900 and 1920x1080. Confirm the asset digest matches the local archive after private release upload.
+
+## Earlier checks
+
 Checkpoint 11 extends the capture after the mix recording with SpentRain, Wildfire, Grain and Timber. The extra scenes use paused snapshots from the rules. Run captures serially. The fixed recording ends at the original restart. Use both timing modes for portraits. Keep review media under Saved.
 
 Checkpoint 08 adds DoubleVeil.png, Concord.png and Forecast.png to the capture run. Card previews run play on a copy of the live duel. Keep immediate outcomes in the rules layer and do not simulate future ticks on hover.
