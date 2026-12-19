@@ -38,7 +38,15 @@ private:
     int WorldIndex=0,Zoom=2,Hover=-1,Shot=0,Speed=1;
     double Bank=0,Angle=0,Time=0,ViewTime=0;
     bool Guide=false,Muted=false,Paused=false,Capture=false,FirstView=true,Hide=false;
-    FVector Eye,Look,Centers[2];
+    bool StaticReady=false,BuildingSky=false;
+    FVector Eye=FVector::ZeroVector,Look=FVector::ZeroVector,Centers[2];
+    FVector TravelEye,TravelLook;
+    double Travel=1;
+    int LastZoom=-1,LastWorld=-1;
+    TArray<float> FrameTimes;
+    float CardLift[Seed::Count]={};
+    int WarningTurn=-1;
+    double PortraitYaw=0;
     FQuat Spins[2];
     UPROPERTY() TArray<TObjectPtr<UTexture2D>> Art;
     UPROPERTY() TObjectPtr<ACameraActor> Camera;
@@ -56,5 +64,3 @@ private:
     void UpdateView();
     void Focus(int Level);
 };
-
-

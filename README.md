@@ -4,11 +4,11 @@ Double-click **Play Toy Weapons.cmd** on this Windows machine. It runs the game 
 
 ## First orbit
 
-Press **1** within 18 simulation seconds to give Luma its first fire while the earth is damp. Press **B** to meet the people by the flames, **P** to see the town from orbit and **O** to see the two worlds. Switch to Sable with **Tab**. Use **4** to win followers there. The Herald returns every 30 simulation seconds, refreshing all cards and restoring power to three.
+Press **1** within 18 simulation seconds to give Luma its first fire while the earth is damp. Press **B** to meet the people by the flames, **P** to see the town from orbit and **O** to see the two worlds. Switch to Sable with **Tab**. Use **4** to win followers there. Press **5** to shield the selected world from both Makers' card conversions until the next Herald return. The Herald returns every 30 simulation seconds, refreshing all cards and restoring power to three.
 
 | Input | Action |
 | --- | --- |
-| Click a card or use 1 through 4 | Give it to the world named at top left |
+| Click a card or use 1 through 5 | Give it to the world named at top left |
 | Tab | Switch between Luma and Sable |
 | Mouse wheel or O / P / V / B | System, planet, village, hearth |
 | A / D | Orbit the settlement |
@@ -36,4 +36,3 @@ The launcher looks up 5.9 in the current user's Unreal Engine Builds registry ke
 Tools/Illuminate.ps1 and Tools/Sky.ps1 regenerate original art with Windows PowerShell and System.Drawing. Run each in a fresh PowerShell session. Tools/Bake.ps1 runs Tools/Materials.py through the installed Unreal Python commandlet. It creates any missing lantern and sky materials. No regeneration is needed to play.
 
 AGENTS.md preserves the owner's brief and development directive. Check PROGRESS.md before resuming work.
-

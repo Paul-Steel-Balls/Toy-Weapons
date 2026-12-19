@@ -12,8 +12,36 @@ Implemented two moving inhabited globes, sun, Herald clock and four camera dista
 - DirectX 11 log confirmed D3D device creation on Radeon RX 7700 XT. Offscreen run exited 0. No engine errors found by Tools/Verify.ps1.
 - In-engine synthetic key events gave fire, selected street view and rescued Luma from a later rival wildfire. Tools/Verify.ps1 checked seven 1440x900 captures. Visually inspected screenshots under Saved (Village, Hearth, Planet, System, City, Citizen, Sable). The scripted run jumps ahead between views.
 - Tools/Test.cmd passed eight deterministic policies and assertions covering economy, rescue, damage, friendships, conversion, rival reactions and terminal state. Invention and Concord both won by the eighth return under different policies. This is initial viability evidence. More balance testing is needed.
-- Git initialized. Repeated staging attempts were denied at .git/index.lock. No commit. Use the local ZIP under Builds for a checkpoint. See OWNER_ACTION_REQUIRED.md.
+- Initial commit cace8f0 confirmed. Git metadata remains read-only in this session. Continue to use Tools/Checkpoint.ps1 per owner direction. No owner action needed.
 
 ## Next
 
 Address building overlaps, people crossing structures and citizen camera occlusion. Show a warning when a Maker is one orbit from Concord. Profile static geometry and separate the presentation from the simulation host. Listen to chimes, exercise mouse input, and evaluate standalone packaging once the editor-hosted experience is polished.
+
+
+## Checkpoint 02 - The observatory
+
+Compared seven views at 1440x900. Lowered the orbital camera, replaced orbital dots with marked tracks, added the sun texture and nebula, cached static geometry, adjusted the glow and moved labels off settlements. Added open building plots, Luma bell roofs, Sable domes, an armillary observatory, detailed card borders, blinking, head turns and raised arms. Current capture reveals observatory and follow-view cropping. The next pass addresses those and integrates the new tested Glass.h sound generator.
+
+## Checkpoint 03 - Omens
+
+Added a committed three-second warning for Vesper's opening interference, a Concord warning, animated card focus, a close-up Oracle capture, different effects for Chorus and Compass and seven generated audio cues. Refined arm motion, mouths and city camera. Tools/Test.cmd verifies the early-rain response, both victory paths, friendship rules and signal peak/decay. Eight offscreen checks passed, including the live key path for rain and fire. Offscreen tick median 2.00 ms, p95 2.46 ms in this run. These are not display performance numbers. Audio output is unverified. The latest Oracle shot shows a readable Star Compass and timing warning. The follow camera can still show a citizen's back. Improve character readability in this view.
+
+## Checkpoint 04 - Moon Veil
+
+Local main and origin/main resolve to ce187c7. No subsequent push possible because Git staging cannot create .git/index.lock. The original project brief was compared with the opening of AGENTS.md and matches in full. OWNER_ACTION_REQUIRED.md is empty.
+
+Moon Veil shields either world for the remainder of an orbit for one power. The fifth illustration and a descending glass cue are integrated. Tests cover both Makers, the shield expiring and a committed Chorus being absorbed. Nine deterministic policies and eight synthesized signals passed. The offscreen game created its D3D11 device on the RX 7700 XT, exited 0 and passed nine scene checks. Inspected the enlarged card, the shield ring and HUD. The follow view shows more of Pip's face but a lamp overlaps the shoulder and the Oracle capture's notification overlaps the enlarged card as it retracts.
+
+## Checkpoint 05 - Lantern galleries
+
+Covered walkways, festival lights, flowering orchards and neighboring friends' gestures are in the game. The Oracle preview now displays the raised Moon Veil with its rule line clear. Rechecked all nine rendered views. Lamp lowering helps the follow shot but festival wires can still cross the subject. The ZIP tool now checks capture freshness, runs both validation suites and compares extracted bytes against the workspace using SHA-256.
+
+## Checkpoint 06 - restart handoff, 2026-12-19
+
+The owner requested a stop here to restart Codex. Current working tree is the authoritative local checkpoint, ahead of the last observed GitHub state ce187c7. Do not discard uncommitted files. Review branch, status and permissions before publishing. Git staging still failed with "fatal: Unable to create 'C:/GameDev/ToyWeapons/.git/index.lock': Permission denied". No push attempted. Profile guidance is in DEVELOPMENT.md. The owner authorized ZIP fallback. OWNER_ACTION_REQUIRED.md is empty.
+
+- Added paired waypoints for both timber supply routes. Raised festival lanterns and introduced a portrait-only cutaway for occluding structures. The first render showed a roof filling the view. After the fix I inspected Citizen.png and City.png again. Pip is visible with the supply parcel, and the observatory remains intact in the village view.
+- UE 5.9.0 editor module rebuilt and linked. DirectX 11 created its device on the RX 7700 XT. The final capture run exited 0, all nine 1440x900 scene checks passed, and the game log contained no errors. Offscreen tick delta median 2.03 ms, p95 2.51 ms across 17,953 samples. These are not GPU timings. No physical mouse or speaker test.
+- Eleven deterministic match policies and eight generated audio signal tests passed. An invention policy won on return eight. Responsive Concord strategies won on returns six and eight. The original repeated festival pattern now loses after the route change. See DECISIONS.md.
+- Run Play Toy Weapons.cmd for the editor-hosted game. For restore, choose the most recent verified ToyWeapons ZIP in Builds. The ZIP contains this handoff, native module, scripts, source, art and nine captures. Checkpoint creation reruns the audio, match and scene checks and verifies every archive entry against its workspace hash. Resume with ROADMAP.md after restart.

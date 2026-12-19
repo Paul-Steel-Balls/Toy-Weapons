@@ -1,17 +1,21 @@
-# Roadmap
+# Roadmap | checkpoint 06
 
-## Verified first playable
+## Current handoff
 
-First era, seven rendered views, Herald turns, card duel, conversion, friendship, rival fire and rescue, viable invention and concord strategies. See PROGRESS.md.
+Stop at the verified restart checkpoint as requested. On resume preserve all changes after ce187c7 and inspect the working tree before publication. The newest verified local ZIP contains source, executable editor module, art, guides and nine captures. It still requires the matching Unreal 5.9.0 installation.
 
-## Next playtest
+## Implemented and tested
 
-1. Add counterplay warnings for impending succession. Test timing and AI against a broader set of strategies.
-2. Reserve construction parcels and walking routes. Replace overlapping geometry and improve the camera around obstructions.
-3. Refine hoods, eyes, hands, gait and expressions. Give the two cultures distinct silhouettes beyond palette swaps. Introduce Blender-authored assets when available.
-4. Profile update costs. Cache static instance groups, optimize the starfield, and measure close and orbital performance.
-5. Check sound and mouse interaction in person. Evaluate packaged delivery, cooking runtime artwork and save compatibility.
+Two cultures, nine views, named people and friends, dedicated timber routes, farms, lantern houses, galleries, observatory, Herald turns, five cards, committed omens, fire rescue and Moon Veil. Both Concord and Invention remain viable in eleven simulated policies. Verification covers the fire, street camera, rescue and ward through player input.
+
+## Next development loop
+
+1. Check the current branch, owner changes, staging permissions and remote. Publish the verified milestone if allowed. Otherwise continue with verified ZIPs.
+2. Exercise interactive controls, mouse hover, chimes and the actual displayed frame rate on the RX 7700 XT. Silent offscreen timings only measure tick deltas.
+3. Test multiple walking routes and camera angles under crowding. Add shoulder spacing and improve friend interactions. Verify character visibility near towers and farms.
+4. Add neighborhood-led civic projects with distinct silhouettes and strategic tradeoffs. Improve the ground terrain, sky transitions and planetary coastlines. Assess Blender availability.
+5. Inspect the HUD at additional resolutions. Add save and replay support. Evaluate packaging including non-asset PNG dependencies.
 
 ## Later
 
-Prototype migration, technological choices, branching civic traditions, space travel and additional divine interventions. Evaluate Mass or StateTree against measured scale. Design serializable commands for replay and eventual multiplayer before introducing networking.
+Prototype migration, technological choices, space travel and scalable settlement simulation. Profile before deciding on Mass or StateTree. Retain the simulation boundary for future networking.

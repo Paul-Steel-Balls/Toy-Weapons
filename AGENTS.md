@@ -615,3 +615,19 @@ Do not wait for routine feedback or approval.
 Begin actual implementation now.
 
 
+
+## Owner update after first playable
+
+Initial Git commit cace8f0 is confirmed. If sandbox restrictions persist, continue autonomously and maintain verified ZIP checkpoints inside Builds. Keep OWNER_ACTION_REQUIRED.md limited to issues actually requiring the owner. Prioritize the miniature solar system, expressive animation, ambitious cities, illustrated cards, intervention effects and sound, cinematic camera movement, meaningful strategy and rival counterplay, and dedicated RX 7700 XT performance. Inspect successive in-game captures from a player's perspective. Automated checks alone do not establish quality.
+
+## Owner version control directive
+
+The owner connected https://github.com/Paul-Steel-Balls/Toy-Weapons on main and reported ce187c7 pushed. Maintain Git and push verified project milestones to this origin when permissions allow. Check branch, remote, status and active changes first. When Git or network access blocks publication, keep verified local ZIP checkpoints under Builds. Evaluate Git LFS as Unreal assets grow. This authorization covers project milestones only. Keep machine-local files, logs, generated builds and private information out of commits. Continue development without waiting for routine approval.
+
+## Latest owner handoff
+
+Owner reports setup completed, including successful remote control from their phone. Preserve the full original brief above. Keep building autonomously with priority on visual quality, expressive animated citizens, evolving architecture, premium illustration and interface design, living orbits, tactile intervention effects, meaningful belief, counterplay and multiple victory paths. Evaluate on the dedicated RX 7700 XT. Inspect gameplay captures and improve visible deficiencies. Preserve a playable build and use the version control workflow above.
+
+## Restart handoff - 2026-12-19
+
+Owner requested a stop at the next compiled, tested, ZIP-verified milestone for a Codex restart. Keep the working tree intact. It contains verified work after ce187c7, including untracked Glass.h and the Moon Veil illustration. Never reset the project to origin/main to resume. Read PROGRESS.md, ROADMAP.md, DECISIONS.md, README.md, DEVELOPMENT.md, GAME_DESIGN.md and KNOWN_ISSUES.md. Run the local test, build, capture and verification scripts after changes. Review the actual images. Use the newest verified archive under Builds if recovery is required. After restart confirm branch and status, then stage and push verified changes to the authorized repository if permissions permit. Otherwise retain the ZIP workflow.

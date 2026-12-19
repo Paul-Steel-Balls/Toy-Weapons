@@ -2,13 +2,13 @@
 
 The sun will shed one seed capable of making another universe. Two Makers, the player and Vesper, have until the tenth return of the Herald to raise its custodians. Both peoples survive succession. One inherits the duty to make a new sky.
 
-The player tends Luma. Vesper tends Sable. Influence either world with four renewable interventions. A wet forest shelters a hearth. Dry brush catches. Send rain first or let households discover masonry. Watch farmers carry grain to the fire, builders raise lantern houses, and citizens change their colors as loyalties shift.
+The player tends Luma. Vesper tends Sable. Influence either world with five renewable interventions. A wet forest shelters a hearth. Dry brush catches. Send rain first or let households discover masonry. Watch farmers carry grain to the fire, builders raise lantern houses, and citizens change their colors as loyalties shift.
 
 The intended victory paths are invention through self-direction and concord through freely shared belief. Dependence slows invention. Neither population nor conversion fuels more card plays. See PROGRESS.md for what is actually playable.
 
 ## Playable rules
 
-Each Maker has three power and the same four cards at each 30-second Herald return. Power does not carry over. Makers can spend it at any time between returns. Each card refreshes once per turn. Timing matters because a dry hearth can burn for eight seconds before a home and half the food are lost.
+Each Maker has three power and the same five cards at each 30-second Herald return. Power does not carry over. Makers can spend it at any time between returns. Each card refreshes once per turn. Timing matters because a dry hearth can burn for eight seconds before a home and half the food are lost.
 
 | Number | Card | Power | Result |
 | --- | --- | --- | --- |
@@ -16,6 +16,7 @@ Each Maker has three power and the same four cards at each 30-second Herald retu
 | 2 | Sweet Rain | 1 | Add 6 food and 30 seconds of dampness. Gain 1 believer, or 3 for rescuing a wildfire. |
 | 3 | Star Compass | 2 | Gain 4 timber and 22 ideas, reduced to 10 under dependence. |
 | 4 | The Chorus | 1 | Convert 3 citizens, increased to 5 by fire. |
+| 5 | Moon Veil | 1 | Prevent both Makers from converting residents with cards on this world until the next Herald return. |
 
 A home gift adds its cost to dependence, capped at 6. One point decays every ten seconds. Sustained aid reduces invention. Four houses with no dependence earn extra ideas. Foreign gifts leave dependence alone. Gold hoods are undecided, teal follows you, rose follows Vesper. Conversion reaches undecided citizens first. People come home with grain and timber. The grain feeds growth and builders turn timber into taller lantern houses.
 
@@ -24,3 +25,7 @@ At each Herald return, first check Concord (70% of the total population, includi
 Vesper tries to prepare a hearth, rescues wildfires when rain is available, and alternates between invention and contests for belief. A player who spends every power point on home inventions risks losing followers. These are deterministic starting values for playtesting.
 
 Press C to follow a named citizen. Watch their work, allegiance, friend and number of meetings. Citizens can pair on nearby visits to the square. After three meetings an undecided friend can adopt the other's allegiance. This introduction happens once, so it does not erase later conversions.
+
+## Omens
+
+Vesper can commit to an opening intervention against Luma three simulation seconds in advance. A visible omen tells you which card is coming. Rain before an unsafe First Fire prepares the ground, giving Vesper credit for the discovery or festival. Rain just after the fire converts three people to your side if you rescue them within eight seconds. Waiting risks a lost home. You can also save your Chorus until after Vesper's conversion. Pause or open G to read the board. During a Concord threat the right panel estimates the number of conversions needed to drop Vesper below 70% at the current population.

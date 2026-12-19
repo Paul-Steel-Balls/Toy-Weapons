@@ -1,6 +1,6 @@
 # Known issues
 
-- Git initialized but .git is read-only for this session. git add fails with access denied creating .git/index.lock. No commits yet.
+- Owner commit cace8f0 verified. This session still cannot create .git/index.lock. Use verified ZIPs per owner direction. No owner action pending.
 - Blender absent from PATH, standard installation directories and uninstall records. Use procedural art until located.
 - UE 5.9 default UBT launch rotates %LOCALAPPDATA%\UnrealBuildTool\Trace.uba before log setup. Log.BackupLogFile threw UnauthorizedAccessException (0xe0434352). The prior Log.txt predates this run. An explicit -Session GUID avoids rotating the trace. UE still pre-creates UBA even with -NoUBA. Its Init rejects recursive sessions. Tools/Build.ps1 checks for the specific post-export failure and executes the fresh -WriteOutdatedActions graph using MSVC in dependency order. Check the final script exit code. Do not use direct Build.bat here.
 - Smoke launch triggered an AutoSDK validation subprocess with the same trace failure. Use multiprocess launch to avoid redundant validation. Initial offscreen run reported integrated graphics. Verify GPU in game log before judging performance.

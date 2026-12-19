@@ -4,6 +4,37 @@ Read AGENTS.md, PROGRESS.md and KNOWN_ISSUES.md first. Build and launch commands
 
 - Source/ToyWeapons/Seed.h contains fixed-step duel rules, people and both economies. Tests/Rules.cpp exercises this header with MSVC independently of the engine.
 - AMakerGameMode selects AMakerHUD on the engine Entry map. Maker.cpp owns the transient scene, instanced geometry, camera, HUD and input. Capture mode is opt-in via -ToyCapture.
-- Content/Illuminations contains the four procedural card faces, sky and native Unreal materials. The PNGs are loaded at runtime. Register runtime dependencies and cook all required assets before attempting a distribution build.
+- Content/Illuminations contains the five procedural card faces, sky and native Unreal materials. The PNGs are loaded at runtime. Register runtime dependencies and cook all required assets before attempting a distribution build.
 - Use the project build and launcher scripts within this permission profile. Never redirect the user profile or change the engine installation.
-- No remote was requested. Do not upload project data. Git metadata writes need owner help in this sandbox.
+- The owner authorized verified project commits to https://github.com/Paul-Steel-Balls/Toy-Weapons on main. Local main and origin/main both pointed to ce187c7 on 2026-12-19. Check live status before staging. Run Tools/Test.cmd, Tools/Build.ps1, Tools/Play.ps1 -Capture and Tools/Verify.ps1, then review screenshots. If Git or network access is denied, run Tools/Checkpoint.ps1. Keep Binaries, Saved, Intermediate, Builds and DerivedDataCache out of Git.
+
+## Optional least-privilege profile for a future session
+
+Staging in this session failed with the exact message below.
+
+```text
+fatal: Unable to create 'C:/GameDev/ToyWeapons/.git/index.lock': Permission denied
+```
+
+The active workspace grants file writes but protects .git. A supported option, where managed policy permits, is a named Codex permission profile extending :workspace, used only for ToyWeapons. Request the project-specific metadata exception rather than Full Access. Keep hooks and local config read-only. Domain filtering requires the active network proxy. The following is an illustrative profile, not a file installed by the project.
+
+```toml
+[features]
+network_proxy = true
+
+[permissions.toyweapons]
+extends = ":workspace"
+
+[permissions.toyweapons.filesystem]
+'C:\GameDev\ToyWeapons\.git' = "write"
+'C:\GameDev\ToyWeapons\.git\hooks' = "read"
+'C:\GameDev\ToyWeapons\.git\config' = "read"
+
+[permissions.toyweapons.network]
+enabled = true
+
+[permissions.toyweapons.network.domains]
+"github.com" = "allow"
+```
+
+Select the profile for the project when starting a new session. Use the existing authenticated HTTPS remote. Host filtering does not limit which repositories a credential can access. If a dedicated credential is needed, use a repository-scoped credential with only the Git permissions required. No credentials belong in the workspace. Do not disable sandbox protections. This example is untested here. Managed policy can restrict available profiles, and legacy sandbox_mode settings can override profile selection. See [Codex permission profiles](https://learn.chatgpt.com/docs/permissions) and [GitHub fine-grained access](https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/managing-your-personal-access-tokens).

@@ -8,8 +8,8 @@ namespace Seed
 constexpr int Period = 600; // 20 simulation steps per second
 constexpr int Limit = Period * 10;
 constexpr int MaxPeople = 24;
-enum Card { Fire, Rain, Compass, Chorus, Count };
-constexpr int Cost[] = {2,1,2,1};
+enum Card { Fire, Rain, Compass, Chorus, Veil, Count };
+constexpr int Cost[] = {2,1,2,1,1};
 enum class Task { Forage, Raise, Pray, Return };
 struct Person
 {
@@ -17,6 +17,7 @@ struct Person
     int faith=-1, trips=0, rest=0;
     Task task=Task::Return;
     bool carrying=false;
+    int lane=0;
     int companion=-1,meetings=0;
     bool welcomed=false;
 };
@@ -26,7 +27,7 @@ struct Town
     Person people[MaxPeople];
     int population=9,houses=2,food=8,timber=0,ideas=0,wet=0,burn=0,need=0;
     int pulse=0,lastGift=-1;
-    bool fire=false;
+    bool fire=false,veiled=false;
     int followers(int maker) const
     {
         int n=0;
@@ -36,6 +37,7 @@ struct Town
     bool ready() const {return wet>0 || houses>=5;}
     void convert(int maker,int amount)
     {
+        if(veiled)return;
         for(int pass=0;pass<2;++pass)
             for(int i=0;i<population && amount>0;++i)
                 if(people[i].faith==(pass==0 ? -1 : 1-maker))
@@ -87,7 +89,10 @@ struct Town
         {
             Person& p=people[i];
             if(p.rest>0){--p.rest;continue;}
-            float dx=p.tx-p.x,dy=p.ty-p.y;
+            // Enter the timber terraces at the edge of the plaza, keeping
+            // supply traffic clear of both wings of the observatory.
+            float dx=(p.lane ? 92.f : p.tx)-p.x;
+            float dy=(p.lane ? p.lane*(86.f+float(i%4)*4.f) : p.ty)-p.y;
             float d=std::sqrt(dx*dx+dy*dy);
             float stride=(burn?6.f:3.6f)+0.26f*(i%4);
             if(d>stride)
@@ -97,6 +102,7 @@ struct Town
                 p.heading=std::atan2(dy,dx);
                 continue;
             }
+            if(p.lane){p.lane=0;continue;}
             if(p.task==Task::Return)
             {
                 if(p.carrying)
@@ -114,13 +120,24 @@ struct Town
                 p.ty=std::sin(a)*48;
                 if(p.task!=Task::Pray)
                 {
-                    p.tx+=p.task==Task::Raise ? 185.f : -172.f;
-                    p.ty+=((i+p.trips)%2 ? 1.f : -1.f)*100;
+                    int side=(i+p.trips)%2 ? 1 : -1;
+                    if(p.task==Task::Raise)
+                    {
+                        p.lane=side;
+                        p.tx=176.f+p.tx*.54f;
+                        p.ty=side*(108.f+p.ty*.29f);
+                    }
+                    else
+                    {
+                        p.tx-=172.f;
+                        p.ty+=side*100.f;
+                    }
                 }
             }
             else
             {
                 if(p.task==Task::Pray && p.faith==-1 && !burn) p.faith=home;
+                if(p.task==Task::Raise)p.lane=p.y<0?-1:1;
                 p.carrying=p.task!=Task::Pray;
                 p.task=Task::Return;
                 p.tx=std::cos(2.4f*i)*64;
@@ -164,9 +181,14 @@ struct Duel
     {
         return winner<0 && unsigned(m)<2 && c>=0 && c<Count && power[m]>=Cost[c] && !(used[m]&(1<<c));
     }
+    bool legal(int maker,int world,int c) const
+    {
+        if(unsigned(world)>1 || !available(maker,c))return false;
+        return !town[world].veiled || (c!=Chorus && c!=Veil);
+    }
     bool play(int maker,int world,int c)
     {
-        if(unsigned(maker)>1 || unsigned(world)>1 || !available(maker,c)) return false;
+        if(!legal(maker,world,c))return false;
         Town& t=town[world];
         power[maker]-=Cost[c];used[maker]|=1<<c;
         t.pulse=80;t.lastGift=c;
@@ -194,23 +216,39 @@ struct Duel
             t.ideas+=t.need>3 ? 10 : 22;
             t.timber+=4;
             break;
+        case Veil:
+            t.veiled=true;
+            break;
         case Chorus:
             t.convert(maker,t.fire ? 5 : 3);
             break;
         }
         return true;
     }
+    // A visible omen commits Vesper to a target before the player responds.
+    int omen=-1,omenAt=-1;
     void rival()
     {
         Town& s=town[1];
         if(s.burn && tick%20==0) play(1,1,Rain);
-        if(tick%Period==90)
+        if(tick%Period==30)
         {
-            if(!s.fire && !s.ready()) play(1,1,Rain);
-            else if((tick/Period)%3==1 && !town[0].ready()) play(1,0,Fire);
+            if(streak[1] && !s.veiled && s.followers(1)*4>=s.population*3)play(1,1,Veil);
+            else if(!s.fire && !s.ready()) play(1,1,Rain);
+            else if((tick/Period)%3==1 && !town[0].ready()){omen=Fire;omenAt=tick+60;}
             else if(s.followers(1)*2<s.population) play(1,1,Chorus);
             else if((tick/Period)%3==1 && s.food<20) play(1,1,Rain);
-            else play(1,0,Chorus);
+            else if(!town[0].veiled){omen=Chorus;omenAt=tick+60;}
+            else if(!s.veiled)play(1,1,Chorus);
+        }
+        if(tick==omenAt)
+        {
+            // A revealed Chorus spends its power even if a Veil intercepts it.
+            if(!play(1,0,omen) && omen==Chorus && available(1,Chorus))
+            {
+                power[1]-=Cost[Chorus];used[1]|=1<<Chorus;
+            }
+            omen=-1;omenAt=-1;
         }
         if(tick%Period==210)
         {
@@ -234,6 +272,7 @@ struct Duel
         {
             for(int m=0;m<2;++m)
             {
+                town[m].veiled=false;
                 power[m]=3;used[m]=0;
                 streak[m]=(support(m)*100>=total()*70 && town[1-m].followers(m)>=4)?streak[m]+1:0;
             }
@@ -250,7 +289,3 @@ struct Duel
     }
 };
 }
-
-
-
-

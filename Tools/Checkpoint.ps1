@@ -1,5 +1,16 @@
 $ErrorActionPreference='Stop'
 $dir=(Resolve-Path "$PSScriptRoot\..").Path
+& "$PSScriptRoot\Verify.ps1"
+& "$PSScriptRoot\Test.cmd"
+if ($LASTEXITCODE) {throw "Native simulation tests failed ($LASTEXITCODE)"}
+$verification=Get-Item "$dir\Saved\Play\Game.log"
+$module=Get-Item "$dir\Binaries\Win64\UnrealEditor-ToyWeapons.dll"
+if($module.LastWriteTimeUtc -gt $verification.LastWriteTimeUtc){throw 'Run Play.ps1 -Capture for the current module first.'}
+foreach($folder in 'Content','Config','Source'){
+    if (Get-ChildItem "$dir\$folder" -Recurse -File | Where-Object LastWriteTimeUtc -gt $verification.LastWriteTimeUtc) {
+        throw "$folder changed after the latest capture. Rebuild and run -Capture first."
+    }
+}
 Add-Type -AssemblyName System.IO.Compression.FileSystem
 New-Item -ItemType Directory -Force "$dir\Builds" | Out-Null
 $zipPath="$dir\Builds\ToyWeapons-$(Get-Date -Format yyyyMMdd-HHmmss).zip"
@@ -20,7 +31,11 @@ try {
     if ($files.Count -ne $zip.Entries.Count) {throw 'Checkpoint entry count mismatch'}
     foreach($e in $zip.Entries){
         $stream=$e.Open()
-        try { $stream.CopyTo([IO.Stream]::Null) } finally { $stream.Dispose() }
+        try {
+            $actual=(Get-FileHash -Algorithm SHA256 -InputStream $stream).Hash
+            $expected=(Get-FileHash -Algorithm SHA256 -LiteralPath (Join-Path $dir $e.FullName)).Hash
+            if($actual -ne $expected){throw "Checkpoint mismatch for $($e.FullName)"}
+        } finally { $stream.Dispose() }
     }
-    Write-Host "Verified $($zip.Entries.Count) entries in $zipPath"
+    Write-Host "Verified $($zip.Entries.Count) entries byte for byte in $zipPath"
 } finally { $zip.Dispose() }

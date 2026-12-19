@@ -1,8 +1,19 @@
 #include "../Source/ToyWeapons/Seed.h"
 #include <cassert>
 #include <cstdio>
+#include "../Source/ToyWeapons/Glass.h"
 using namespace Seed;
 int main(){
+    std::setvbuf(stdout,nullptr,_IONBF,0);
+    for(int phrase=0;phrase<8;++phrase)
+    {
+        int16_t pcm[Glass::Samples];
+        Glass::strike(phrase,pcm);
+        int peak=0;
+        for(int s:pcm)peak=std::max(peak,std::abs(s));
+        assert(peak>1000 && peak<24000 && std::abs(int(pcm[Glass::Samples-1]))<3);
+        printf("voice %d peak %d / 32767\n",phrase,peak);
+    }
     Duel d;
     assert(d.play(0,0,Fire) && d.town[0].fire);
     assert(!d.play(0,0,Fire) && !d.play(0,0,Compass));
@@ -27,27 +38,63 @@ int main(){
     loss.town[0].wet=0;loss.play(0,0,Fire);
     for(int i=0;i<160;++i)loss.step();
     assert(loss.town[0].houses==1);
+    Duel shield;
+    assert(shield.play(0,1,Veil));
+    assert(!shield.play(1,1,Chorus) && !shield.play(1,1,Veil));
+    assert(shield.power[1]==3 && shield.town[1].followers(1)==5);
+    assert(shield.play(1,1,Rain) && shield.town[1].followers(1)==5);
+    assert(shield.town[1].wet>0 && shield.play(0,0,Chorus));
+    for(int i=0;i<Period;++i)shield.step();
+    assert(!shield.town[1].veiled && shield.legal(1,1,Chorus));
+    Duel intercept;
+    intercept.town[1].fire=true;
+    while(intercept.tick<30)intercept.step();
+    assert(intercept.omen==Chorus && intercept.play(0,0,Veil));
+    while(intercept.tick<90)intercept.step();
+    assert(intercept.power[1]==2 && intercept.town[0].followers(1)==0);
+    Duel counter;
+    counter.play(0,0,Fire);
+    while(counter.tick<630) counter.step();
+    assert(counter.omen==Fire && counter.omenAt==690);
+    assert(counter.play(0,0,Rain));
+    while(counter.tick<690)counter.step();
+    assert(!counter.town[0].burn && counter.town[0].fire && counter.omen==-1);
+    assert(counter.lastMaker==1 && counter.lastWorld==0 && counter.lastCard==Fire);
     Duel rivalAid;
     assert(rivalAid.play(0,1,Fire));
     for(int step=0;step<20;++step)rivalAid.step();
     assert(!rivalAid.town[1].burn && rivalAid.town[1].fire && rivalAid.power[1]==2);
     assert(!rivalAid.play(-1,0,Fire) && !rivalAid.play(0,2,Fire) && !rivalAid.play(0,0,Count));
     bool sawInvention=false,sawConcord=false;
-    for(int policy=0;policy<8;++policy){
+    for(int policy=0;policy<11;++policy){
         Duel match;
         while(match.winner<0){
             if(match.tick%Period==0){
-                if(policy>0){
+                if(policy>0 && policy<9){
                     if(policy==5 || policy==6)
                     {
                         match.play(0,policy==5?0:1,Fire);
                         match.play(0,policy==5?1:0,Chorus);
                     }
                     else match.play(0,0,match.tick?Compass:Fire);
+                    if(policy==8)match.play(0,0,Veil);
                     if(policy==7 && match.tick%1200==0)match.play(0,1,Chorus);
                     if(policy==2)match.play(0,1,Chorus);
                     if(policy==3)match.play(0,0,Chorus);
                     if(policy==4)match.play(0,match.town[0].followers(0)*4<match.town[0].population*3?0:1,Chorus);
+                }
+            }
+            if(policy>=9)
+            {
+                // Let the rival commit before deciding where converts matter.
+                if(match.tick==0)match.play(0,0,Fire);
+                if(match.town[0].burn)match.play(0,0,Rain);
+                if(match.tick%Period==(policy==9 ? 480 : 245))
+                {
+                    int lost=match.town[0].population-match.town[0].followers(0);
+                    int target=lost>=6 ? 0 : 1;
+                    if(match.town[target].ready())match.play(0,target,Fire);
+                    match.play(0,1-target,Chorus);
                 }
             }
             match.step();
@@ -74,6 +121,3 @@ int main(){
     assert(sawInvention && sawConcord);
     puts("Simulation checks passed.");
 }
-
-
-
