@@ -171,6 +171,7 @@ void AMakerHUD::Cosmos()
 void AMakerHUD::Village(int W)
 {
     const auto& T=Match.town[W];
+    const float Alpha=float(FMath::Clamp(Bank*20.,0.,1.));
     const auto& O=Centers[W];const auto& Q=Spins[W];
     // Portrait cutaway. Keep the path between the lens and the subject
     // clear of tall structures, even when the eased camera crosses a roof.
@@ -178,7 +179,7 @@ void AMakerHUD::Village(int W)
     {
         if(W!=WorldIndex || Citizen<0)return false;
         const auto& Subject=T.people[Citizen];
-        FVector FacePosition(Subject.x,Subject.y,475);
+        FVector FacePosition(Subject.drawX(Alpha),Subject.drawY(Alpha),475);
         FVector Ray=Q.UnrotateVector(Eye-O)-FacePosition;
         FVector Offset=Base-FacePosition;
         double Len=FMath::Max(1.,Ray.SizeSquared2D());
@@ -496,7 +497,7 @@ void AMakerHUD::Village(int W)
             if(W==WorldIndex && Citizen>=0)
             {
                 const auto& Subject=T.people[Citizen];
-                double Dist=FVector::Dist2D(Post,FVector(Subject.x,Subject.y,445));
+                double Dist=FVector::Dist2D(Post,FVector(Subject.drawX(Alpha),Subject.drawY(Alpha),445));
                 // Telescope lamps into their sockets close to the portrait subject.
                 Post.Z-=43*(1-FMath::SmoothStep(20.,68.,Dist));
             }
@@ -535,26 +536,32 @@ void AMakerHUD::Village(int W)
     for(int I=0;I<T.population;++I)
     {
         const auto& P=T.people[I];
-        double Step=P.rest?0:sin(P.walk*.105);
+        double X=P.drawX(Alpha),Y=P.drawY(Alpha);
+        double Stride=P.walk*.105;
+        double Step=P.rest?0:sin(Stride);
+        double Glance=0,Attention=0;
         bool Visiting=false;
         double Facing=P.heading;
         if(P.companion>=0)
         {
             const auto& Friend=T.people[P.companion];
-            double Dx=Friend.x-P.x,Dy=Friend.y-P.y;
-            Visiting=Dx*Dx+Dy*Dy<61*61 && !T.burn;
-            if(Visiting && P.rest)Facing=atan2(Dy,Dx);
+            double Dx=Friend.drawX(Alpha)-X,Dy=Friend.drawY(Alpha)-Y;
+            Attention=T.burn?0.:1.-FMath::SmoothStep(43.,78.,sqrt(Dx*Dx+Dy*Dy));
+            Visiting=Attention>0;
+            double Turn=FMath::FindDeltaAngleRadians(Facing,atan2(Dy,Dx));
+            if(P.rest)Facing+=Attention*Turn;
+            else Glance=Attention*FMath::Clamp(Turn,-.85,.85);
         }
         double Breath=sin(Time*4+I);
         double Blink=FMath::Clamp((fabs(sin(Time*.88+I*2.74))-.015)*18,0.,1.);
         bool Cheer=T.pulse>20 && T.lastGift!=Seed::Rain && !T.burn;
         double Hop=Cheer?FMath::Max(0.,sin(Time*9+I))*7:0;
         double Wave=Cheer?.85+.15*sin(Time*13+I):P.rest?.5:0;
-        FVector Base(P.x,P.y,445+fabs(Step)*1.65+Hop);
+        FVector Base(X,Y,445+fabs(Step)*1.65+Hop);
         FQuat D=Yaw(Facing);
-        FQuat Head=D*Yaw(.22*sin(Time*2.2+I))*FQuat(FVector::RightVector,-.12-.08*Breath-Wave*.16);
+        FQuat Head=D*Yaw(Glance+.22*sin(Time*2.2+I))*FQuat(FVector::RightVector,-.12-.08*Breath-Wave*.16);
         if(Visiting && !Cheer)
-            Head=Head*FQuat(FVector::RightVector,.17*sin(10*Time+I));
+            Head=Head*FQuat(FVector::RightVector,.17*Attention*sin(10*Time+I));
         auto Face=[&](uint32 C,double X,double Y,double Z,FVector S)
         {
             Put(Ball,C,Base+FVector(0,0,30+Breath*.45)+Head.RotateVector(FVector(X,Y,Z)),S,Head);
@@ -564,10 +571,12 @@ void AMakerHUD::Village(int W)
         uint32 Cloth=P.faith<0?Gold:P.faith?Rose:Teal;
         for(int S:{-1,1})
         {
-            double Rise=FMath::Max(0.,S*cos(P.walk*.105))*3;
+            double Rise=P.rest?0:FMath::Max(0.,S*cos(Stride))*3;
             Limb(Ink,Step*S*4,S*3.6,4+Rise,FVector(6,5,10));
             Limb(Wood,Step*S*5+1,S*3.6,2+Rise,FVector(8,6,5));
-            double Gesture=Visiting && S>0?.75+.25*sin(Time*16):Wave;
+            double Gesture=Wave;
+            if(Visiting && !Cheer && S==(Glance<0?-1:1))
+                Gesture=FMath::Lerp(Wave,.8+.2*sin(Time*15+I),Attention);
             Limb(Cloth,-Step*S*4,S*(8+Gesture*2),16+Gesture*4,FVector(7,7,11));
             Limb(Cloth,-Step*S*4,S*(8+Gesture*4.5),14+Gesture*9,FVector(6));
             Limb(Milk,-Step*S*5+1,S*(9+Gesture*5),12+Gesture*13,FVector(5.5));
@@ -660,11 +669,13 @@ void AMakerHUD::UpdateView()
     if(Citizen>=0)
     {
         const auto& P=Match.town[WorldIndex].people[Citizen];
-        Target=Center+Spins[WorldIndex].RotateVector(FVector(P.x,P.y,469));
+        const float Alpha=float(FMath::Clamp(Bank*20.,0.,1.));
+        const double X=P.drawX(Alpha),Y=P.drawY(Alpha);
+        Target=Center+Spins[WorldIndex].RotateVector(FVector(X,Y,469));
         // Bias the portrait toward the open square when near architecture.
-        double FromEdge=FMath::SmoothStep(68.,160.,FMath::Sqrt(double(P.x*P.x+P.y*P.y)));
+        double FromEdge=FMath::SmoothStep(68.,160.,FMath::Sqrt(X*X+Y*Y));
         double Desired=double(P.heading)+.60;
-        Desired+=FromEdge*FMath::FindDeltaAngleRadians(Desired,atan2(-double(P.y),-double(P.x)));
+        Desired+=FromEdge*FMath::FindDeltaAngleRadians(Desired,atan2(-Y,-X));
         double Turn=FMath::FindDeltaAngleRadians(PortraitYaw,Desired);
         PortraitYaw+=FMath::Clamp(Turn,-1.55,1.55)*FMath::Min(1.,GetWorld()->GetDeltaSeconds()*1.75);
         Dest=Target+Ring(151,A-PI+PortraitYaw,153+FromEdge*44);
@@ -1001,7 +1012,7 @@ void AMakerHUD::DrawHUD()
         const auto& P=Town.people[Citizen];
         const TCHAR* Duty=P.task==Seed::Task::Forage?TEXT("Gathering grain"):
             P.task==Seed::Task::Raise?TEXT("Gathering timber"):
-            P.task==Seed::Task::Pray?TEXT("Visiting the hearth"):P.carrying?TEXT("Carrying supplies"):TEXT("Returning to the square");
+            P.task==Seed::Task::Pray?TEXT("Visiting the hearth"):P.carrying?((P.trips+Citizen)%3==0?TEXT("Delivering timber"):TEXT("Delivering grain")):TEXT("Returning to the square");
         Panel(28*S,161*S,325,114);
         Text(Resident(Citizen,WorldIndex),44*S,171*S,23,P.faith<0?Gold:P.faith?Rose:Teal);
         Text(FString::Printf(TEXT("%s    /    %s"),Duty,P.faith<0?TEXT("Undecided"):P.faith?TEXT("Vesper"):TEXT("You")),44*S,201*S,16);

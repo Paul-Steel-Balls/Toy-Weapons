@@ -65,6 +65,7 @@ int main(){
     for(int step=0;step<20;++step)rivalAid.step();
     assert(!rivalAid.town[1].burn && rivalAid.town[1].fire && rivalAid.power[1]==2);
     assert(!rivalAid.play(-1,0,Fire) && !rivalAid.play(0,2,Fire) && !rivalAid.play(0,0,Count));
+    int rawOverlaps=0,bodyOverlaps=0;
     bool sawInvention=false,sawConcord=false;
     for(int policy=0;policy<11;++policy){
         Duel match;
@@ -102,7 +103,16 @@ int main(){
                 assert(t.population<=MaxPeople && t.houses<=12 && t.food>=0);
                 for(int i=0;i<t.population;++i)
                 {
-                    int other=t.people[i].companion;
+                    const Person& p=t.people[i];
+                    assert(std::isfinite(p.bodyX) && std::isfinite(p.bodyY));
+                    for(int j=0;j<i;++j)
+                    {
+                        const Person& q=t.people[j];
+                        auto close=[](float x,float y){return x*x+y*y<25*25;};
+                        rawOverlaps+=close(p.x-q.x,p.y-q.y);
+                        bodyOverlaps+=close(p.drawX(.5f)-q.drawX(.5f),p.drawY(.5f)-q.drawY(.5f));
+                    }
+                    int other=p.companion;
                     assert(other<0 || (other!=i && other<t.population && t.people[other].companion==i));
                 }
                 assert(t.followers(0)+t.followers(1)<=t.population);
@@ -118,6 +128,8 @@ int main(){
         if(!policy)assert(match.winner==1);
         printf("strategy %d winner %d route %d turn %d ideas %d:%d belief %d/%d homes %d people %d\n",policy,match.winner,match.route,match.tick/Period,match.town[0].ideas,match.town[1].ideas,match.support(0),match.total(),match.town[0].houses,match.town[0].population);
     }
+    printf("Hood overlaps, raw routes %d, interpolated bodies %d\n",rawOverlaps,bodyOverlaps);
+    assert(rawOverlaps>0 && bodyOverlaps*20<rawOverlaps);
     assert(sawInvention && sawConcord);
     puts("Simulation checks passed.");
 }

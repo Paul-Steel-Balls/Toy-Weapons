@@ -23,3 +23,5 @@
 - The owner requested a clean restart handoff at this checkpoint. No permissions were changed. Prefer a custom permission profile extending the workspace sandbox, allowing writes to only this repository's Git metadata and proxy-filtered HTTPS to github.com. Existing policy is managed and may require an administrator. Keep the verified ZIP workflow when that profile is unavailable.
 
 - Visual verification caught the new path crossing a tower even though automated pixel checks passed. In citizen follow mode the renderer now checks the camera-to-face segment in planet-local coordinates and cuts away obstructing trees, towers, galleries and mill sails. A tower's foundation stays in place. The simulation and house count remain unchanged. Inspect other viewpoints for transient popping during travel.
+
+- Checkpoint 07 separates visible body spacing from route timing because earlier route changes altered conversion outcomes. Six fixed-step separation passes keep hoods apart around a 43-unit hearth radius. Interpolate the same positions for cutaways and camera targeting. This approximation can still slide under heavy crowding.

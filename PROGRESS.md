@@ -45,3 +45,9 @@ The owner requested a stop here to restart Codex. Current working tree is the au
 - UE 5.9.0 editor module rebuilt and linked. DirectX 11 created its device on the RX 7700 XT. The final capture run exited 0, all nine 1440x900 scene checks passed, and the game log contained no errors. Offscreen tick delta median 2.03 ms, p95 2.51 ms across 17,953 samples. These are not GPU timings. No physical mouse or speaker test.
 - Eleven deterministic match policies and eight generated audio signal tests passed. An invention policy won on return eight. Responsive Concord strategies won on returns six and eight. The original repeated festival pattern now loses after the route change. See DECISIONS.md.
 - Run Play Toy Weapons.cmd for the editor-hosted game. For restore, choose the most recent verified ToyWeapons ZIP in Builds. The ZIP contains this handoff, native module, scripts, source, art and nine captures. Checkpoint creation reruns the audio, match and scene checks and verifies every archive entry against its workspace hash. Resume with ROADMAP.md after restart.
+
+## Checkpoint 07 - room around the hearth
+
+Resumed clean at a881ea2 and verified handoff d9c1669 on GitHub. Citizens pass around the fire pit, glance and wave toward friends and display their cargo in follow mode. Eleven match policies and eight signal tests passed. Across both towns the 25-unit overlap count fell from 535,640 raw route samples to 5,531 interpolated midpoint samples. Both victory paths remain viable.
+
+UE 5.9 rebuilt successfully. Reviewed all nine 1440x900 captures on D3D11 RX 7700 XT. The follow shot keeps Pip visible, though projection still overlaps some figures at the right edge. Silent offscreen tick delta median 2.05 ms and p95 2.54 ms. Physical input and presented frame rate remain untested.

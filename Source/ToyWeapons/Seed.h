@@ -20,6 +20,10 @@ struct Person
     int lane=0;
     int companion=-1,meetings=0;
     bool welcomed=false;
+    // Presentation follows the route without moving delivery or encounter triggers.
+    float bodyX=0,bodyY=0,prevX=0,prevY=0;
+    float drawX(float alpha) const {return prevX+alpha*(bodyX-prevX);}
+    float drawY(float alpha) const {return prevY+alpha*(bodyY-prevY);}
 };
 
 struct Town
@@ -67,6 +71,40 @@ struct Town
             }
             break;
         }
+    }
+    void spaceCrowd()
+    {
+        for(int i=0;i<population;++i)
+        {
+            Person& p=people[i];
+            p.prevX=p.bodyX;p.prevY=p.bodyY;
+            p.bodyX+=.42f*(p.x-p.bodyX);
+            p.bodyY+=.42f*(p.y-p.bodyY);
+        }
+        // Project neighboring hoods apart, then clear the fire pit. Stable
+        // ordering also resolves coincident arrivals without a random source.
+        for(int pass=0;pass<6;++pass)
+            for(int i=0;i<population;++i)
+            {
+                Person& p=people[i];
+                for(int j=0;j<i;++j)
+                {
+                    Person& q=people[j];
+                    float dx=p.bodyX-q.bodyX,dy=p.bodyY-q.bodyY;
+                    float d2=dx*dx+dy*dy;
+                    if(d2>=30*30)continue;
+                    if(d2<.0001f){dx=1;dy=0;d2=1;}
+                    float push=.5f*(30/std::sqrt(d2)-1);
+                    p.bodyX+=push*dx;p.bodyY+=push*dy;
+                    q.bodyX-=push*dx;q.bodyY-=push*dy;
+                }
+                float r=std::sqrt(p.bodyX*p.bodyX+p.bodyY*p.bodyY);
+                if(r<43)
+                {
+                    if(r<.01f){p.bodyX=43;p.bodyY=0;}
+                    else {p.bodyX*=43/r;p.bodyY*=43/r;}
+                }
+            }
     }
     void advance(int tick,int home)
     {
@@ -153,8 +191,12 @@ struct Town
         if(tick%200==0 && food>=8 && population<MaxPeople && population<houses*2+5 && !burn)
         {
             food-=6;
-            people[population++].faith=home;
+            Person& child=people[population++];
+            child.faith=home;
+            child.bodyX=64*std::cos(2.4f*population);
+            child.bodyY=64*std::sin(2.4f*population);
         }
+        spaceCrowd();
     }
 };
 struct Duel
@@ -173,6 +215,7 @@ struct Duel
                 p.x=std::cos(i*2.4f)*float(50+18*i);
                 p.y=std::sin(i*2.4f)*float(50+16*i);
                 p.faith=i<5?w:-1;
+                p.prevX=p.bodyX=p.x;p.prevY=p.bodyY=p.y;
             }
     }
     int support(int m) const {return town[0].followers(m)+town[1].followers(m);}

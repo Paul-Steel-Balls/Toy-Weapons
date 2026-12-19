@@ -1,5 +1,7 @@
 # Developer handoff
 
+Checkpoint 07 adds crowd spacing. Route coordinates drive gameplay. Use drawX and drawY for the rendered positions, portrait tracking and cutaways. The approved Git workflow succeeded after restart. Keep using the live branch check below.
+
 Read AGENTS.md, PROGRESS.md and KNOWN_ISSUES.md first. Build and launch commands are in README.md.
 
 - Source/ToyWeapons/Seed.h contains fixed-step duel rules, people and both economies. Tests/Rules.cpp exercises this header with MSVC independently of the engine.
