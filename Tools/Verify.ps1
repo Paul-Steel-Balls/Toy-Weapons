@@ -6,7 +6,7 @@ foreach($line in @('Toy input smoke passed','Rain rescue passed','Moon Veil pass
 }
 if($log -match 'Log\w+: Error:|Fatal error:'){throw 'Engine logged errors. Check Saved/Play/Game.log'}
 Add-Type -AssemblyName System.Drawing
-foreach($shot in @('Village','Hearth','Planet','System','City','Citizen','Sable','Oracle','Veil','DoubleVeil','Concord','Forecast')){
+foreach($shot in @('Village','Hearth','Planet','System','City','Citizen','Sable','Oracle','Veil','DoubleVeil','Concord','Forecast','SpentRain','Wildfire','Grain','Timber')){
     if(!$log.Contains('Screenshot "'+$shot+'"')){throw "Missing screenshot $shot in most recent play log"}
     $image=[Drawing.Bitmap]::new("$project\Saved\$shot.png")
     try {
@@ -19,4 +19,4 @@ foreach($shot in @('Village','Hearth','Planet','System','City','Citizen','Sable'
         Write-Host "$shot verified"
     } finally {$image.Dispose()}
 }
-Write-Host 'In-engine input, rescue and twelve scene checks passed.'
+Write-Host 'In-engine input, rescue and sixteen scene checks passed.'

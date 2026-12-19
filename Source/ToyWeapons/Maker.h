@@ -54,7 +54,8 @@ private:
     TArray<float> FrameTimes;
     float CardLift[Seed::Count]={};
     int WarningTurn=-1;
-    double PortraitYaw=0;
+    double PortraitYaw=0,FaceYaw=0;
+    int LastCitizen=-1;
     FQuat Spins[2];
     UPROPERTY() TArray<TObjectPtr<UTexture2D>> Art;
     UPROPERTY() TObjectPtr<ACameraActor> Camera;

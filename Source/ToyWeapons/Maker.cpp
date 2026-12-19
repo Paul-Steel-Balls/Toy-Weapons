@@ -429,23 +429,52 @@ void AMakerHUD::Village(int W)
         }
         Put(Ball,Roof,Mill+FVector(-36,0,126),FVector(18));
     }
-    for(int I=0;I<12;++I) Put(Ball,Wood,Ring(28,I*PI/6,449),FVector(16,14,12));
+    // A dark fire bowl, hand-set stone rim and crossed logs hold a smaller flame.
+    Put(Drum,0x48323a,FVector(0,0,446),FVector(56,56,3));
+    for(int I=0;I<12;++I)
+    {
+        double A=I*PI/6;
+        Put(Ball,I%3?0x715156:0x996956,Ring(28,A,448),FVector(13,16,10+2*cos(7*A)),Yaw(A));
+    }
+    for(int Tier=0;Tier<2;++Tier)
+        for(int Side:{-1,1})
+        {
+            FQuat D=Yaw(.33+Tier*PI*.5);
+            FVector P=D.RotateVector(FVector(0,Side*9,450+Tier*6));
+            FQuat Axis=D*FQuat(FVector::RightVector,PI*.5);
+            Put(Drum,0x542932,P,FVector(7,7,41),Axis);
+            for(int End:{-1,1})
+                Put(Drum,0xd28a53,P+D.RotateVector(FVector(End*20.6,0,0)),FVector(5,5,.6),Axis);
+        }
     bool Lit=T.fire || T.burn;
     Fires[W]->SetWorldLocation(O+FVector(0,0,490));
-    Fires[W]->SetIntensity(Lit?1450+290*sin(Time*12):0);
+    double Kindle=T.hearthAge<0?1.:FMath::SmoothStep(0.,.65,(T.hearthAge+Alpha)*.05);
+    Fires[W]->SetIntensity(Lit?Kindle*(T.burn?1660.:840.)*(1+.13*sin(Time*12)+.08*cos(Time*17)):0.);
     if(Lit)
     {
-        for(int I=0;I<9;++I)
+        for(int I=0;I<14;++I)
         {
-            double H=(26+13*sin(Time*8+I))*(T.burn?3:1);
-            FVector Foot=Ring(11,I*2.4,450);
-            Put(Ball,I%2?0xff5214:Gold,Foot+FVector(0,0,H*.3),FVector(16,16,H*.72),FQuat::Identity,true);
-            Put(Peak,I%2?0xff5214:Gold,Foot+FVector(0,0,H*.8),FVector(15,15,H),FQuat(FVector::RightVector,.2*sin(Time*4+I)),true);
+            double A=I*2.4;
+            Put(Ball,I%3?0xa52811:0xff5214,Ring(12+6*sin(A*3),A,452),FVector(7,5,5),Yaw(A),true);
+        }
+        // Outer red petals shelter a gold heart. Stagger each tip with the updraft.
+        for(int I=0;I<8;++I)
+        {
+            double A=I*2.4, Phase=Time*(6.2+I*.3)+A;
+            double H=(I==0?30.:I<4?21.:14.)*(1+.24*sin(Phase)+.12*cos(Phase*1.7))
+                *(T.burn?3.6:1.)*(.08+.92*Kindle);
+            FVector Foot=Ring(I==0?0.:I<4?7.:14.,A,455);
+            uint32 Tint=I==0?Gold:I<4?0xd63f0c:0x862009;
+            double Width=(I==0?12.:9.)*(.12+.88*Kindle);
+            FQuat Lean=Yaw(A)*FQuat(FVector::RightVector,.28*sin(Phase*.67)-.16);
+            Put(Ball,Tint,Foot+FVector(0,0,H*.25),FVector(Width,Width,H*.64),Lean,true);
+            Put(Peak,Tint,Foot+Lean.RotateVector(FVector(0,0,H*.64)),FVector(Width,Width,H*.83),Lean,true);
         }
         for(int I=0;I<25;++I)
         {
             double U=fmod(I*.133+Time*.59,1.);
-            Put(Ball,Gold,Ring(9+U*18,I*2.4+Time*3,470+U*106),FVector(4-U*3),FQuat::Identity,true);
+            if(T.hearthAge>=0 && T.hearthAge<34 && U>T.hearthAge*.05*.59)continue;
+            Put(Ball,I%3?Gold:0xff5214,Ring(7+U*16,I*2.4+Time*1.5,468+U*(T.burn?120:72)),FVector(1.8-U*1.5,1.8-U*1.5,3.3-U*3),FQuat::Identity,true);
         }
     }
     if(T.houses>=4 && !(W==WorldIndex && Citizen>=0))
@@ -555,12 +584,36 @@ void AMakerHUD::Village(int W)
             if(P.rest)Facing+=Attention*Turn;
             else Glance=Attention*FMath::Clamp(Turn,-.85,.85);
         }
+        // The nearest faces notice the first light before the outer ring answers.
+        double Delay=.0025*sqrt(X*X+Y*Y)+.07*(I%5);
+        double Age=(T.hearthAge+Alpha)*.05-Delay;
+        double Wonder=T.fire && !T.burn && T.hearthAge>=0?
+            FMath::SmoothStep(0.,.34,Age)*(1.-FMath::SmoothStep(1.7,2.7,Age)):0.;
+        if(Wonder>0.)
+        {
+            double Turn=FMath::FindDeltaAngleRadians(Facing,atan2(-Y,-X));
+            Glance=FMath::Lerp(Glance,FMath::Clamp(Turn,-1.1,1.1),Wonder);
+            Attention*=1.-Wonder;
+        }
         double Breath=sin(Time*4+I);
         double Blink=FMath::Clamp((fabs(sin(Time*.88+I*2.74))-.015)*18,0.,1.);
-        bool Cheer=T.pulse>20 && T.lastGift!=Seed::Rain && !T.burn;
-        double Hop=Cheer?FMath::Max(0.,sin(Time*9+I))*7:0;
+        bool Discovery=T.hearthAge>=0 && T.hearthAge<80 && !T.burn;
+        bool Cheer=Discovery?(Age>.52 && Age<2.5):T.pulse>20 && T.lastGift!=Seed::Rain && !T.burn;
+        double Hop=Cheer?(Discovery?7*FMath::Max(0.,sin((Age-.52)*PI/.66))*Wonder: FMath::Max(0.,sin(Time*9+I))*7):0;
         double Wave=Cheer?.85+.15*sin(Time*13+I):P.rest?.5:0;
         FVector Base(X,Y,445+fabs(Step)*1.65+Hop);
+        if(W==WorldIndex && I==Citizen)
+        {
+            // A route can reverse in one tick. Ease the visible turn so the
+            // camera and shoulders travel together, without delaying the trip.
+            double Aim=Facing+Glance;
+            if(Citizen!=LastCitizen || WorldIndex!=LastWorld)FaceYaw=Aim;
+            double Arc=FMath::FindDeltaAngleRadians(FaceYaw,Aim);
+            double Limit=4.2*GetWorld()->GetDeltaSeconds();
+            if(!Paused && !Guide && Match.winner<0)
+                FaceYaw+=FMath::Clamp(Arc,-Limit,Limit);
+            Facing=FaceYaw-Glance;
+        }
         FQuat D=Yaw(Facing);
         FQuat Head=D*Yaw(Glance+.22*sin(Time*2.2+I))*FQuat(FVector::RightVector,-.12-.08*Breath-Wave*.16);
         if(Visiting && !Cheer)
@@ -580,6 +633,14 @@ void AMakerHUD::Village(int W)
             double Gesture=Wave;
             if(Visiting && !Cheer && S==(Glance<0?-1:1))
                 Gesture=FMath::Lerp(Wave,.8+.2*sin(Time*15+I),Attention);
+            if(P.carrying)
+            {
+                // Both hands cup the load. Keep the high cloth collar visible.
+                Limb(Cloth,3,S*8,15,FVector(11,6,7));
+                Limb(Cloth,8,S*8,12,FVector(11,6,6));
+                Limb(Milk,13,S*8,11,FVector(6));
+                continue;
+            }
             Limb(Cloth,-Step*S*4,S*(8+Gesture*2),16+Gesture*4,FVector(7,7,11));
             Limb(Cloth,-Step*S*4,S*(8+Gesture*4.5),14+Gesture*9,FVector(6));
             Limb(Milk,-Step*S*5+1,S*(9+Gesture*5),12+Gesture*13,FVector(5.5));
@@ -591,7 +652,7 @@ void AMakerHUD::Village(int W)
         Face(Ink,6.3,0,.2,FVector(17.5,22,18));
         for(int S:{-1,1})
         {
-            Face(Milk,14.45,S*4.1,1,FVector(2.5,3.25,1+4*Blink));
+            Face(Milk,14.45,S*4.1+Glance*.68,1,FVector(2.5,3.25,1+(4+Wonder)*Blink));
             Face(0xfa8890,12.72,S*6.6,-2,FVector(2.5,3.5,1.8));
             Face(Milk,13.1,S*4.3,T.burn?5.5:4.8+Breath*.45,FVector(1.7,3.2,.75));
             if(!Cheer) Face(0xffbf8f,14.86,S*1.1,-2.8,FVector(1,1.6,.95));
@@ -611,9 +672,35 @@ void AMakerHUD::Village(int W)
         Limb(Cloth,-15,Step*3,18,FVector(8,7,3));
         if(P.carrying)
         {
-            Limb(Wood,-10,0,16,FVector(9,19,12));
-            for(int J=-1;J<=1;++J)
-                Limb((P.trips+I)%3==0?0xc08050:Gold,-11,J*5,21,FVector(5,5,10));
+            auto Load=[&](int Shape,uint32 Tint,FVector Pile,FVector Scale,FQuat Rot=FQuat::Identity)
+            {
+                Put(Shape,Tint,Base+D.RotateVector(Pile),Scale,D*Rot);
+            };
+            if((P.trips+I)%3==0)
+            {
+                // Twine around a triangle of billets, with pale end grain.
+                FQuat Across(FVector::ForwardVector,PI*.5);
+                for(int J=-1;J<=1;++J)
+                {
+                    FVector Log(15+J*2.7,0,J?11:15);
+                    Load(Drum,0x87432b,Log,FVector(5,5,26),Across);
+                    for(int Side:{-1,1})
+                        Load(Drum,0xf7bf75,Log+FVector(0,Side*13.1,0),FVector(3.8,3.8,.5),Across);
+                }
+                for(int Side:{-1,1})
+                    Load(Drum,Gold,FVector(15,Side*6,12.5),FVector(11.3,11.3,1.8),Across);
+            }
+            else
+            {
+                Load(Drum,Wood,FVector(15,0,11),FVector(10,16,7));
+                Load(Drum,0xe6a252,FVector(15,0,14),FVector(11,17,2));
+                for(int J=-2;J<=2;++J)
+                {
+                    double Reach=J*3.2;
+                    Load(Ball,Gold,FVector(16,Reach,18-abs(J)),FVector(4,4,9),FQuat(FVector::ForwardVector,-J*.29));
+                    Load(Ball,Leaf,FVector(18,Reach,15),FVector(2,3,6),FQuat(FVector::RightVector,.6));
+                }
+            }
         }
     }
 }
@@ -677,12 +764,16 @@ void AMakerHUD::UpdateView()
         Target=Center+Spins[WorldIndex].RotateVector(FVector(X,Y,469));
         // Bias the portrait toward the open square when near architecture.
         double FromEdge=FMath::SmoothStep(68.,160.,FMath::Sqrt(X*X+Y*Y));
-        double Desired=double(P.heading)+.60;
-        Desired+=FromEdge*FMath::FindDeltaAngleRadians(Desired,atan2(-Y,-X));
+        // Track the rendered gaze including greetings. Favor the square only
+        // within a three-quarter view. Manual orbit remains an explicit offset.
+        double Inward=FMath::FindDeltaAngleRadians(FaceYaw,atan2(-Y,-X));
+        double Desired=FaceYaw+FMath::Lerp(.15,FMath::Clamp(Inward,-.48,.48),FromEdge);
+        if(Citizen!=LastCitizen || WorldIndex!=LastWorld)PortraitYaw=Desired;
         double Turn=FMath::FindDeltaAngleRadians(PortraitYaw,Desired);
-        PortraitYaw+=FMath::Clamp(Turn,-1.55,1.55)*FMath::Min(1.,GetWorld()->GetDeltaSeconds()*1.75);
-        Dest=Target+Ring(151,A-PI+PortraitYaw,153+FromEdge*44);
+        PortraitYaw+=FMath::Clamp(Turn,-1.12,1.12)*(1.-exp(-GetWorld()->GetDeltaSeconds()*7.5));
+        Dest=Target+Ring(159,A-PI+PortraitYaw,125+FromEdge*44);
     }
+    LastCitizen=Citizen;
     Dest=Target+(Dest-Target)*Margin;
     if(FirstView){Eye=Dest;Look=Target;FirstView=false;}
     else if(Zoom!=LastZoom || (Zoom && LastWorld!=WorldIndex))
@@ -836,7 +927,61 @@ void AMakerHUD::Showcase()
         else UE_LOG(LogTemp,Display,TEXT("Forecast passed"));
         FScreenshotRequest::RequestScreenshot(FPaths::ConvertRelativePathToFull(FPaths::ProjectDir()/TEXT("Saved/Forecast.png")),false,false);
     }
-    if(Shot>=25)
+    // Extend coverage after the recorded mix. Keep the original duel unchanged.
+    if(Shot==25)
+    {
+        WorldIndex=0;
+        Match=Seed::Duel();
+        Match.play(0,0,Seed::Fire);
+        while(Match.tick<630)Match.step();
+        Match.play(0,1,Seed::Rain);
+        Focus(2);
+    }
+    auto Still=[&](const TCHAR* Name)
+    {
+        FScreenshotRequest::RequestScreenshot(FPaths::ConvertRelativePathToFull(
+            FPaths::ProjectDir()/TEXT("Saved")/FString(Name))+TEXT(".png"),false,false);
+    };
+    if(Shot==26)
+    {
+        if(Match.omen!=Seed::Fire || Match.available(0,Seed::Rain))
+        {UE_LOG(LogTemp,Error,TEXT("Spent rain omen failed"));}
+        Still(TEXT("SpentRain"));
+    }
+    if(Shot==27)
+    {
+        Match=Seed::Duel();
+        Match.play(0,0,Seed::Fire);
+        while(Match.tick<708)Match.step();
+    }
+    if(Shot==28)
+    {
+        if(!Match.town[0].burn || !Match.available(0,Seed::Rain))
+        {UE_LOG(LogTemp,Error,TEXT("Wildfire advice failed"));}
+        Still(TEXT("Wildfire"));
+    }
+    if(Shot==29 || Shot==31)
+    {
+        if(Shot==29)
+        {
+            Match.play(0,0,Seed::Rain);
+            while(Match.tick<2210)Match.step();
+        }
+        // Find a real worker away from the square on each route.
+        auto& Town=Match.town[0];
+        Citizen=-1;
+        for(int I=0;I<Town.population;++I)
+        {
+            const auto& P=Town.people[I];
+            if((Shot==29 && P.x<-120) || (Shot==31 && P.x>120))
+            {Citizen=I;break;}
+        }
+        if(Citizen<0){UE_LOG(LogTemp,Error,TEXT("No route worker found"));}
+        Zoom=3;
+    }
+    if(Shot==30)Still(TEXT("Grain"));
+    if(Shot==32)Still(TEXT("Timber"));
+    if(Shot>=33)
     {
         if(FrameTimes.Num())
         {
@@ -1011,7 +1156,22 @@ void AMakerHUD::DrawHUD()
     Text(FString::Printf(TEXT("%s   /   %s"),Names[WorldIndex],WorldIndex?TEXT("VESPER"):TEXT("YOUR WORLD")),44*S,39*S,24,WorldIndex?Rose:Teal);
     Text(FString::Printf(TEXT("%d people    %d homes    %d food"),Town.population,Town.houses,Town.food),44*S,73*S,18);
     Text(FString::Printf(TEXT("%d ideas / 300     %d follow you"),Town.ideas,Town.followers(0)),44*S,99*S,18);
-    Text(Town.burn?FString::Printf(TEXT("Wildfire!   Send rain in %ds"),(Town.burn+19)/20):Town.wet?FString::Printf(TEXT("Damp for %ds   /   Safe for fire"),(Town.wet+19)/20):Town.ready()?TEXT("Masonry   /   Safe for fire"):TEXT("Dry brush   /   Fire will spread"),44*S,122*S,16,Town.burn?Rose:Gold);
+    using Response=Seed::Duel::Response;
+    auto Counter=[&](int Card,int Ticks)->const TCHAR*
+    {
+        bool Rain=Card==Seed::Rain;
+        switch(Match.response(Card,Ticks))
+        {
+        case Response::Shielded:return TEXT("Moon Veil will absorb the Chorus.");
+        case Response::Spent:return Rain?TEXT("Rain already spent"):TEXT("Moon Veil already spent");
+        case Response::NoPower:return TEXT("No power left");
+        case Response::AfterReturn:return TEXT("Rain returns before the deadline");
+        default:
+            if(Rain)return WorldIndex?TEXT("TAB   Luma     2   Rain"):TEXT("2   Send rain");
+            return WorldIndex?TEXT("TAB   Luma     5   Moon Veil"):TEXT("5   Moon Veil blocks conversion");
+        }
+    };
+    Text(Town.burn?FString::Printf(TEXT("Wildfire   /   %ds   /   %s"),(Town.burn+19)/20,Match.available(0,Seed::Rain)?TEXT("2   Rain"):TEXT("Rain unavailable")):Town.wet?FString::Printf(TEXT("Damp for %ds   /   Safe for fire"),(Town.wet+19)/20):Town.ready()?TEXT("Masonry   /   Safe for fire"):TEXT("Dry brush   /   Fire will spread"),44*S,122*S,16,Town.burn?Rose:Gold);
     Panel(X-148*S,28*S,296,71);
     Text(FString::Printf(TEXT("HERALD    %02d / 10    +%ds"),FMath::Min(10,Match.tick/600+1),30-Match.tick%600/20),X,40*S,20,Gold,true);
     Text(FString::Printf(TEXT("Power   %d / 3      %s"),Match.power[0],Paused?TEXT("Paused"):Speed==1?TEXT("1x"):TEXT("3x")),X,67*S,18,Milk,true);
@@ -1027,7 +1187,31 @@ void AMakerHUD::DrawHUD()
         float L=X+(C-2)*137*S-65.5f*S;
         if((!Capture && MX>L && MX<L+131*S && MY>Y-(192+CardLift[C]*130)*S && MY<Y-12*S)
             || (Capture && (Shot==16 || Shot==17) && C==Seed::Veil)
-            || (Capture && Shot>=20 && C==Seed::Chorus))Hover=C;
+            || (Capture && Shot>=20 && Shot<=25 && C==Seed::Chorus))Hover=C;
+    }
+    // Pair the intervention with its destination. Hide the cue on hover so the
+    // larger forecast always owns the space above the cards.
+    bool Opening=Match.tick<360 && Match.town[0].ready() && !Match.town[0].fire && !Match.town[0].burn && Match.legal(0,0,Seed::Fire);
+    bool Rescue=Match.town[0].burn && Match.available(0,Seed::Rain);
+    int Suggested=Rescue?Seed::Rain:Opening?Seed::Fire:-1;
+    float Pulse=.5f+.5f*sin(float(ViewTime)*4.f);
+    bool Prompt=Suggested>=0 && Hover<0 && !WorldIndex;
+    if(Prompt && Zoom>=2 && Citizen<0 && Travel>=1)
+    {
+        FVector Point=Project(Centers[0]+FVector(0,0,Rescue?555:479));
+        float L=float(Point.X),T=float(Point.Y)-(30+6*Pulse)*S;
+        if(Point.Z>0 && T>205*S && T<Y-310*S && L>370*S && L<2*X-370*S && Art[Suggested])
+        {
+            // A framed detail from the very card the player can use.
+            DrawRect(Dye(Ink),L-24*S,T-24*S,48*S,48*S);
+            DrawRect(Dye(Gold),L-22*S,T-22*S,44*S,44*S);
+            DrawTexture(Art[Suggested],L-20*S,T-20*S,40*S,40*S,.19f,.12f,.62f,.48f);
+            for(int Sign:{-1,1})
+            {
+                DrawLine(L+Sign*9*S,T+27*S,L,T+36*S,Dye(Ink),6*S);
+                DrawLine(L+Sign*9*S,T+26*S,L,T+35*S,Dye(Gold),3*S);
+            }
+        }
     }
     for(int Pass=0;Pass<=Seed::Count;++Pass)
     {
@@ -1038,6 +1222,17 @@ void AMakerHUD::DrawHUD()
         float L=Mid-77*K,T=Y-(188+Lift*136)*S;
         bool Ok=Match.legal(0,WorldIndex,C);
         DrawRect(Dye(0x080b16,.68f),L+4*S,T+8*S,154*K,200*K);
+        if(Prompt && Suggested==C && Lift<.04f)
+        {
+            float Edge=(2+2*Pulse)*S;
+            DrawRect(Dye(Gold,.75f+.25f*Pulse),L-Edge,T-Edge,154*K+2*Edge,200*K+2*Edge);
+            if(Opening)
+            {
+                float Top=T-(39+3*Pulse)*S;
+                Panel(Mid-82*S,Top,164,32);
+                Text(TEXT("1   Light the hearth"),Mid,Top+5*S,19,Milk,true);
+            }
+        }
         if(Lift>.02f)
         {
             DrawRect(Dye(Hue[C],.68f*Lift),L-2*S,T-2*S,154*K+4*S,200*K+4*S);
@@ -1051,9 +1246,25 @@ void AMakerHUD::DrawHUD()
     }
     // Preview only immediate effects. Future social encounters remain uncertain.
     FString Detail;
-    if(Match.winner<0 && (Hover>=0 || Match.tick-Match.lastTime<80 || Match.tick<160 || Match.town[0].burn))
+    bool FirstLight=Town.hearthAge>=0 && Town.hearthAge<100 && Town.lastGift==Seed::Fire && !Town.burn && !Match.town[0].burn;
+    bool ShowGift=Match.tick-Match.lastTime<80;
+    if(Opening && ShowGift && Match.lastMaker==1 && Hover<0 && !WorldIndex)
     {
-        FString Message=TEXT("Give Luma fire while the soil is damp.    [1]");
+        Panel(Right,157*S,322,38);
+        Text(FString::Printf(TEXT("Vesper   /   %s   /   %s"),Cards[Match.lastCard],Names[Match.lastWorld]),Right+16*S,165*S,17,Rose);
+        ShowGift=false;
+    }
+    if(Match.winner<0 && Hover<0 && FirstLight && Match.lastWorld==WorldIndex && Match.lastMaker==0)
+    {
+        float Rise=FMath::Clamp(float(Town.hearthAge)/8.f,0.f,1.f);
+        float T=((Citizen<0?160:286)+(Town.veiled?44:0))*S+12*S*(1-Rise);
+        Panel(28*S,T,325,43);
+        Text(TEXT("+1"),62*S,T+5*S,25+5*(1-Rise),Gold,true);
+        Text(TEXT("food per grain delivery"),91*S,T+9*S,19,Milk);
+    }
+    else if(Match.winner<0 && (Hover>=0 || ShowGift || (Opening && WorldIndex) || Match.town[0].burn))
+    {
+        FString Message=TEXT("TAB   Return to Luma for fire");
         if(Hover>=0)
         {
             const auto Result=Match.preview(WorldIndex,Hover);
@@ -1094,11 +1305,11 @@ void AMakerHUD::DrawHUD()
                         FString::Printf(TEXT("      You  +%d      Vesper  %d"),Result.gained,-Result.displaced);
             }
         }
-        else if(Match.lastMaker>=0)Message=FString::Printf(TEXT("%s gave %s to %s"),Match.lastMaker?TEXT("Vesper"):TEXT("You"),Cards[Match.lastCard],Names[Match.lastWorld]);
+        else if(ShowGift)Message=FString::Printf(TEXT("%s gave %s to %s"),Match.lastMaker?TEXT("Vesper"):TEXT("You"),Cards[Match.lastCard],Names[Match.lastWorld]);
         if(Match.town[0].burn && !(Hover==Seed::Rain && WorldIndex==0 && Match.available(0,Seed::Rain)))
         {
             Detail.Reset();
-            Message=FString::Printf(TEXT("Luma burns!   %s    %ds left"),WorldIndex?TEXT("Tab to Luma, then 2 for rain"):Match.available(0,Seed::Rain)?TEXT("Press 2 to save the hearth"):TEXT("Rain unavailable"),(Match.town[0].burn+19)/20);
+            Message=FString::Printf(TEXT("Luma burns   /   %s   /   %ds"),Counter(Seed::Rain,Match.town[0].burn),(Match.town[0].burn+19)/20);
         }
         float PeakLift=0;
         for(float Lift:CardLift)PeakLift=FMath::Max(PeakLift,Lift);
@@ -1116,8 +1327,15 @@ void AMakerHUD::DrawHUD()
     if(Match.omen>=0 && Match.winner<0)
     {
         Panel(X-208*S,113*S,416,64);
-        Text(FString::Printf(TEXT("Vesper  /  %s on Luma in %ds"),Cards[Match.omen],(Match.omenAt-Match.tick+19)/20),X,121*S,19,Rose,true);
-        Text(Match.omen==Seed::Fire?(Match.town[0].ready()?TEXT("Prepared. Vesper may win followers."):TEXT("Send rain now or rescue the hearth later.")):(Match.town[0].veiled?TEXT("Moon Veil will absorb the Chorus."):TEXT("5   Moon Veil on Luma blocks conversion.")),X,149*S,16,Milk,true);
+        Text(FString::Printf(TEXT("Vesper   /   %s   /   Luma   /   %ds"),Cards[Match.omen],(Match.omenAt-Match.tick+19)/20),X,121*S,19,Rose,true);
+        const TCHAR* Hint=Counter(Match.omen==Seed::Fire?Seed::Rain:Seed::Veil,Match.omenAt-Match.tick);
+        if(Match.omen==Seed::Fire)
+        {
+            if(Match.town[0].houses>=5 || Match.town[0].wet>Match.omenAt-Match.tick)
+                Hint=Match.town[0].veiled?TEXT("Safe fire. Faith is protected."):TEXT("Vesper may win followers.");
+            else if(!WorldIndex && Match.available(0,Seed::Rain))Hint=TEXT("2   Prepare now or rescue later.");
+        }
+        Text(Hint,X,149*S,16,Milk,true);
     }
     if(Match.streak[1] && Match.winner<0)
     {

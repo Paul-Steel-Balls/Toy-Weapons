@@ -31,6 +31,8 @@ struct Town
     Person people[MaxPeople];
     int population=9,houses=2,food=8,timber=0,ideas=0,wet=0,burn=0,need=0;
     int pulse=0,lastGift=-1;
+    // Discovery survives another gift, so the town can finish its reaction.
+    int hearthAge=-1;
     bool fire=false,veiled=false;
     int followers(int maker) const
     {
@@ -110,11 +112,13 @@ struct Town
     {
         if(wet>0) --wet;
         if(pulse>0) --pulse;
+        if(hearthAge>=0 && hearthAge<100) ++hearthAge;
         if(burn>0 && --burn==0)
         {
             houses=std::max(1,houses-1);
             food/=2;
             fire=false;
+            hearthAge=-1;
         }
         if(tick%100==0)
         {
@@ -241,6 +245,7 @@ struct Duel
         if(!legal(maker,world,c))return false;
         Town& t=town[world];
         power[maker]-=Cost[c];used[maker]|=1<<c;
+        const bool hadFire=t.fire;
         t.pulse=80;t.lastGift=c;
         lastMaker=maker;lastWorld=world;lastCard=c;lastTime=tick;
         if(maker==world) t.need=std::min(6,t.need+Cost[c]);
@@ -273,7 +278,18 @@ struct Duel
             t.convert(maker,t.fire ? 5 : 3);
             break;
         }
+        if(!hadFire && t.fire)t.hearthAge=0;
         return true;
+    }
+
+    enum class Response { Ready, AfterReturn, Spent, NoPower, Shielded };
+    // Whether the suggested counter is playable before the danger resolves.
+    Response response(int card,int ticksLeft) const
+    {
+        if(card==Veil && town[0].veiled)return Response::Shielded;
+        if(legal(0,0,card))return Response::Ready;
+        if(tick<Limit-Period && Period-tick%Period<ticksLeft)return Response::AfterReturn;
+        return used[0]&(1<<card)?Response::Spent:Response::NoPower;
     }
     struct Forecast
     {
