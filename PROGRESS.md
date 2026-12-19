@@ -61,3 +61,9 @@ MSVC tests passed for 11 match policies, eight signals, forecast edge cases, bot
 ## Checkpoint 09 - continuity
 
 The six new production documents and AGENTS links are in place. Tools/Continuity.ps1 checked the handoff against a94902b, the document index and the registered Content filenames. Revalidated the existing twelve captures and native suite. No game code changed. The next implementation is the first adaptive music and ambience pass.
+
+## Checkpoint 10 - two answers
+
+Game revision 183b900. UE 5.9 compiled. Eleven policies, eight cues, five score scenes and twelve views passed on D3D11 RX 7700 XT. Reviewed all views. Improve the rear portrait of Pip next.
+
+Compared level-raised mono excerpts from the Unreal master before and after softening the busy fire crackle. Sustained harmony fills the gaps and the mature town adds a distinct plucked response. The final stereo 48 kHz master lasted 52.01 seconds, peak 2654/32767, intentional mute 2.01 seconds. No physical listening or real-time frame-rate claim.

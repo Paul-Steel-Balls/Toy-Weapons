@@ -2,6 +2,10 @@
 
 The same little tune should sound as though successive generations learned to play it. Open with a low wooden pulse and an upward fifth, then answer in glass. Luma and Sable share the tune. Reverse the contour and warm the resonance for Sable. Keep silence between phrases.
 
+## First implementation
+
+SeedSong.h runs at 80 bpm on a separate sample clock. The fifth opens upward on Luma and downward on Sable. A bowed tone supports the lead, plucks enter at five houses and bells at eight. Wind, rain and embers approach with the camera. Omens, wildfires and rival Concord pressure lower the music. Pause leaves the score running. M fades all voices and restart resets the phrase.
+
 ## Arrangement and response
 
 - Begin with breath and struck wood. Add plucked strings at masonry, moving counterlines around the observatory and a wider ensemble in later eras. Retain recognizable intervals across inventions and migrations.

@@ -29,3 +29,5 @@
 - Checkpoint 08 uses a copy of the duel for card previews. Applying the same play function handles conversion caps, grain storage, rescue, shields and dependence without maintaining another rules engine. Report immediate outcomes only. Both Concord thresholds use the same margin in victory checks and warnings. Keep double shielding, the resulting victory and restart as separate rendered checks.
 
 - Checkpoint 09 records a verified game hash separately from later handoff-only commits. The continuity check detects missing documents, missing asset names and game changes since that revision. It cannot validate artistic quality, license terms or a remote push. Use the review standards and live Git checks too.
+
+- Checkpoint 10 generates 50 ms blocks targeting 200 ms queued. The separate audio clock preserves pitch at triple speed. Unreal deterministic audio alone rendered 835 seconds for 52 seconds of gameplay. Use -UseFixedTimeStep -FPS=30 with -DeterministicAudio for mixer review only. VerifyMix checks duration, peak and mute timing.

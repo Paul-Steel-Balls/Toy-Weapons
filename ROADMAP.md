@@ -18,8 +18,8 @@ Two cultures, nine views, named people and friends, dedicated timber routes, far
 
 ## Audio production
 
-1. Build an original theme and environmental ambience. Vary instrumentation with town growth, world and camera range. Keep the initial eight intervention and event signals recognizable.
-2. Add original movement and construction effects, fire and rain beds, directional activity and smooth distance transitions. Prioritize omens over music during rival threats.
+1. First theme and distance blend implemented. Check physical levels and extend the 24-second form to reduce repetition.
+2. Add original movement and construction effects, richer fire and rain beds, directional activity and smooth distance transitions. Prioritize omens over music during rival threats.
 3. Develop historical themes for first discoveries, recovery, launches and succession. Add independent level controls and accessible visual equivalents. Review transitions at 1x and 3x and log listening results each pass.
 
 Follow AUDIO_DIRECTION.md and register every source in ASSET_REGISTRY.md. Apply QUALITY_STANDARDS.md throughout development.
