@@ -17,7 +17,7 @@ Press **1** within 18 simulation seconds to give Luma its first fire while the e
 | Space / F | Pause time or toggle triple speed |
 | H / R / Esc | Hide interface, restart duel, quit |
 
-Pause to consider a card. Commands still resolve while time is stopped. Observe the target and the fire danger at top left. See GAME_DESIGN.md for detailed rules.
+Hover a card to preview the immediate outcome. Compare the changes in followers, then press Tab to check the same card on the other world. Pause to consider a card. Commands still resolve while time is stopped. Observe the target and the fire danger at top left. See GAME_DESIGN.md for detailed rules.
 
 ## Build and verify
 

@@ -29,6 +29,27 @@ int main(){
     pair.people[1].faith=0;
     pair.meet(0);
     assert(pair.people[1].faith==0);
+    Duel forecast;
+    forecast.town[0].convert(0,3);
+    auto result=forecast.preview(0,Fire);
+    assert(result.legal && result.gained==1 && result.displaced==0 && result.ideas==8);
+    assert(forecast.power[0]==3 && forecast.lastCard==-1 && !forecast.town[0].fire);
+    forecast.town[0].need=2;
+    result=forecast.preview(0,Compass);
+    assert(result.ideas==10 && result.timber==4 && result.need==4 && result.power==1);
+    forecast.town[1].food=39;
+    assert(forecast.preview(1,Rain).food==1);
+    forecast.town[1].convert(1,9);
+    result=forecast.preview(1,Chorus);
+    assert(result.gained==3 && result.displaced==3 && result.need==0);
+    forecast.town[1].veiled=true;
+    assert(!forecast.preview(1,Chorus).legal && forecast.preview(1,Rain).gained==0);
+    assert(!forecast.preview(2,Fire).legal && !forecast.preview(0,Count).legal);
+    forecast.town[0].population=7;
+    forecast.town[0].convert(1,4);
+    assert(forecast.support(1)==13 && forecast.concordMargin(1)==1);
+    forecast.town[0].convert(0,1);
+    assert(forecast.support(1)==12 && forecast.concordMargin(1)==0);
     Duel rescue;
     rescue.town[0].wet=0;
     rescue.play(0,0,Fire);
@@ -98,6 +119,8 @@ int main(){
                     match.play(0,1-target,Chorus);
                 }
             }
+            for(int m=0;m<2;++m)
+                assert((match.concordMargin(m)>0)==(match.support(m)*10>=match.total()*7 && match.town[1-m].followers(m)>=4));
             match.step();
             for(auto& t:match.town){
                 assert(t.population<=MaxPeople && t.houses<=12 && t.food>=0);

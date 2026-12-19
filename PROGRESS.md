@@ -51,3 +51,9 @@ The owner requested a stop here to restart Codex. Current working tree is the au
 Resumed clean at a881ea2 and verified handoff d9c1669 on GitHub. Citizens pass around the fire pit, glance and wave toward friends and display their cargo in follow mode. Eleven match policies and eight signal tests passed. Across both towns the 25-unit overlap count fell from 535,640 raw route samples to 5,531 interpolated midpoint samples. Both victory paths remain viable.
 
 UE 5.9 rebuilt successfully. Reviewed all nine 1440x900 captures on D3D11 RX 7700 XT. The follow shot keeps Pip visible, though projection still overlaps some figures at the right edge. Silent offscreen tick delta median 2.05 ms and p95 2.54 ms. Physical input and presented frame rate remain untested.
+
+## Checkpoint 08 - intervention previews
+
+GitHub confirmed Checkpoint 07 at da5d2e5. Hover shows the immediate result on the selected world. The Concord warning now accounts for Vesper needing four followers on Luma. The first Sable capture found both worlds shielded, then Vesper won on the next return. Both states are now regression tests. A keyboard restart, world switch and pause confirm that Chorus would gain three undecided residents on Sable, taking none from Vesper and spending one of three power.
+
+MSVC tests passed for 11 match policies, eight signals, forecast edge cases, both Concord requirements and spacing. Unreal 5.9 rebuilt and all twelve 1440x900 views passed verification and visual review. D3D11 on RX 7700 XT, 24,556 offscreen tick samples, median 1.97 ms and p95 2.52 ms. The hover is simulated. Physical mouse, speaker playback and displayed frame rate remain open.

@@ -28,4 +28,8 @@ Press C to follow a named citizen. Watch their work, allegiance, friend and numb
 
 ## Omens
 
-Vesper can commit to an opening intervention against Luma three simulation seconds in advance. A visible omen tells you which card is coming. Rain before an unsafe First Fire prepares the ground, giving Vesper credit for the discovery or festival. Rain just after the fire converts three people to your side if you rescue them within eight seconds. Waiting risks a lost home. You can also save your Chorus until after Vesper's conversion. Pause or open G to read the board. During a Concord threat the right panel estimates the number of conversions needed to drop Vesper below 70% at the current population.
+Vesper can commit to an opening intervention against Luma three simulation seconds in advance. A visible omen tells you which card is coming. Rain before an unsafe First Fire prepares the ground, giving Vesper credit for the discovery or festival. Rain just after the fire converts three people to your side if you rescue them within eight seconds. Waiting risks a lost home. You can also save your Chorus until after Vesper's conversion. Pause or open G to read the board. During a Concord threat the right panel shows how many Vesper followers on Luma would have to leave to break either the global threshold or the four-abroad requirement. Recruiting undecided citizens does not reduce Vesper's count.
+
+## Intervention previews
+
+Hover a card to see its immediate effect in the selected town, your remaining power and the town's resulting dependence. The two faith numbers show the change in your following and Vesper's. A gain may come from undecided citizens. Previewing does not advance time or predict future encounters. Pause to compare targets without the world changing.

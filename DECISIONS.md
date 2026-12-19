@@ -25,3 +25,5 @@
 - Visual verification caught the new path crossing a tower even though automated pixel checks passed. In citizen follow mode the renderer now checks the camera-to-face segment in planet-local coordinates and cuts away obstructing trees, towers, galleries and mill sails. A tower's foundation stays in place. The simulation and house count remain unchanged. Inspect other viewpoints for transient popping during travel.
 
 - Checkpoint 07 separates visible body spacing from route timing because earlier route changes altered conversion outcomes. Six fixed-step separation passes keep hoods apart around a 43-unit hearth radius. Interpolate the same positions for cutaways and camera targeting. This approximation can still slide under heavy crowding.
+
+- Checkpoint 08 uses a copy of the duel for card previews. Applying the same play function handles conversion caps, grain storage, rescue, shields and dependence without maintaining another rules engine. Report immediate outcomes only. Both Concord thresholds use the same margin in victory checks and warnings. Keep double shielding, the resulting victory and restart as separate rendered checks.

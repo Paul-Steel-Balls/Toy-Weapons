@@ -220,6 +220,13 @@ struct Duel
     }
     int support(int m) const {return town[0].followers(m)+town[1].followers(m);}
     int total() const {return town[0].population+town[1].population;}
+    // Removing followers from the foreign world can break either requirement.
+    int concordMargin(int m) const
+    {
+        int global=support(m)-(total()*70+99)/100+1;
+        int abroad=town[1-m].followers(m)-3;
+        return std::max(0,std::min(global,abroad));
+    }
     bool available(int m,int c) const
     {
         return winner<0 && unsigned(m)<2 && c>=0 && c<Count && power[m]>=Cost[c] && !(used[m]&(1<<c));
@@ -267,6 +274,20 @@ struct Duel
             break;
         }
         return true;
+    }
+    struct Forecast
+    {
+        bool legal=false;
+        int gained=0,displaced=0,ideas=0,food=0,timber=0,need=0,power=0;
+    };
+    Forecast preview(int world,int card) const
+    {
+        Duel after=*this;
+        if(!after.play(0,world,card))return {};
+        const Town& a=town[world];
+        const Town& b=after.town[world];
+        return {true,b.followers(0)-a.followers(0),a.followers(1)-b.followers(1),
+            b.ideas-a.ideas,b.food-a.food,b.timber-a.timber,b.need,after.power[0]};
     }
     // A visible omen commits Vesper to a target before the player responds.
     int omen=-1,omenAt=-1;
@@ -317,7 +338,7 @@ struct Duel
             {
                 town[m].veiled=false;
                 power[m]=3;used[m]=0;
-                streak[m]=(support(m)*100>=total()*70 && town[1-m].followers(m)>=4)?streak[m]+1:0;
+                streak[m]=concordMargin(m)>0?streak[m]+1:0;
             }
             bool a=town[0].ideas>=300,b=town[1].ideas>=300;
             if(streak[0]>=2 || streak[1]>=2){winner=streak[0]>=2?0:1;route=1;}

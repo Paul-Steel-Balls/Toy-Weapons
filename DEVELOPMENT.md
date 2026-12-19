@@ -1,5 +1,7 @@
 # Developer handoff
 
+Checkpoint 08 adds DoubleVeil.png, Concord.png and Forecast.png to the capture run. Card previews run play on a copy of the live duel. Keep immediate outcomes in the rules layer and do not simulate future ticks on hover.
+
 Checkpoint 07 adds crowd spacing. Route coordinates drive gameplay. Use drawX and drawY for the rendered positions, portrait tracking and cutaways. The approved Git workflow succeeded after restart. Keep using the live branch check below.
 
 Read AGENTS.md, PROGRESS.md and KNOWN_ISSUES.md first. Build and launch commands are in README.md.

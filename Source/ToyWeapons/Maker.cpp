@@ -751,7 +751,44 @@ void AMakerHUD::Showcase()
 {
     if(ViewTime<4+Shot*2)return;
     const TCHAR* Shots[]={TEXT("Village"),TEXT("Hearth"),TEXT("Planet"),TEXT("System"),TEXT("City")};
-    if(Shot>=19)
+    if(Shot==19){WorldIndex=1;Paused=true;}
+    if(Shot==20)
+    {
+        if(Hover!=Seed::Chorus || !Match.town[0].veiled || !Match.town[1].veiled ||
+           Match.preview(1,Seed::Chorus).legal || Match.power[0]!=2)
+        {UE_LOG(LogTemp,Error,TEXT("Double veil failed"));}
+        else UE_LOG(LogTemp,Display,TEXT("Double veil passed"));
+        FScreenshotRequest::RequestScreenshot(FPaths::ConvertRelativePathToFull(FPaths::ProjectDir()/TEXT("Saved/DoubleVeil.png")),false,false);
+    }
+    if(Shot==21)
+    {
+        while(Match.tick%Seed::Period && Match.winner<0)Match.step();
+    }
+    if(Shot==22)
+    {
+        if(Match.winner!=1 || Match.route!=1 || Match.town[0].veiled || Match.town[1].veiled ||
+           Match.preview(1,Seed::Chorus).legal)
+        {UE_LOG(LogTemp,Error,TEXT("Concord ending failed"));}
+        else UE_LOG(LogTemp,Display,TEXT("Concord ending passed"));
+        FScreenshotRequest::RequestScreenshot(FPaths::ConvertRelativePathToFull(FPaths::ProjectDir()/TEXT("Saved/Concord.png")),false,false);
+    }
+    if(Shot==23)
+    {
+        for(FKey K:{EKeys::R,EKeys::Tab,EKeys::SpaceBar})
+            for(EInputEvent E:{IE_Pressed,IE_Released})
+                PlayerOwner->InputKey(FInputKeyEventArgs(GetWorld()->GetGameViewport()->Viewport,
+                    FInputDeviceId::CreateFromInternalId(0),K,E,FPlatformTime::Cycles64()));
+    }
+    if(Shot==24)
+    {
+        const auto Readout=Match.preview(WorldIndex,Seed::Chorus);
+        if(Hover!=Seed::Chorus || !Readout.legal || Match.power[0]!=3 || Readout.power!=2 ||
+           WorldIndex!=1 || !Paused || Match.tick!=0 || Readout.gained!=3 || Readout.displaced!=0)
+        {UE_LOG(LogTemp,Error,TEXT("Forecast failed"));}
+        else UE_LOG(LogTemp,Display,TEXT("Forecast passed"));
+        FScreenshotRequest::RequestScreenshot(FPaths::ConvertRelativePathToFull(FPaths::ProjectDir()/TEXT("Saved/Forecast.png")),false,false);
+    }
+    if(Shot>=25)
     {
         if(FrameTimes.Num())
         {
@@ -940,7 +977,8 @@ void AMakerHUD::DrawHUD()
     {
         float L=X+(C-2)*137*S-65.5f*S;
         if((!Capture && MX>L && MX<L+131*S && MY>Y-(192+CardLift[C]*130)*S && MY<Y-12*S)
-            || (Capture && (Shot==16 || Shot==17) && C==Seed::Veil))Hover=C;
+            || (Capture && (Shot==16 || Shot==17) && C==Seed::Veil)
+            || (Capture && Shot>=20 && C==Seed::Chorus))Hover=C;
     }
     for(int Pass=0;Pass<=Seed::Count;++Pass)
     {
@@ -962,23 +1000,63 @@ void AMakerHUD::DrawHUD()
         Text(Cards[C],Mid,T+145*K,20*K/S,Ok || Lift>.2f?Milk:0xb3bed3,true);
         Text(FString::Printf(TEXT("%d   /   %s"),C+1,(Match.used[0]&(1<<C))?TEXT("SPENT"):Ok?TEXT("BESTOW"):TEXT("LOCKED")),Mid,T+175*K,13*K/S,Hue[C],true);
     }
-    const TCHAR* Hints[]={!Town.ready()?TEXT("Wildfire! Send rain within 8s or lose a home."):Town.fire?TEXT("Festival: win 7 followers and 2 ideas."):TEXT("Warmth, cooking, 2 followers and 8 ideas."),TEXT("Water crops for 30s. Rescue a fire to win 3 followers."),Town.need+(WorldIndex==0?2:0)>3?TEXT("Dependence: 10 ideas and 4 timber. Wait to recover."):TEXT("Gain 4 timber and 22 ideas."),TEXT("Convert 3 people, or 5 around a lit hearth."),TEXT("Block card conversions from both Makers for this orbit.")};
-    if(Hover>=0 || Match.tick-Match.lastTime<80 || Match.tick<160 || Match.town[0].burn)
+    // Preview only immediate effects. Future social encounters remain uncertain.
+    FString Detail;
+    if(Match.winner<0 && (Hover>=0 || Match.tick-Match.lastTime<80 || Match.tick<160 || Match.town[0].burn))
     {
         FString Message=TEXT("Give Luma fire while the soil is damp.    [1]");
-        if(Hover>=0)Message=FString(Names[WorldIndex])+TEXT("   /   ")+Hints[Hover];
-        else if(Match.lastMaker>=0)Message=FString::Printf(TEXT("%s gave %s to %s"),Match.lastMaker?TEXT("Vesper"):TEXT("You"),Cards[Match.lastCard],Names[Match.lastWorld]);
-        if(Town.veiled && Hover>=0)
+        if(Hover>=0)
         {
-            if(Hover==Seed::Chorus || Hover==Seed::Veil) Message=TEXT("Moon Veil is active. No card conversions until the next orbit.");
-            else if(Hover==Seed::Fire || Hover==Seed::Rain)Message=TEXT("Veiled. Physical effects apply, but followers will not change.");
+            const auto Result=Match.preview(WorldIndex,Hover);
+            Message=FString(Names[WorldIndex])+TEXT("   /   ");
+            if(!Result.legal)
+            {
+                if(Match.used[0]&(1<<Hover))Message+=TEXT("Already played. Refreshes at the next return.");
+                else if(Town.veiled && (Hover==Seed::Veil || Hover==Seed::Chorus))
+                    Message+=Match.town[1-WorldIndex].veiled?TEXT("Both worlds are shielded until the next return."):
+                        TEXT("Moon Veil is active here. Try the other world.");
+                else Message+=FString::Printf(TEXT("Requires %d power. Wait for the Herald."),Seed::Cost[Hover]);
+            }
+            else
+            {
+                switch(Hover)
+                {
+                case Seed::Fire:
+                    if(!Town.ready())Message+=TEXT("Wildfire! Rescue within 8s or lose a home and food.");
+                    else Message+=FString::Printf(TEXT("%s    +%d ideas"),Town.fire?TEXT("Festival"):TEXT("First hearth"),Result.ideas);
+                    break;
+                case Seed::Rain:
+                    Message+=FString::Printf(TEXT("%s    +%d food    Damp for 30s"),Town.burn?TEXT("Rescue the hearth"):TEXT("Water the fields"),Result.food);
+                    break;
+                case Seed::Compass:
+                    Message+=FString::Printf(TEXT("+%d ideas    +%d timber    %s"),Result.ideas,Result.timber,
+                        Result.need>3?TEXT("Slowed by dependence"):TEXT("Full discovery"));
+                    break;
+                case Seed::Chorus:
+                    Message+=Town.fire?TEXT("Chorus at the hearth"):TEXT("Chorus in the square");
+                    break;
+                case Seed::Veil:
+                    Message+=TEXT("Block both Makers' card conversions until the next return.");
+                    break;
+                }
+                Detail=FString::Printf(TEXT("Power left  %d      Dependence  %d/6"),Result.power,Result.need);
+                if(Hover!=Seed::Compass && Hover!=Seed::Veil)
+                    Detail+=Town.veiled?FString(TEXT("      Faith protected")):
+                        FString::Printf(TEXT("      You  +%d      Vesper  %d"),Result.gained,-Result.displaced);
+            }
         }
-        if(Match.town[0].burn)
+        else if(Match.lastMaker>=0)Message=FString::Printf(TEXT("%s gave %s to %s"),Match.lastMaker?TEXT("Vesper"):TEXT("You"),Cards[Match.lastCard],Names[Match.lastWorld]);
+        if(Match.town[0].burn && !(Hover==Seed::Rain && WorldIndex==0 && Match.available(0,Seed::Rain)))
+        {
+            Detail.Reset();
             Message=FString::Printf(TEXT("Luma burns!   %s    %ds left"),WorldIndex?TEXT("Tab to Luma, then 2 for rain"):Match.available(0,Seed::Rain)?TEXT("Press 2 to save the hearth"):TEXT("Rain unavailable"),(Match.town[0].burn+19)/20);
+        }
         float PeakLift=0;
         for(float Lift:CardLift)PeakLift=FMath::Max(PeakLift,Lift);
         float Top=Y-(Hover>=0?373:FMath::Max(258.f,242.f+PeakLift*136.f))*S;
-        Panel(X-325*S,Top,650,38);
+        if(!Detail.IsEmpty())Top-=26*S;
+        Panel(X-325*S,Top,650,Detail.IsEmpty()?38:64);
+        if(!Detail.IsEmpty())Text(Detail,X,Top+34*S,17,Teal,true);
         Text(Message,X,Top+8*S,18,Milk,true);
     }
     if(Town.veiled)
@@ -994,10 +1072,11 @@ void AMakerHUD::DrawHUD()
     }
     if(Match.streak[1] && Match.winner<0)
     {
-        int BreakCount=FMath::Max(0,Match.support(1)-(Match.total()*70+99)/100+1);
+        int BreakCount=Match.concordMargin(1);
         Panel(Right,157*S,322,70);
         Text(TEXT("VESPER   /   Concord watch"),Right+16*S,167*S,17,Rose);
-        Text(BreakCount>0?FString::Printf(TEXT("Turn %d followers before the bell"),BreakCount):FString(TEXT("Below 70%. Keep the lead broken.")),Right+16*S,194*S,16);
+        Text(Match.town[0].veiled && Match.town[1].veiled && BreakCount>0?
+            FString(TEXT("Both worlds resist conversion.")):BreakCount>0?FString::Printf(TEXT("Win over %d of Vesper's on Luma"),BreakCount):FString(TEXT("Concord broken. Hold until the bell.")),Right+16*S,194*S,16);
     }
     Panel(19*S,Y-125*S,355,108);
     Panel(Right+42*S,Y-125*S,280,108);
