@@ -29,10 +29,11 @@ struct Journal
         for(uint32_t i=0;i<kept;++i)if(slots[i]>2)return false;
         return true;
     }
-    bool restore(Journey& outRun,Duel& outMatch) const
+    bool restore(Journey& outRun,Duel& outMatch,Duel::Forecast (*history)[Count]=nullptr) const
     {
         if(!valid())return false;
         Journey run;Duel match;
+        Duel::Forecast recent[Count]{};
         run.begin(seed);
         uint32_t j=0;
         for(uint32_t i=0;i<kept;++i)
@@ -44,7 +45,13 @@ struct Journal
                 int at=int(event/64%LimitTicks);
                 if(at<match.tick)return false;
                 while(match.tick<at && match.winner<0)match.step();
-                if(!match.play(0,int(event/32%2),int(event%32)))return false;
+                const int side=int(event/32%2),card=int(event%32);
+                if(history && i+1==kept && at/Period==int(tick)/Period)
+                {
+                    if(card>=Count)return false;
+                    recent[card]=match.preview(side,card);
+                }
+                if(!match.play(0,side,card))return false;
             }
             if(i+1<kept)
             {
@@ -55,6 +62,7 @@ struct Journal
         if(j!=size || tick<uint32_t(match.tick))return false;
         while(uint32_t(match.tick)<tick && match.winner<0)match.step();
         if(uint32_t(match.tick)!=tick || (match.winner>=0 && !run.next(match)))return false;
+        if(history)std::copy_n(recent,Count,*history);
         outRun=run;outMatch=match;
         return true;
     }

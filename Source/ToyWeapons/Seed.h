@@ -384,15 +384,31 @@ struct Duel
         bool legal=false;
         int gained=0,displaced=0,ideas=0,food=0,timber=0,need=0,power=0;
         bool combo=false;
+        int world=0,round=0,initialPower=0,initialFood=0,initialTimber=0;
+        int myIdeas=0,rivalIdeas=0,myStars=0,rivalStars=0;
+        int faithBefore=0,faithAfter=0,wetSeconds=0;
+        bool burning=false,rescue=false,festival=false,protectedFaith=false;
+        bool operator==(const Forecast&) const = default;
     };
+    // Read both worlds from the same instant. Include secondary effects such
+    // as Jun's ideas on Luma even if the selected world is Sable.
+    Forecast changes(const Duel& after,int world) const
+    {
+        const Town& a=town[world];
+        const Town& b=after.town[world];
+        return {true,after.support(0)-support(0),support(1)-after.support(1),
+            b.ideas-a.ideas,b.food-a.food,b.timber-a.timber,b.need,after.power[0],after.bonds>bonds,
+            world,tick/Period,power[0],a.food,a.timber,
+            after.town[0].ideas-town[0].ideas,after.town[1].ideas-town[1].ideas,
+            longGame?after.stars(0)-stars(0):0,longGame?after.stars(1)-stars(1):0,
+            faithPercent(0),after.faithPercent(0),(b.wet+19)/20,
+            b.burn>0,a.burn>0 && !b.burn,a.fire,a.veiled};
+    }
     Forecast preview(int world,int card) const
     {
         Duel after=*this;
         if(!after.play(0,world,card))return {};
-        const Town& a=town[world];
-        const Town& b=after.town[world];
-        return {true,after.support(0)-support(0),support(1)-after.support(1),
-            b.ideas-a.ideas,b.food-a.food,b.timber-a.timber,b.need,after.power[0],after.bonds>bonds};
+        return changes(after,world);
     }
     // A visible omen commits Vesper to a target before the player responds.
     int omen=-1,omenAt=-1;

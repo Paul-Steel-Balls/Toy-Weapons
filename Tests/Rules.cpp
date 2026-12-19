@@ -206,6 +206,38 @@ int main(){
     assert(reprise.play(0,1,Rain) && reprise.play(0,0,Reprise) && reprise.play(0,0,Orchard));
     assert(reprise.bonds==1 && reprise.play(0,0,Rain) && reprise.bonds==1);
     puts("Three founders, both orders, rest, preview, growth and reset passed");
+    int exchanges=0;
+    for(int card=0;card<Count;++card)for(int w=0;w<2;++w)
+    for(int food:{0,26,31,40})for(int maker=0;maker<3;++maker)
+    {
+        Duel a;a.longGame=true;a.patron=maker;a.unlocked=(1<<Count)-1;
+        a.town[w].food=food;a.town[w].timber=9;a.power[0]=2;
+        a.town[0].ideas=95;a.town[1].ideas=96;
+        if(card==Reprise)a.used[0]=1<<Rain;
+        if(a.pairBit(card))a.pairMask=3-a.pairBit(card);
+        auto before=a;
+        auto info=a.preview(w,card);
+        assert(a.power[0]==2 && a.town[w].food==food && a.used[0]==before.used[0]);
+        assert(info.legal==a.play(0,w,card));
+        if(!info.legal)continue;
+        ++exchanges;
+        assert(info==before.changes(a,w) && info.world==w);
+        assert(info.initialFood+info.food==a.town[w].food && info.initialTimber+info.timber==a.town[w].timber);
+        assert(info.initialPower==2 && info.power==a.power[0] && info.faithAfter==a.faithPercent(0));
+        assert(info.myStars==a.stars(0) && info.rivalStars==a.stars(1));
+        assert(info.myIdeas==a.town[0].ideas-95 && info.rivalIdeas==a.town[1].ideas-96);
+        if(card==Orchard)assert(info.food+info.ideas/2==14);
+        if(card==Comet)assert(info.rivalStars==1 && info.rivalIdeas==12);
+        if(card==Twins && maker==Lyra)assert(info.myIdeas==16);
+    }
+    printf("Card outcomes verified for %d legal plays across both worlds\n",exchanges);
+    Journal saved;saved.start(18);saved.pick(0);
+    saved.record(0,0,Rain);saved.record(0,0,Orchard);saved.record(0,1,Chorus);
+    Duel::Forecast history[Count]{};Journey loaded;Duel replay;
+    assert(saved.restore(loaded,replay,&history) && history[Chorus].world==1);
+    assert(history[Rain].legal && history[Orchard].combo && replay.power[0]==1);
+    saved.tick=Period;
+    assert(saved.restore(loaded,replay,&history) && !history[Rain].legal && !history[Orchard].legal);
     Duel full;full.unlocked|=1<<Orchard;full.town[0].food=40;
     assert(full.preview(0,Orchard).ideas==28 && full.preview(0,Orchard).food==0);
     for(int maker=0;maker<3;++maker)for(int sky=0;sky<4;++sky)

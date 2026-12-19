@@ -54,6 +54,7 @@ private:
     double BloomUntil=0;
     double GiftUntil=0;
     FString Outcome;
+    Seed::Duel::Forecast LastPlays[Seed::Count]{};
     bool Give(int Card);
     bool QuickReview=false,Stability=false;
     double ShotTime() const

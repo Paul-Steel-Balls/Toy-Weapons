@@ -1112,6 +1112,7 @@ void AMakerHUD::BeginDuel(bool Guided)
     Title=false;Lesson=Guided?0:-1;Paused=Guided;Speed=1;Focus(2);
     WorldIndex=0;Angle=0;WarningTurn=-1;Hover=-1;Pointed=None;StarUntil=0;
     FaithView=false;KeysPage=false;Played=-1;BloomUntil=0;
+    for(auto& Play:LastPlays)Play={};
     for(float& Lift:CardLift)Lift=0;
 }
 
@@ -1122,7 +1123,9 @@ bool AMakerHUD::Give(int Card)
     int Ideas=T.ideas,Food=T.food,OldTimber=T.timber,Followers=Match.support(0),PreviousPower=Match.power[0];
     bool Burning=T.burn>0;
     int Prior=Match.bonds;
+    const Seed::Duel Before=Match;
     if(!Match.play(0,WorldIndex,Card))return false;
+    LastPlays[Card]=Before.changes(Match,WorldIndex);
     if(Voyage.active()){Logbook.record(Match.tick,WorldIndex,Card);SaveRun();}
     PowerAfter=Match.power[0];
     Played=Card;GiftWorld=WorldIndex;PowerBefore=PreviousPower;
@@ -1179,8 +1182,10 @@ void AMakerHUD::Act(Action Tap,int Card)
     if(Tap==ContinueRun && Title && Bookmark.valid())
     {
         Seed::Journey Trip;Seed::Duel Game;
-        if(!Bookmark.restore(Trip,Game)){SaveFailed=true;return;}
+        Seed::Duel::Forecast History[Seed::Count]{};
+        if(!Bookmark.restore(Trip,Game,&History)){SaveFailed=true;return;}
         BeginDuel(false);Voyage=Trip;Match=Game;Logbook=Bookmark;
+        std::copy_n(History,Seed::Count,LastPlays);
         WorldIndex=int(Bookmark.world);Paused=true;Bank=0;FaithView=Match.streak[1]>0;
         Chime(4);return;
     }
@@ -1719,7 +1724,8 @@ void AMakerHUD::Showcase()
     {
         Click();
         if(Title || !Paused || WorldIndex!=1 || Match.bonds!=1 || Match.tick!=Seed::Period+60 ||
-            Match.countdown()!=180 || Match.power[0]!=2 || Match.available(0,Seed::Chorus))
+            Match.countdown()!=180 || Match.power[0]!=2 || Match.available(0,Seed::Chorus) ||
+            LastPlays[Seed::Chorus].world!=1 || LastPlays[Seed::Rain].legal)
         {UE_LOG(LogTemp,Error,TEXT("Journal resume failed"));}
     }
     if(Shot==112)Still(TEXT("Resumed"));
@@ -1768,7 +1774,33 @@ void AMakerHUD::Showcase()
         if(FinePicture || Guide){UE_LOG(LogTemp,Error,TEXT("Native return failed"));}
         else UE_LOG(LogTemp,Display,TEXT("Picture mode passed"));
     }
-    if(Shot>=122)
+    if(Shot==122)
+    {
+        Act(Home,-1);Act(StartRun,-1);Act(PickA,-1);Paused=true;
+        Match.town[0].food=30;Match.town[0].ideas=87;
+        Act(None,Seed::Rain);
+    }
+    if(Shot==123)Still(TEXT("FoodPreview"));
+    if(Shot==124)
+    {
+        Act(None,Seed::Orchard);
+        const auto& Fruit=LastPlays[Seed::Orchard];
+        if(!Fruit.legal || Fruit.food!=4 || Fruit.myIdeas!=20 || Fruit.myStars!=1 || !Fruit.combo ||
+           Fruit.initialPower!=2 || Fruit.power!=2){UE_LOG(LogTemp,Error,TEXT("Surplus display failed"));}
+        Still(TEXT("SunfruitPaid"));
+    }
+    if(Shot==125)
+    {
+        Act(Switch,-1);Act(None,Seed::Chorus);Act(Switch,-1);
+        if(LastPlays[Seed::Chorus].world!=1 || LastPlays[Seed::Rain].food!=6 ||
+           LastPlays[Seed::Orchard].initialFood!=36){UE_LOG(LogTemp,Error,TEXT("Card history failed"));}
+        else UE_LOG(LogTemp,Display,TEXT("Card history passed"));
+    }
+    if(Shot==124 && Hover!=Seed::Orchard){UE_LOG(LogTemp,Error,TEXT("Sunfruit review failed"));}
+    if(Shot==126){Still(TEXT("FaithPaid"));}
+    if(Shot==127)Still(TEXT("RainHistory"));
+    if(Shot==128 && Hover!=Seed::Rain){UE_LOG(LogTemp,Error,TEXT("Rain review failed"));}
+    if(Shot>=128)
     {
         if(FrameTimes.Num())
         {
@@ -2033,6 +2065,47 @@ void AMakerHUD::DrawHUD()
             DrawRect(Dye(Tint)*(J<0?1.1f:.76f),CX-Half*S,CY+J*S,2*Half*S,S+.25f);
         }
     };
+    // Repeat the same silhouettes in the hand, in flight and at the counters.
+    enum class Token { Power, Food, Wood, Idea, Faith, Rival };
+    auto ColorOf=[](Token Kind)->uint32
+    {
+        switch(Kind)
+        {
+        case Token::Food:return 0xb9ed76;
+        case Token::Wood:return 0xffac70;
+        case Token::Idea:return 0x74deff;
+        case Token::Faith:return 0xe1b4ff;
+        case Token::Rival:return Rose;
+        default:return Gold;
+        }
+    };
+    auto Icon=[&](Token Kind,float CX,float CY,float Size)
+    {
+        uint32 Tint=ColorOf(Kind);
+        float K=S*Size;
+        auto Stroke=[&](float A,float B,float C,float D,float Width)
+        {DrawLine(CX+A*K,CY+B*K,CX+C*K,CY+D*K,Dye(Tint),Width*K);};
+        switch(Kind)
+        {
+        case Token::Food:
+            Stroke(-4,8,3,-8,1.8f);
+            for(int J=0;J<3;++J)
+            {
+                Stroke(-3+2*J,5-5*J,-7+2*J,1-5*J,3.1f);
+                Stroke(-2+2*J,6-5*J,4+2*J,5-5*J,3.1f);
+            }
+            break;
+        case Token::Wood:
+            Stroke(-8,1,5,-6,5);Stroke(-5,7,8,0,5);break;
+        case Token::Idea:case Token::Rival:
+            Jewel(CX,CY,6*Size,Tint);
+            Stroke(-10,0,10,0,2);Stroke(0,-10,0,10,2);break;
+        case Token::Faith:
+            Jewel(CX,CY-4*K,4*Size,Tint);
+            Stroke(-7,7,-3,2,3);Stroke(-3,2,3,2,3);Stroke(3,2,7,7,3);break;
+        default:Jewel(CX,CY,10*Size,Tint);break;
+        }
+    };
     if(Title)
     {
         float Mid=X-351*S,T=Y*.5f;
@@ -2187,8 +2260,11 @@ void AMakerHUD::DrawHUD()
     if(Lesson<0 || Lesson==2 || Lesson==4)
         Button(Switch,TEXT("Switch"),267*S,34*S,84,35,Lesson>=0);
     Text(FString::Printf(TEXT("%d people     %d homes"),Town.population,Town.houses),45*S,68*S,18);
-    FString Timber=Town.houses>=12?TEXT("Homes full"):FString::Printf(TEXT("Timber %d/%d"),Town.timber,6+Town.houses);
-    Text(FString::Printf(TEXT("Food %d/40      %s"),Town.food,*Timber),45*S,94*S,19,Milk);
+    Icon(Token::Food,49*S,104*S,1);
+    Icon(Token::Wood,189*S,104*S,1);
+    Text(FString::Printf(TEXT("Food %d/40"),Town.food),64*S,94*S,19,ColorOf(Token::Food));
+    Text(Town.houses>=12?FString::Printf(TEXT("Timber %d"),Town.timber):
+        FString::Printf(TEXT("Timber %d/%d"),Town.timber,6+Town.houses),204*S,94*S,19,ColorOf(Token::Wood));
     if((Lesson==1 || Lesson==6) && Citizen<0)
     {
         Panel(24*S,161*S,340,61);
@@ -2229,6 +2305,7 @@ void AMakerHUD::DrawHUD()
     {
         float T=((Match.longGame?81:73)+I*30)*S;
         uint32 HueBar=I?Rose:Teal;
+        Icon(Faith?Token::Faith:I?Token::Rival:Token::Idea,Right+86*S,T+9*S,.78f);
         if(Match.longGame)
         {
             int ProgressValue=Faith?Match.faithPercent(I):Match.town[I].ideas%100;
@@ -2247,7 +2324,7 @@ void AMakerHUD::DrawHUD()
         if(Faith)DrawRect(Dye(Gold),Right+207*S,T+3*S,2*S,14*S);
         Text(Faith?FString::Printf(TEXT("%d%%"),Match.faithPercent(I)):FString::FromInt(Match.town[I].ideas),Right+289*S,T,20,HueBar,true);
     }
-    if(Played>=0 && Match.winner<0 && (Lesson>=0?GiftStep==Lesson:ViewTime<GiftUntil))
+    if(Played>=0 && Match.winner<0 && Lesson>=0 && GiftStep==Lesson)
     {
         float Y0=(Match.streak[1]?254:155)*S;
         Panel(Right,Y0,340,98,2);
@@ -2355,6 +2432,7 @@ void AMakerHUD::DrawHUD()
         int C=HandCard(Slot);
         float L=X+(Slot-(Slots-1)*.5f)*137*S-65.5f*S;
         if(((!Capture || AimTest) && MX>L && MX<L+131*S && MY>Y-(192+CardLift[C]*130)*S && MY<Y-12*S)
+            || (Capture && (((Shot==123 || Shot==124) && C==Seed::Orchard) || ((Shot==128 || (Shot==127 && ViewTime>ShotTime()-.7)) && C==Seed::Rain)))
             || (Capture && (Shot==16 || Shot==17) && C==Seed::Veil)
             || (Capture && Shot>=20 && Shot<=25 && C==Seed::Chorus))Hover=C;
     }
@@ -2445,21 +2523,143 @@ void AMakerHUD::DrawHUD()
         }
         FLinearColor Tint=Ok?FLinearColor::White:FMath::Lerp(FLinearColor(.31f,.33f,.42f),FLinearColor::White,Lift);
         if(Art.IsValidIndex(C) && Art[C])DrawTexture(Art[C],L,T,154*K,200*K,0,0,1,1,Tint);
-        Text(FString::Printf(TEXT("%d"),Seed::Cost[C]),L+21*K,T+12*K,22*K/S,Milk,true);
+        Jewel(L+21*K,T+23*K,19*K/S,Ink);
+        Icon(Token::Power,L+21*K,T+23*K,1.66f*K/S);
+        Text(FString::Printf(TEXT("%d"),Seed::Cost[C]),L+21*K,T+11*K,20*K/S,Ink,true);
         Text(Cards[C],Mid,T+145*K,20*K/S,Ok || Lift>.2f?Milk:0xb3bed3,true);
         Text(FString::Printf(TEXT("%d   /   %s"),Slot+1,(Match.used[0]&(1<<C))?TEXT("SPENT"):Ok?TEXT("PLAY"):TEXT("LOCKED")),Mid,T+175*K,13*K/S,Hue[C],true);
     }
-    // Preview only immediate effects. Future social encounters remain uncertain.
-    FString Detail;
+    // Freeze paid costs and actual gains until the card returns. A preview
+    // always uses the live board, while a spent card remembers its own world.
+    int Shown=-1;
+    bool Paid=false;
+    Seed::Duel::Forecast Change;
+    if(Lesson<0 && Match.winner<0)
+    {
+        if(Hover>=0 && Match.legal(0,WorldIndex,Hover))
+        {
+            Shown=Hover;Change=Match.preview(WorldIndex,Hover);
+        }
+        else
+        {
+            int C=Hover>=0?Hover:Played;
+            if(C>=0 && LastPlays[C].legal && LastPlays[C].round==Match.tick/Seed::Period &&
+               (Hover>=0?(Match.used[0]&(1<<C))!=0:(Paused || ViewTime<GiftUntil)))
+            {Shown=C;Paid=true;Change=LastPlays[C];}
+        }
+    }
+    if(Shown>=0)
+    {
+        const auto& D=Change;
+        FString Note;
+        switch(Shown)
+        {
+        case Seed::Orchard:
+            Note=D.ideas?FString::Printf(TEXT("%d extra food x 2 = %d ideas"),D.ideas/2,D.ideas):
+                FString(TEXT("Food above 40 earns ideas"));
+            break;
+        case Seed::Rain:
+            Note=FString::Printf(TEXT("%sSafe for %ds"),D.rescue?TEXT("Fire out   "):D.initialFood==40?TEXT("Food full   "):TEXT(""),D.wetSeconds);
+            break;
+        case Seed::Fire:Note=D.burning?TEXT("Wildfire! Send Rain within 8s"):D.festival?TEXT("Festival"):TEXT("More food per delivery");break;
+        case Seed::Compass:Note=D.need>3?TEXT("Reliance slows discovery"):TEXT("Full discovery");break;
+        case Seed::Veil:case Seed::Eclipse:Note=TEXT("Blocks conversion this round");break;
+        case Seed::Reprise:Note=TEXT("Rain and Chorus ready");break;
+        case Seed::Phoenix:Note=TEXT("Safe hearth");break;
+        case Seed::Grove:Note=TEXT("Timber builds homes");break;
+        case Seed::Comet:Note=TEXT("Vesper gets ideas too");break;
+        case Seed::Chorus:case Seed::Twins:case Seed::Feast:
+            Note=D.gained?FString::Printf(TEXT("Your faith   %d%% to %d%%"),D.faithBefore,D.faithAfter):TEXT("No new followers");break;
+        default:break;
+        }
+        if(D.combo)
+        {
+            if(!Note.IsEmpty())Note+=TEXT("    /    ");
+            Note+=FString(Resident(Match.patron,0))+TEXT(" ")+Talents[Match.patron];
+        }
+        if(D.myStars || D.rivalStars)
+            Note+=FString(Note.IsEmpty()?TEXT(""):TEXT("   /   "))+(D.myStars?TEXT("+1 star"):TEXT("Vesper +1 star"));
+        struct Entry {Token Kind;FString Label,Value;};
+        TArray<Entry,TInlineAllocator<6>> Items;
+        FString Price=Shown==Seed::Wind?TEXT("Power +1"):Seed::Cost[Shown]?
+            FString::Printf(TEXT("Power -%d"),Seed::Cost[Shown]):FString(TEXT("Free"));
+        Items.Add(Entry{Token::Power,Price,FString::Printf(TEXT("%d left"),D.power)});
+        auto Delta=[&](Token Kind,FString Label,int Value)
+        {
+            if(Value)Items.Add(Entry{Kind,Label,FString::Printf(TEXT("%+d"),Value)});
+        };
+        Delta(Token::Food,FString::Printf(TEXT("Food %d/40"),D.initialFood+D.food),D.food);
+        Delta(Token::Wood,FString::Printf(TEXT("Timber %d"),D.initialTimber+D.timber),D.timber);
+        Delta(Token::Idea,TEXT("Ideas"),D.myIdeas);
+        Delta(Token::Rival,TEXT("Vesper ideas"),D.rivalIdeas);
+        Delta(Token::Faith,TEXT("Followers"),D.gained);
+        float Height=0;
+        for(float Lift:CardLift)Height=FMath::Max(Height,Lift);
+        float Top=Y-(332+100*Height)*S;
+        float Width=712;
+        Panel(X-Width*.5f*S,Top,Width,96);
+        bool Both=Shown==Seed::Twins || Shown==Seed::Eclipse;
+        FString Tag=FString::Printf(TEXT("%s   %s   /   %s"),Paid?TEXT("Played"):TEXT("Preview"),Cards[Shown],Both?TEXT("Both"):Names[D.world]);
+        Text(Tag,X-339*S,Top+9*S,18,Paid?Teal:Milk);
+        if(!Note.IsEmpty())Text(Note,X+119*S,Top+9*S,Note.Len()>44?16:18,D.burning?Rose:Gold,true);
+        // Underline the same live counters on hover. A historical play
+        // is never a forecast of the current stock on the selected world.
+        if(!Paid)
+        {
+            auto Mark=[&](float L,float T,float W,Token Kind)
+            {DrawRect(Dye(ColorOf(Kind)),L,T,W*S,2*S);};
+            if(D.food)Mark(42*S,116*S,119,Token::Food);
+            if(D.timber)Mark(182*S,116*S,157,Token::Wood);
+            if(D.myIdeas)Mark(Right+22*S,106*S,150,Token::Idea);
+            if(D.rivalIdeas)Mark(Right+22*S,136*S,150,Token::Rival);
+            if(D.gained)Mark(Right+250*S,69*S,69,Token::Faith);
+            for(int N=0;N<Seed::Cost[Shown];++N)
+                Mark(X+((D.initialPower-1-N)*26-33)*S,87*S,18,Token::Power);
+        }
+        float Span=FMath::Min(189.f,(Width-16)/Items.Num());
+        float Age=float(ViewTime-(GiftUntil-5.));
+        for(int J=0;J<Items.Num();++J)
+        {
+            const auto& It=Items[J];
+            float CX=X+(J-(Items.Num()-1)*.5f)*Span*S;
+            float CY=Top+60*S;
+            uint32 HueOf=ColorOf(It.Kind);
+            if(J)DrawRect(Dye(0x465973),CX-Span*.5f*S,Top+39*S,S,44*S);
+            Icon(It.Kind,CX-39*S,CY,1.12f);
+            Text(It.Value,CX+10*S,Top+32*S,26,HueOf,true);
+            Text(It.Label,CX+10*S,Top+65*S,17,Milk,true);
+            // Avoid flying a local stock change to the wrong planet after Tab.
+            bool Local=It.Kind==Token::Food || It.Kind==Token::Wood;
+            if(!Paid || Shown!=Played || Age<0 || Age>1.1f || (Local && D.world!=WorldIndex))continue;
+            float EndX=X,EndY=74*S;
+            switch(It.Kind)
+            {
+            case Token::Food:EndX=49*S;EndY=104*S;break;
+            case Token::Wood:EndX=189*S;EndY=104*S;break;
+            case Token::Faith:EndX=Right+279*S;EndY=49*S;break;
+            case Token::Idea:case Token::Rival:
+                EndX=Right+90*S;EndY=(It.Kind==Token::Idea?91:121)*S;break;
+            default:break;
+            }
+            float U=FMath::SmoothStep(.06f,.84f,Age-J*.045f);
+            float A=FMath::Lerp(CX-39*S,EndX,U),B=FMath::Lerp(CY,EndY,U)-74*S*FMath::Sin(PI*U);
+            if(U>0 && U<1)
+            {
+                Jewel(A,B,17,Ink);
+                Icon(It.Kind,A,B,1.18f);
+            }
+        }
+    }
+    // Locked cards still explain why they cannot be played.
     bool FirstLight=Town.hearthAge>=0 && Town.hearthAge<100 && Town.lastGift==Seed::Fire && !Town.burn && !Match.town[0].burn;
     bool ShowGift=Lesson<0 && Match.lastMaker==1 && Match.tick-Match.lastTime<80;
-    if(Opening && ShowGift && Match.lastMaker==1 && Hover<0 && !WorldIndex)
+    if(Shown<0 && Opening && ShowGift && Match.lastMaker==1 && Hover<0 && !WorldIndex)
     {
         Panel(Right,157*S,322,38);
         Text(FString::Printf(TEXT("Vesper   /   %s   /   %s"),Cards[Match.lastCard],Names[Match.lastWorld]),Right+16*S,165*S,17,Rose);
         ShowGift=false;
     }
-    if(!(Voyage.active() && Citizen>=0 && Town.veiled) && Lesson<0 && Match.winner<0 && Hover<0 && FirstLight && Match.lastWorld==WorldIndex && Match.lastMaker==0)
+    if(Shown<0 && !(Voyage.active() && Citizen>=0 && Town.veiled) && Lesson<0 && Match.winner<0 && Hover<0 && FirstLight && Match.lastWorld==WorldIndex && Match.lastMaker==0)
     {
         float Rise=FMath::Clamp(float(Town.hearthAge)/8.f,0.f,1.f);
         float T=((Citizen<0?160:286)+(Town.veiled?44:0))*S+12*S*(1-Rise);
@@ -2467,7 +2667,7 @@ void AMakerHUD::DrawHUD()
         Text(TEXT("+1"),62*S,T+5*S,25+5*(1-Rise),Gold,true);
         Text(TEXT("food per grain delivery"),91*S,T+9*S,19,Milk);
     }
-    else if(Lesson<0 && Match.winner<0 && (Hover>=0 || ShowGift || (Opening && WorldIndex) || Match.town[0].burn))
+    else if(Shown<0 && Lesson<0 && Match.winner<0 && (Hover>=0 || ShowGift || (Opening && WorldIndex) || Match.town[0].burn))
     {
         FString Message=TEXT("TAB   Return to Luma for fire");
         if(Hover>=0)
@@ -2490,56 +2690,16 @@ void AMakerHUD::DrawHUD()
                 else if(Hover==Seed::Phoenix)Message+=TEXT("Hearth already lit.");
                 else Message+=TEXT("Village fully built.");
             }
-            else
-            {
-                if(Hover>=Seed::BaseCards)
-                {
-                    if(Hover==Seed::Twins || Hover==Seed::Eclipse)Message=FString(Cards[Hover])+TEXT("    /    ");
-                    Message+=GiftChange(Hover,Result.food,Result.timber,Result.ideas,Result.gained);
-                }
-                else switch(Hover)
-                {
-                case Seed::Fire:
-                    if(!Town.ready())Message+=TEXT("Wildfire! Rain within 8s saves food and a home.");
-                    else Message+=FString::Printf(TEXT("%s    +%d ideas"),Town.fire?TEXT("Festival"):TEXT("First hearth"),Result.ideas);
-                    break;
-                case Seed::Rain:
-                    Message+=FString::Printf(TEXT("%s    +%d food    Wet for %ds"),Town.burn?TEXT("Rescue the hearth"):TEXT("Water the fields"),Result.food,FMath::Max(30,(Town.wet+19)/20));
-                    if(Result.timber)Message+=TEXT("    +4 timber");
-                    break;
-                case Seed::Compass:
-                    Message+=FString::Printf(TEXT("+%d ideas    +%d timber    %s"),Result.ideas,Result.timber,
-                        Result.need>3?TEXT("Slowed by reliance"):TEXT("Full discovery"));
-                    break;
-                case Seed::Chorus:
-                    Message+=Town.fire?TEXT("Win followers by the hearth"):TEXT("Win followers in the square");
-                    break;
-                case Seed::Veil:
-                    Message+=TEXT("Block both sides\' conversions this round.");
-                    break;
-                }
-                Detail=FString::Printf(TEXT("Spend %d power    /    %d left"),Seed::Cost[Hover],Result.power);
-                if(Result.combo)
-                    Detail+=FString::Printf(TEXT("    /    %s    %s"),Resident(Match.patron,0),Talents[Match.patron]);
-                else if(Hover>=Seed::BaseCards)
-                    Detail+=FString(TEXT("    /    "))+Offers[Hover-Seed::BaseCards][Hover==Seed::Library || Hover==Seed::Fireflies?0:1];
-                else if(Hover!=Seed::Compass && Hover!=Seed::Veil)
-                    Detail+=Town.veiled?FString(TEXT("      Faith protected")):
-                        FString::Printf(TEXT("      You  +%d      Vesper  %d"),Result.gained,-Result.displaced);
-            }
         }
         else if(ShowGift)Message=FString::Printf(TEXT("%s gave %s to %s"),Match.lastMaker?TEXT("Vesper"):TEXT("You"),Cards[Match.lastCard],Names[Match.lastWorld]);
         if(Match.town[0].burn && !(Hover==Seed::Rain && WorldIndex==0 && Match.available(0,Seed::Rain)))
         {
-            Detail.Reset();
             Message=FString::Printf(TEXT("Luma burns   /   %s   /   %ds"),Counter(Seed::Rain,Match.town[0].burn),(Match.town[0].burn+19)/20);
         }
         float PeakLift=0;
         for(float Lift:CardLift)PeakLift=FMath::Max(PeakLift,Lift);
         float Top=Y-(Hover>=0?373:FMath::Max(258.f,242.f+PeakLift*136.f))*S;
-        if(!Detail.IsEmpty())Top-=26*S;
-        Panel(X-325*S,Top,650,Detail.IsEmpty()?38:64);
-        if(!Detail.IsEmpty())Text(Detail,X,Top+34*S,17,Teal,true);
+        Panel(X-325*S,Top,650,38);
         Text(Message,X,Top+8*S,18,Milk,true);
     }
     if(Town.veiled)
