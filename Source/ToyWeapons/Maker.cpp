@@ -47,6 +47,9 @@ const TCHAR* Resident(int Id,int World)
 }
 const TCHAR* Names[]={TEXT("Luma"),TEXT("Sable")};
 const TCHAR* Cards[]={TEXT("First Fire"),TEXT("Sweet Rain"),TEXT("Star Compass"),TEXT("The Chorus"),TEXT("Moon Veil")};
+// One sequence drives both the highlighted card and accepted input.
+constexpr int LessonCards[]={Seed::Fire,-1,-1,Seed::Chorus,-1,-1,Seed::Compass,Seed::Rain,-1,Seed::Fire,Seed::Veil,-1,-1};
+constexpr int LastLesson=UE_ARRAY_COUNT(LessonCards)-1;
 constexpr uint32 Hue[]={0xff9853,0x5ce2ce,0xf6c876,0xee9dcc,0xbbaaff};
 }
 
@@ -59,6 +62,7 @@ void AMakerHUD::BeginPlay()
 {
     Super::BeginPlay();
     Capture=FParse::Param(FCommandLine::Get(),TEXT("ToyCapture"));
+    QuickReview=Capture && FParse::Param(FCommandLine::Get(),TEXT("ToyQuickReview"));
     Scene=GetWorld()->SpawnActor<AActor>();
     auto* Root=NewObject<USceneComponent>(Scene);
     Scene->SetRootComponent(Root);Root->RegisterComponent();
@@ -904,8 +908,38 @@ void AMakerHUD::BeginDuel(bool Guided)
     StopMusic();Score={};Match=Seed::Duel();Bank=0;Guide=false;Hide=false;
     Title=false;Lesson=Guided?0:-1;Paused=Guided;Speed=1;Focus(2);
     WorldIndex=0;Angle=0;WarningTurn=-1;Hover=-1;Pointed=None;
-    FaithView=false;KeysPage=false;
+    FaithView=false;KeysPage=false;Played=-1;
     for(float& Lift:CardLift)Lift=0;
+}
+
+// Keep the actual change visible even if Vesper immediately plays another card.
+bool AMakerHUD::Give(int Card)
+{
+    const auto& T=Match.town[WorldIndex];
+    int Ideas=T.ideas,Food=T.food,OldTimber=T.timber,Followers=T.followers(0);
+    bool Burning=T.burn>0;
+    if(!Match.play(0,WorldIndex,Card))return false;
+    Played=Card;GiftWorld=WorldIndex;PowerBefore=Match.power[0]+Seed::Cost[Card];
+    GiftStep=Lesson+1;GiftUntil=ViewTime+5.;
+    int Gained=T.followers(0)-Followers;
+    switch(Card)
+    {
+    case Seed::Fire:
+        Outcome=T.burn?FString(TEXT("Wildfire! Send rain now")):
+            FString::Printf(TEXT("+%d ideas    +%d followers"),T.ideas-Ideas,Gained);
+        break;
+    case Seed::Compass:
+        Outcome=FString::Printf(TEXT("+%d ideas    +%d timber"),T.ideas-Ideas,T.timber-OldTimber);
+        break;
+    case Seed::Rain:
+        Outcome=FString::Printf(TEXT("%s    +%d food"),Burning?TEXT("Fire out"):TEXT("Safe for 30s"),T.food-Food);
+        if(T.food==Food)Outcome=Burning?TEXT("Fire out    Food full"):TEXT("Safe for 30s    Food full");
+        break;
+    case Seed::Chorus:Outcome=Gained?FString::Printf(TEXT("+%d followers"),Gained):FString(TEXT("Everyone here follows you"));break;
+    case Seed::Veil:Outcome=TEXT("Shielded until next round");break;
+    }
+    Chime(Card==Seed::Veil?7:Card);
+    return true;
 }
 
 // Clicks, shortcut keys and the recorded lesson all use the same actions.
@@ -922,7 +956,7 @@ void AMakerHUD::Act(Action Tap,int Card)
     if(Tap==Help || Tap==Back){Guide=!Guide;KeysPage=false;Hide=false;Hover=-1;return;}
     if(Tap==Restart){BeginDuel(false);return;}
     if(Guide){if(Tap==Shortcuts)KeysPage=!KeysPage;return;}
-    if(Match.winner>=0)return;
+    if(Match.winner>=0){if(Tap==Learn)BeginDuel(true);return;}
     if(Tap==Progress){FaithView=!FaithView;return;}
     if(Lesson>=0)
     {
@@ -931,20 +965,19 @@ void AMakerHUD::Act(Action Tap,int Card)
         if(Lesson==1 && Tap==Follow){Citizen=0;Zoom=3;++Lesson;}
         else if((Lesson==2 || Lesson==4) && Tap==Switch)
         {WorldIndex=1-WorldIndex;Focus(2);FaithView=WorldIndex==1;++Lesson;}
-        else if(Lesson==5 && Advance)
+        else if((Lesson==5 || Lesson==8 || Lesson==11) && Advance)
         {
-            // First round, with all power spent. Resolve the real civilian
-            // trips and rival moves instead of granting a fabricated refill.
-            while(Match.tick<Seed::Period && Match.winner<0)Match.step();
-            Bank=0;Chime(4);++Lesson;
+            // Resolve real rounds so the player sees both a threat and a save.
+            int Goal=(Match.tick/Seed::Period+1)*Seed::Period;
+            while(Match.tick<Goal && Match.winner<0)Match.step();
+            Bank=0;FaithView=Lesson!=5;
+            Chime(Match.streak[1]?6:4);++Lesson;
         }
-        else if(Lesson==8 && Advance){Lesson=-1;Paused=false;}
+        else if(Lesson==LastLesson && Advance){Lesson=-1;Paused=false;FaithView=false;}
         else
         {
-            constexpr int Gifts[]={Seed::Fire,-1,-1,Seed::Chorus,-1,-1,Seed::Compass,Seed::Rain,-1};
-            if(Card>=0 && Card==Gifts[Lesson] && Match.play(0,WorldIndex,Card))
+            if(Card>=0 && Card==LessonCards[Lesson] && Give(Card))
             {
-                Chime(Card);
                 ++Lesson;
                 if(Lesson==7)
                 {
@@ -960,7 +993,7 @@ void AMakerHUD::Act(Action Tap,int Card)
     if(Tap==Switch){WorldIndex=1-WorldIndex;Citizen=-1;}
     if(Tap==Follow){Citizen=(Citizen+1)%Match.town[WorldIndex].population;Zoom=3;}
     if(Tap>=Sky && Tap<=Street)Focus(int(Tap)-int(Sky));
-    if(Card>=0 && Match.play(0,WorldIndex,Card))Chime(Card==Seed::Veil?7:Card);
+    if(Card>=0)Give(Card);
 }
 void AMakerHUD::Controls(float Dt)
 {
@@ -1051,7 +1084,7 @@ void AMakerHUD::Chime(int Phrase)
 }
 void AMakerHUD::Showcase()
 {
-    if(ViewTime<4+Shot*2)return;
+    if(ViewTime<ShotTime())return;
     const TCHAR* Shots[]={TEXT("Village"),TEXT("Hearth"),TEXT("Planet"),TEXT("System"),TEXT("City")};
     if(RecordMix && (Shot==5 || Shot==6))
         for(EInputEvent E:{IE_Pressed,IE_Released})
@@ -1100,6 +1133,7 @@ void AMakerHUD::Showcase()
     // Extend coverage after the recorded mix. Keep the original duel unchanged.
     if(Shot==25)
     {
+        Played=-1;
         WorldIndex=0;
         Match=Seed::Duel();
         Match.play(0,0,Seed::Fire);
@@ -1122,10 +1156,16 @@ void AMakerHUD::Showcase()
     {
         Match=Seed::Duel();
         Match.play(0,0,Seed::Fire);
-        while(Match.tick<708)Match.step();
+        while(Match.tick<629)Match.step();
+        Paused=false;Bank=0;Speed=3;
     }
     if(Shot==28)
     {
+        if(!Paused || !Match.fireThreat() || Match.tick!=630)
+        {UE_LOG(LogTemp,Error,TEXT("Automatic fire pause failed"));}
+        else UE_LOG(LogTemp,Display,TEXT("Automatic fire pause passed"));
+        Speed=1;
+        while(Match.tick<708)Match.step();
         if(!Match.town[0].burn || !Match.available(0,Seed::Rain))
         {UE_LOG(LogTemp,Error,TEXT("Wildfire advice failed"));}
         Still(TEXT("Wildfire"));
@@ -1164,22 +1204,33 @@ void AMakerHUD::Showcase()
         {UE_LOG(LogTemp,Error,TEXT("Lesson safety failed"));}
         Click();
     }
+    if(Shot==39)Still(TEXT("LessonSpent"));
     if(Shot==40 || Shot==41)Click();
     if(Shot==42)Still(TEXT("LessonSable"));
     if(Shot>=43 && Shot<=46)Click();
     if(Shot==47)Still(TEXT("LessonRain"));
+    if(Shot==48)Still(TEXT("LessonSafe"));
     if(Shot==48 || Shot==49)Click();
     if(Shot==50)
     {
-        if(Lesson!=-1 || Paused || Match.tick<640 || !Match.town[0].fire ||
-            Match.town[0].burn || Match.power[0]!=0 || WorldIndex!=0 || !Match.town[1].followers(0))
+        if(Lesson!=9 || Match.tick!=2*Seed::Period || Match.streak[1]!=1 || !FaithView ||
+           Match.town[0].burn || Match.power[0]!=3 || WorldIndex!=0)
+        {UE_LOG(LogTemp,Error,TEXT("Lesson threat failed"));}
+        Still(TEXT("LessonFaith"));
+    }
+    if(Shot==51 || Shot==53 || Shot==54 || Shot==56)Click();
+    if(Shot==52)Still(TEXT("LessonVeil"));
+    if(Shot==55)Still(TEXT("LessonSaved"));
+    if(Shot==57)
+    {
+        if(Lesson!=-1 || Paused || Match.tick<3*Seed::Period || !Match.town[0].fire ||
+            Match.streak[1] || Match.winner>=0 || Match.town[0].veiled)
         {UE_LOG(LogTemp,Error,TEXT("Lesson failed"));}
         else UE_LOG(LogTemp,Display,TEXT("Lesson passed"));
         Still(TEXT("Duel"));
     }
-    if(Shot==51)
+    if(Shot==58)
     {
-        // Finish the post-lesson match through the same interventions as a player.
         while(Match.winner<0 && Match.tick<Seed::Limit)
         {
             if(Match.tick%Seed::Period==0)
@@ -1192,15 +1243,15 @@ void AMakerHUD::Showcase()
         if(Match.winner<0){UE_LOG(LogTemp,Error,TEXT("No result after guided match"));}
         else UE_LOG(LogTemp,Display,TEXT("Guided finish %d route %d"),Match.winner,Match.route);
     }
-    if(Shot==52)Still(TEXT("Finish"));
-    if(Shot==53){Act(Restart,-1);Paused=true;}
-    if(Shot==54)
+    if(Shot==59)Still(TEXT("Finish"));
+    if(Shot==60){Act(Restart,-1);Paused=true;}
+    if(Shot==61)
     {
         if(Match.tick!=0 || Match.winner!=-1 || Title || Guide || Lesson>=0)
         {UE_LOG(LogTemp,Error,TEXT("Replay failed"));}
         else UE_LOG(LogTemp,Display,TEXT("Replay passed"));
     }
-    if(Shot>=55)
+    if(Shot>=62)
     {
         if(FrameTimes.Num())
         {
@@ -1303,12 +1354,21 @@ void AMakerHUD::Tick(float Dt)
             {
                 if(Match.streak[1]==1 && WarningTurn!=Match.tick)
                 {
-                    Chime(6);WarningTurn=Match.tick;
+                    Chime(6);WarningTurn=Match.tick;FaithView=true;
                 }
                 else Chime(4);
             }
             if(Match.lastTime==Match.tick && Match.lastMaker==1) Chime(5);
-            if(Match.omenAt==Match.tick+60)Chime(6);
+            if(Match.omenAt==Match.tick+60)
+            {
+                Chime(6);
+                // A three-second warning is easy to miss at triple speed.
+                if(Match.fireThreat() && Lesson<0)
+                {
+                    Paused=true;Hide=false;Bank=0;
+                    break;
+                }
+            }
         }
     }
     if((Paused || Guide || Match.winner>=0) && Time==Match.tick*.05+Bank && Match.lastTime!=Match.tick && Citizen<0 && LastZoom==Zoom && LastWorld==WorldIndex)
@@ -1380,7 +1440,7 @@ void AMakerHUD::DrawHUD()
     float X=Canvas->SizeX*.5f,Y=Canvas->SizeY;
     float MX=-1,MY=-1;PlayerOwner->GetMousePosition(MX,MY);
     // Hit-test the actual rendered targets before the recorded lesson clicks.
-    bool AimTest=Capture && Shot>=37 && ViewTime>4+Shot*2-.45;
+    bool AimTest=Capture && Shot>=37 && ViewTime>ShotTime()-.45;
     if(Capture){MX=-1;MY=-1;}
     if(AimTest)
     {
@@ -1389,7 +1449,8 @@ void AMakerHUD::DrawHUD()
         case 37:MX=X-351*S;MY=Y*.5f+67*S;break;
         case 40:MX=144*S;MY=Y-68*S;break;
         case 41:case 44:MX=305*S;MY=52*S;break;
-        case 45:case 49:MX=X*2-180*S;MY=Y-130*S;break;
+        case 51:case 53:MX=X+(Shot==51?-2:2)*137*S;MY=Y-96*S;break;
+        case 45:case 49:case 54:case 56:MX=X*2-180*S;MY=Y-130*S;break;
         case 39:case 43:case 46:case 48:
             MX=X+(Shot==39?-2:Shot==43?1:Shot==46?0:-1)*137*S;MY=Y-96*S;break;
         default:break;
@@ -1486,12 +1547,20 @@ void AMakerHUD::DrawHUD()
         return;
     }
     const auto& Town=Match.town[WorldIndex];
-    Panel(24*S,22*S,340,119);
+    Panel(24*S,22*S,340,131);
     Text(Names[WorldIndex],44*S,35*S,29,WorldIndex?Rose:Teal);
     Text(WorldIndex?TEXT("Vesper's world"):TEXT("Your world"),137*S,41*S,17,Mist);
     if(Lesson<0 || Lesson==2 || Lesson==4)
         Button(Switch,TEXT("Switch"),267*S,34*S,84,35,Lesson>=0);
-    Text(FString::Printf(TEXT("%d people     %d homes     %d food"),Town.population,Town.houses,Town.food),45*S,76*S,19);
+    Text(FString::Printf(TEXT("%d people     %d homes"),Town.population,Town.houses),45*S,68*S,18);
+    FString Timber=Town.houses>=12?TEXT("Homes full"):FString::Printf(TEXT("Timber %d/%d"),Town.timber,6+Town.houses);
+    Text(FString::Printf(TEXT("Food %d/40      %s"),Town.food,*Timber),45*S,94*S,19,Milk);
+    if((Lesson==1 || Lesson==6) && Citizen<0)
+    {
+        Panel(24*S,161*S,340,61);
+        Text(TEXT("Food feeds your people"),43*S,168*S,18,Milk);
+        Text(TEXT("Timber builds homes automatically"),43*S,192*S,17,Gold);
+    }
     using Response=Seed::Duel::Response;
     auto Counter=[&](int Card,int Ticks)->const TCHAR*
     {
@@ -1507,14 +1576,15 @@ void AMakerHUD::DrawHUD()
             return WorldIndex?TEXT("TAB   Luma     5   Moon Veil"):TEXT("5   Moon Veil blocks conversion");
         }
     };
-    Text(Town.burn?FString::Printf(TEXT("Wildfire   /   %ds"),(Town.burn+19)/20):Town.wet?FString::Printf(TEXT("Fire safe for %ds"),(Town.wet+19)/20):Town.ready()?TEXT("Stone homes   /   Fire safe"):TEXT("Dry ground   /   Rain first"),45*S,107*S,18,Town.burn?Rose:Gold);
-    Panel(X-165*S,22*S,330,80);
+    Text(Town.burn?FString::Printf(TEXT("Wildfire   /   %ds"),(Town.burn+19)/20):Town.wet?FString::Printf(TEXT("Fire safe for %ds"),(Town.wet+19)/20):Town.ready()?TEXT("Stone homes   /   Fire safe"):TEXT("Dry ground   /   Rain first"),45*S,120*S,18,Town.burn?Rose:Gold);
+    Panel(X-194*S,22*S,388,80);
     int Left=30-Match.tick%600/20;
-    Text(FString::Printf(TEXT("Round %d of 10"),FMath::Min(10,Match.tick/600+1)),X-80*S,32*S,21,Milk,true);
-    Text(Paused?TEXT("Paused"):FString::Printf(TEXT("Refill in %ds"),Left),X+75*S,32*S,20,Gold,true);
-    Text(TEXT("Power"),X-68*S,64*S,20,Mist,true);
-    for(int I=0;I<3;++I)Jewel(X+(I*31+5)*S,74*S,11,I<Match.power[0]?Gold:0x506183);
-    DrawRect(Dye(Teal),X-134*S,96*S,268*S*(Match.tick%600)/600.f,2*S);
+    Text(FString::Printf(TEXT("Round %d of 10"),FMath::Min(10,Match.tick/600+1)),X-92*S,32*S,21,Milk,true);
+    Text(Paused?TEXT("Paused"):FString::Printf(TEXT("Refill in %ds"),Left),X+90*S,32*S,20,Gold,true);
+    Text(FString::Printf(TEXT("Power  %d/3"),Match.power[0]),X-110*S,64*S,20,Gold,true);
+    for(int I=0;I<3;++I)Jewel(X+(I*26-24)*S,74*S,10,I<Match.power[0]?Gold:0x506183);
+    Text(TEXT("3 each round"),X+112*S,64*S,17,Mist,true);
+    DrawRect(Dye(Teal),X-155*S,96*S,310*S*(Match.tick%600)/600.f,2*S);
     float Right=Canvas->SizeX-364*S;
     Panel(Right,22*S,340,119);
     bool Faith=FaithView;
@@ -1529,9 +1599,17 @@ void AMakerHUD::DrawHUD()
         DrawRect(Dye(0x46536a),Right+100*S,T+7*S,153*S,6*S);
         DrawRect(Dye(HueBar),Right+100*S,T+7*S,153*S*FMath::Min(1.f,Ratio),6*S);
         if(Faith)DrawRect(Dye(Gold),Right+207*S,T+3*S,2*S,14*S);
-        Text(Faith?FString::Printf(TEXT("%d%%"),int(100*Ratio)):FString::FromInt(Match.town[I].ideas),Right+289*S,T,20,HueBar,true);
+        Text(Faith?FString::Printf(TEXT("%d%%"),Match.faithPercent(I)):FString::FromInt(Match.town[I].ideas),Right+289*S,T,20,HueBar,true);
     }
-    int TeachCard=Lesson==0?Seed::Fire:Lesson==3?Seed::Chorus:Lesson==6?Seed::Compass:Lesson==7?Seed::Rain:-1;
+    if(Played>=0 && Match.winner<0 && (Lesson>=0?GiftStep==Lesson:ViewTime<GiftUntil))
+    {
+        float Y0=(Match.streak[1]?254:155)*S;
+        Panel(Right,Y0,340,98,2);
+        Text(FString::Printf(TEXT("%s on %s"),Cards[Played],Names[GiftWorld]),Right+17*S,Y0+9*S,20,Milk);
+        Text(Outcome,Right+17*S,Y0+38*S,21,Milk);
+        Text(FString::Printf(TEXT("Power   %d to %d    /    Spent %d"),PowerBefore,PowerBefore-Seed::Cost[Played],Seed::Cost[Played]),Right+17*S,Y0+68*S,17,Gold);
+    }
+    int TeachCard=Lesson>=0?LessonCards[Lesson]:-1;
     for(int C=0;C<Seed::Count;++C)
     {
         float L=X+(C-2)*137*S-65.5f*S;
@@ -1543,7 +1621,7 @@ void AMakerHUD::DrawHUD()
     // Pair the intervention with its destination. Hide the cue on hover so the
     // larger forecast always owns the space above the cards.
     bool Opening=Match.tick<360 && Match.town[0].ready() && !Match.town[0].fire && !Match.town[0].burn && Match.legal(0,0,Seed::Fire);
-    bool Rescue=Match.town[0].burn && Match.available(0,Seed::Rain);
+    bool Rescue=(Match.town[0].burn || Match.fireThreat()) && Match.available(0,Seed::Rain);
     int Suggested=Rescue?Seed::Rain:Opening?Seed::Fire:-1;
     float Pulse=.5f+.5f*sin(float(ViewTime)*4.f);
     if(Lesson>=0)Suggested=TeachCard;
@@ -1600,7 +1678,7 @@ void AMakerHUD::DrawHUD()
     // Preview only immediate effects. Future social encounters remain uncertain.
     FString Detail;
     bool FirstLight=Town.hearthAge>=0 && Town.hearthAge<100 && Town.lastGift==Seed::Fire && !Town.burn && !Match.town[0].burn;
-    bool ShowGift=Lesson<0 && Match.tick-Match.lastTime<80;
+    bool ShowGift=Lesson<0 && Match.lastMaker==1 && Match.tick-Match.lastTime<80;
     if(Opening && ShowGift && Match.lastMaker==1 && Hover<0 && !WorldIndex)
     {
         Panel(Right,157*S,322,38);
@@ -1652,7 +1730,7 @@ void AMakerHUD::DrawHUD()
                     Message+=TEXT("Block both sides\' conversions this round.");
                     break;
                 }
-                Detail=FString::Printf(TEXT("Power left  %d      Reliance  %d/6"),Result.power,Result.need);
+                Detail=FString::Printf(TEXT("Spend %d power    /    %d left"),Seed::Cost[Hover],Result.power);
                 if(Hover!=Seed::Compass && Hover!=Seed::Veil)
                     Detail+=Town.veiled?FString(TEXT("      Faith protected")):
                         FString::Printf(TEXT("      You  +%d      Vesper  %d"),Result.gained,-Result.displaced);
@@ -1677,17 +1755,13 @@ void AMakerHUD::DrawHUD()
         Panel(28*S, Citizen<0?160*S:286*S,325,36);
         Text(TEXT("Moon Veil   /   Faith protected"),44*S,Citizen<0?167*S:293*S,18,0xbbaaff);
     }
-    if(Lesson<0 && Match.omen>=0 && Match.winner<0)
+    if(Lesson<0 && Match.omen>=0 && !Match.fireThreat() && !Match.town[0].burn && Match.winner<0)
     {
         Panel(X-208*S,113*S,416,64);
         Text(FString::Printf(TEXT("Vesper   /   %s   /   Luma   /   %ds"),Cards[Match.omen],(Match.omenAt-Match.tick+19)/20),X,121*S,19,Rose,true);
         const TCHAR* Hint=Counter(Match.omen==Seed::Fire?Seed::Rain:Seed::Veil,Match.omenAt-Match.tick);
         if(Match.omen==Seed::Fire)
-        {
-            if(Match.town[0].houses>=5 || Match.town[0].wet>Match.omenAt-Match.tick)
-                Hint=Match.town[0].veiled?TEXT("Safe fire. Faith is protected."):TEXT("Vesper may win followers.");
-            else if(!WorldIndex && Match.available(0,Seed::Rain))Hint=TEXT("2   Prepare now or rescue later.");
-        }
+            Hint=Paused?TEXT("Luma is safe. Choose Resume."):Match.town[0].veiled?TEXT("Safe fire. Faith is protected."):TEXT("Vesper may win followers.");
         Text(Hint,X,149*S,16,Milk,true);
     }
     if(Match.streak[1] && Match.winner<0 && Lesson<0)
@@ -1698,26 +1772,74 @@ void AMakerHUD::DrawHUD()
         Text(Match.town[0].veiled && Match.town[1].veiled && BreakCount>0?
             FString(TEXT("Both worlds resist conversion.")):BreakCount>0?FString::Printf(TEXT("Convert %d Vesper followers on Luma"),BreakCount):FString(TEXT("Threat stopped. Hold until refill.")),Right+16*S,194*S,16);
     }
+    if((Match.fireThreat() || Match.town[0].burn) && Match.winner<0)
+    {
+        const bool Active=Match.town[0].burn>0;
+        int Ticks=Active?Match.town[0].burn:Match.omenAt-Match.tick;
+        float T=(Lesson==7?214:115)*S;
+        Panel(X-226*S,T,452,82);
+        DrawTexture(Art[Seed::Fire],X-212*S,T+10*S,58*S,58*S,.19f,.12f,.62f,.48f);
+        Text(Active?FString::Printf(TEXT("Luma burns!  %ds left"),(Ticks+19)/20):FString::Printf(TEXT("Wildfire on Luma in %ds"),(Ticks+19)/20),X+30*S,T+8*S,25,0xff9668,true);
+        FString ActionHint=Lesson==7?TEXT("Time stopped. You can act."):
+            Match.available(0,Seed::Rain)?(WorldIndex?TEXT("Switch to Luma for rain"):TEXT("Play Sweet Rain")):Counter(Seed::Rain,Ticks);
+        Text(ActionHint,X+30*S,T+41*S,20,Milk,true);
+        DrawRect(Dye(0xff7937),X-190*S,T+71*S,380*S*float(Ticks)/(Active?160:60),4*S);
+    }
     float West=26*S,East=2*X-320*S;
     if(Lesson>=0)
     {
         const TCHAR* Steps[]={
-            TEXT("Light the hearth"),TEXT("Meet your people"),TEXT("Visit Sable"),
-            TEXT("Win followers on Sable"),TEXT("Return to Luma"),TEXT("Refill your power"),
-            TEXT("Give Luma new ideas"),TEXT("Stop the coming wildfire"),TEXT("The world is yours")};
+            TEXT("Light the hearth"),TEXT("Your hearth feeds the village"),TEXT("Visit Vesper's world"),
+            TEXT("Win followers on Sable"),TEXT("Teal hoods follow you"),TEXT("Refill your power"),
+            TEXT("Race to 300 ideas"),TEXT("Protect Luma from fire"),TEXT("Rain made fire safe"),
+            TEXT("Vesper could win this round"),TEXT("Protect your followers"),TEXT("Your shield lasts one round"),
+            TEXT("You stopped Vesper!")};
         const TCHAR* Hints[]={
             TEXT("Play First Fire"),TEXT("Choose Follow"),TEXT("Choose Switch"),
-            TEXT("Play The Chorus"),TEXT("Choose Switch"),TEXT("New round, fresh cards"),
-            TEXT("Play Star Compass"),TEXT("Play Sweet Rain"),TEXT("Reach 300 ideas before Vesper")};
+            TEXT("Play The Chorus"),TEXT("Switch back to Luma"),TEXT("Each round restores three power"),
+            TEXT("Play Star Compass"),TEXT("Play Sweet Rain"),TEXT("Next, watch Vesper's followers"),
+            TEXT("Play First Fire again"),TEXT("Play Moon Veil"),TEXT("Check the new faith scores"),
+            TEXT("Use Star Compass for ideas")};
+        static_assert(UE_ARRAY_COUNT(Steps)==UE_ARRAY_COUNT(LessonCards) && UE_ARRAY_COUNT(Hints)==UE_ARRAY_COUNT(LessonCards));
         Panel(X-226*S,116*S,452,86);
-        Text(Steps[Lesson],X,128*S,25,Gold,true);
+        Text(Steps[Lesson],X,128*S,25,Lesson==9?Rose:Gold,true);
         Text(Hints[Lesson],X,162*S,21,Milk,true);
-        for(int I=0;I<9;++I)
-            DrawRect(Dye(I<=Lesson?Teal:0x52637f),X+(I*26-114)*S,192*S,20*S,3*S);
+        for(int I=0;I<=LastLesson;++I)
+            DrawRect(Dye(I<=Lesson?Teal:0x52637f),X+(I*18-115)*S,192*S,14*S,3*S);
+        if(TeachCard>=0)
+        {
+            // Show the real immediate change, including caps and reliance.
+            auto Result=Match.preview(WorldIndex,TeachCard);
+            FString Why;
+            switch(TeachCard)
+            {
+            case Seed::Fire:
+                Why=Town.fire?FString::Printf(TEXT("Festival wins back %d followers"),Result.displaced):
+                    FString::Printf(TEXT("+%d ideas and more food per delivery"),Result.ideas);
+                break;
+            case Seed::Chorus:Why=FString::Printf(TEXT("%d people join your side"),Result.gained);break;
+            case Seed::Compass:Why=FString::Printf(TEXT("+%d ideas and +%d timber"),Result.ideas,Result.timber);break;
+            case Seed::Rain:Why=TEXT("Wet ground stops fires for 30s");break;
+            case Seed::Veil:Why=TEXT("Blocks both sides' conversion cards");break;
+            }
+            float Lift=0;
+            for(float Height:CardLift)Lift=FMath::Max(Lift,Height);
+            float Top=Y-(257+Lift*136)*S;
+            Panel(X-321*S,Top,642,53);
+            Text(Why,X-105*S,Top+15*S,21,Milk,true);
+            Text(FString::Printf(TEXT("Spend %d power    /    %d left"),Seed::Cost[TeachCard],Result.power),X+208*S,Top+15*S,19,Gold,true);
+        }
+        if(Lesson==9 || Lesson==10 || Lesson==11)
+        {
+            Panel(Right,154*S,340,89);
+            Text(TEXT("70% faith for two rounds"),Right+16*S,164*S,20,Gold);
+            Text(TEXT("Include 4 on the other world"),Right+16*S,191*S,17,Milk);
+            Text(FString::Printf(TEXT("Vesper     %d of 2 rounds"),Match.streak[1]),Right+16*S,214*S,18,Rose);
+        }
         if(Lesson==1)Button(Follow,TEXT("Follow"),West,Y-100*S,242,62,true);
-        if(Lesson==5 || Lesson==8)
-            Button(Next,Lesson==5?TEXT("Next round"):TEXT("Keep playing"),East,Y-159*S,294,60,true);
-        if(Lesson!=8)Button(Skip,TEXT("Skip lesson"),East,Y-78*S,294,48);
+        if(Lesson==5 || Lesson==8 || Lesson==11 || Lesson==LastLesson)
+            Button(Next,Lesson==LastLesson?TEXT("Keep playing"):TEXT("Next round"),East,Y-159*S,294,60,true);
+        if(Lesson!=LastLesson)Button(Skip,TEXT("Skip lesson"),East,Y-78*S,294,48);
     }
     else
     {
@@ -1759,13 +1881,34 @@ void AMakerHUD::DrawHUD()
     {
         Pointed=None;Hover=-1;
         DrawRect(Dye(0x060717,.58f),0,0,X*2,Y);
-        float T=Y*.5f-165*S;
-        Panel(X-325*S,T,650,330);
-        Text(Match.winner?TEXT("Vesper wins"):TEXT("You win"),X,T+31*S,42,Gold,true);
-        Text(Match.route==1?TEXT("Held the faith for two rounds"):Match.route==2?TEXT("Reached 300 ideas first"):TEXT("Greatest legacy"),X,T+96*S,23,Milk,true);
-        Text(FString::Printf(TEXT("Luma     %d ideas     %d homes"),Match.town[0].ideas,Match.town[0].houses),X,T+143*S,21,Teal,true);
-        Text(FString::Printf(TEXT("Sable     %d ideas     %d homes"),Match.town[1].ideas,Match.town[1].houses),X,T+179*S,21,Rose,true);
-        Button(Restart,TEXT("Play again"),X-230*S,T+242*S,258,56,true);
-        Button(Home,TEXT("Main menu"),X+44*S,T+242*S,186,56);
+        const int Won=Match.winner;
+        const bool Belief=Match.route==1,Ideas=Match.route==2;
+        const float T=Y*.5f-199*S;
+        Panel(X-340*S,T,680,398);
+        Text(Won?TEXT("You lost"):TEXT("You won!"),X,T+26*S,44,Won?Rose:Teal,true);
+        FString Reason;
+        if(Belief)Reason=Won?TEXT("Vesper held 70% faith for two rounds"):TEXT("You held 70% faith for two rounds");
+        else if(Ideas)Reason=Won?TEXT("Vesper reached 300 ideas first"):TEXT("You reached 300 ideas first");
+        else if(Match.merit(0)!=Match.merit(1))Reason=Won?TEXT("Vesper earned more legacy points"):TEXT("You earned more legacy points");
+        else Reason=Match.town[0].need==Match.town[1].need?TEXT("Exact tie goes to Luma"):TEXT("Lower reliance broke the tie");
+        Text(Reason,X,T+89*S,25,Gold,true);
+        for(int I=0;I<2;++I)
+        {
+            float Mid=X+(I?146:-146)*S;
+            Panel(Mid-136*S,T+138*S,272,100,I==Won?2:0);
+            Text(I?TEXT("Vesper"):TEXT("You"),Mid,T+146*S,20,I?Rose:Teal,true);
+            FString Stat=Belief?FString::Printf(TEXT("%d%%    %d of %d people"),Match.faithPercent(I),Match.support(I),Match.total()):
+                Ideas?FString::Printf(TEXT("%d ideas"),Match.town[I].ideas):FString::Printf(TEXT("%d points"),Match.merit(I));
+            Text(Stat,Mid,T+175*S,22,Milk,true);
+            FString ScoreDetail=Belief?FString::Printf(TEXT("%d on %s    /    4 needed"),Match.town[1-I].followers(I),Names[1-I]):
+                Ideas?TEXT("Goal     300"):FString::Printf(TEXT("%d reliance"),Match.town[I].need);
+            Text(ScoreDetail,Mid,T+206*S,17,Mist,true);
+        }
+        const TCHAR* Tip=Belief?(Won?TEXT("Try The Chorus to win back followers."):TEXT("You kept followers on both worlds.")):
+            Ideas?TEXT("Star Compass gives ideas and timber."):TEXT("Ideas + 5 per home + 3 per follower");
+        Text(Tip,X,T+259*S,21,Milk,true);
+        Button(Restart,TEXT("Play again"),X-306*S,T+314*S,200,56,true);
+        Button(Learn,TEXT("Learn cards"),X-96*S,T+314*S,192,56);
+        Button(Home,TEXT("Main menu"),X+106*S,T+314*S,200,56);
     }
 }

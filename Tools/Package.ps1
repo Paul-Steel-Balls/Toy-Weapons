@@ -5,7 +5,7 @@ $root=$env:UE_ROOT
 if(!$root){$root=(Get-ItemProperty 'HKCU:\Software\Epic Games\Unreal Engine\Builds').'5.9'}
 if(!(Test-Path "$dir\Binaries\Win64\ToyWeapons-Win64-Shipping.exe")){throw 'Build the ToyWeapons target first.'}
 $log="$dir\Saved\Package.log"
-$flags=@('BuildCookRun',"-project=$dir\ToyWeapons.uproject",'-noP4','-nocompile','-nocompileeditor','-skipbuildeditor','-installed','-unattended','-platform=Win64','-clientconfig=Shipping','-cook','-stage','-pak','-compressed','-package','-nodebuginfo','-utf8output','-unrealexe=UnrealEditor-Cmd.exe','-AdditionalCookerOptions=-Multiprocess -DDC=ToyLocal -NoZenAutoLaunch -NoSound -d3d11')
+$flags=@('BuildCookRun',"-project=$dir\ToyWeapons.uproject",'-noP4','-nocompile','-nocompileeditor','-skipbuildeditor','-installed','-unattended','-platform=Win64','-clientconfig=Shipping','-cook','-stage','-pak','-compressed','-package','-nodebuginfo','-utf8output','-unrealexe=UnrealEditor-Cmd.exe','-AdditionalCookerOptions=-Multiprocess -DDC=ToyLocal -NoZenAutoLaunch -NoSound -nullrhi')
 & "$root\Engine\Build\BatchFiles\RunUAT.bat" @flags *> $log
 $code=$LASTEXITCODE
 Get-Content $log -Tail 14

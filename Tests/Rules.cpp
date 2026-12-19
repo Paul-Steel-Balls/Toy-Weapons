@@ -40,6 +40,31 @@ int main(){
         printf("score peak %d max sample step %d\n",peak,jump);
         assert(peak<12000 && jump<4500 && music.cursor==8*SeedSong::Player::Beat);
     }
+    // Reproduce the early faith loss and the guided save with different input timing.
+    for(int delay : {0,30,90,140})
+    {
+        Duel lesson;
+        auto advance=[&](int target){while(lesson.tick<target && lesson.winner<0)lesson.step();};
+        assert(lesson.play(0,0,Fire));
+        advance(delay);
+        assert(lesson.play(0,1,Chorus));
+        advance(Period);
+        assert(lesson.play(0,0,Compass));
+        advance(Period+30);
+        assert(lesson.fireThreat() && lesson.play(0,0,Rain) && !lesson.fireThreat());
+        advance(Period*2);
+        assert(lesson.streak[1]==1 && lesson.faithPercent(1)>=70);
+        Duel idle=lesson;
+        while(idle.tick<Period*3 && idle.winner<0)idle.step();
+        assert(idle.winner==1 && idle.route==1 && idle.faithPercent(1)>=70);
+        auto forecast=lesson.preview(0,Fire);
+        assert(lesson.town[0].ready() && forecast.displaced>=lesson.concordMargin(1));
+        assert(lesson.play(0,0,Fire) && lesson.faithPercent(1)<70);
+        assert(lesson.play(0,0,Veil) && !lesson.legal(1,0,Chorus));
+        advance(Period*3);
+        assert(!lesson.streak[1] && lesson.winner<0 && !lesson.town[0].veiled && lesson.power[0]==3);
+    }
+    puts("Guided faith loss and rescue passed");
     Duel d;
     assert(d.play(0,0,Fire) && d.town[0].fire);
     assert(!d.play(0,0,Fire) && !d.play(0,0,Compass));

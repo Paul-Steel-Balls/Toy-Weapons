@@ -39,6 +39,16 @@ private:
     Action Pointed=None;
     bool Title=true,FaithView=false,KeysPage=false;
     int Lesson=-1,Marker=-1;
+    int Played=-1,GiftWorld=0,PowerBefore=0,GiftStep=-1;
+    double GiftUntil=0;
+    FString Outcome;
+    bool Give(int Card);
+    bool QuickReview=false;
+    double ShotTime() const
+    {
+        // Keep the live interval between the rescue and next refill intact.
+        return QuickReview?1.5+Shot*1.2+FMath::Clamp(Shot-9,0,6)*.8:4.+Shot*2.;
+    }
     void BeginDuel(bool Guided);
     void Act(Action Tap,int Card);
     UPROPERTY() TMap<int32,TObjectPtr<UTexture2D>> Frames;

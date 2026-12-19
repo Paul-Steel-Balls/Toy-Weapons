@@ -224,6 +224,7 @@ struct Duel
     }
     int support(int m) const {return town[0].followers(m)+town[1].followers(m);}
     int total() const {return town[0].population+town[1].population;}
+    int faithPercent(int m) const {return 100*support(m)/total();}
     // Removing followers from the foreign world can break either requirement.
     int concordMargin(int m) const
     {
@@ -307,6 +308,10 @@ struct Duel
     }
     // A visible omen commits Vesper to a target before the player responds.
     int omen=-1,omenAt=-1;
+    bool fireThreat() const
+    {
+        return omen==Fire && omenAt>tick && town[0].houses<5 && town[0].wet<=omenAt-tick;
+    }
     void rival()
     {
         Town& s=town[1];

@@ -1,12 +1,12 @@
 $ErrorActionPreference='Stop'
 $project=(Resolve-Path "$PSScriptRoot\..").Path
 $log=Get-Content "$project\Saved\Play\Game.log" -Raw
-foreach($line in @('Toy input smoke passed','Rain rescue passed','Moon Veil passed','Double veil passed','Concord ending passed','Forecast passed','Lesson passed','Guided finish','Replay passed','LogExit: Exiting.')) {
+foreach($line in @('Toy input smoke passed','Rain rescue passed','Automatic fire pause passed','Moon Veil passed','Double veil passed','Concord ending passed','Forecast passed','Lesson passed','Guided finish','Replay passed','LogExit: Exiting.')) {
     if (!$log.Contains($line)) {throw "Capture incomplete. Missing $line"}
 }
 if($log -match 'Log\w+: Error:|Fatal error:|Multiple directional lights are competing'){throw 'Engine logged errors. Check Saved/Play/Game.log'}
 Add-Type -AssemblyName System.Drawing
-foreach($shot in @('Village','Hearth','Planet','System','City','Citizen','Sable','Oracle','Veil','DoubleVeil','Concord','Forecast','SpentRain','Wildfire','Grain','Timber','Guide','Title','Lesson','LessonSable','LessonRain','Duel','Finish')){
+foreach($shot in @('Village','Hearth','Planet','System','City','Citizen','Sable','Oracle','Veil','DoubleVeil','Concord','Forecast','SpentRain','Wildfire','Grain','Timber','Guide','Title','Lesson','LessonSable','LessonRain','LessonSpent','LessonSafe','LessonFaith','LessonVeil','LessonSaved','Duel','Finish')){
     if(!$log.Contains('Screenshot "'+$shot+'"')){throw "Missing screenshot $shot in most recent play log"}
     $image=[Drawing.Bitmap]::new("$project\Saved\$shot.png")
     try {
@@ -19,4 +19,4 @@ foreach($shot in @('Village','Hearth','Planet','System','City','Citizen','Sable'
         Write-Host "$shot verified"
     } finally {$image.Dispose()}
 }
-Write-Host 'In-engine input, rescue and twenty-three scene checks passed.'
+Write-Host 'In-engine input, rescue and twenty-eight scene checks passed.'
