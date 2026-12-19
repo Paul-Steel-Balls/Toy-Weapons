@@ -2,13 +2,15 @@
 
 ## Current handoff
 
-See HANDOFF.md for the tested revision and next action. Download the standalone Windows game from the private release. Developer recovery ZIPs still require the matching Unreal 5.9.0 installation.
+See HANDOFF.md for the tested revision and next action. Download the standalone Windows game from the public release. Developer recovery ZIPs still require the matching Unreal 5.9.0 installation.
 
 ## Implemented and tested
 
-Two cultures, named people and friends, dedicated timber routes, farms, lantern houses, galleries, observatory, Herald turns, five basic cards and thirteen run cards, committed omens, fire rescue and Moon Veil. Both Concord and Invention remain viable in eleven simulated policies. Verification covers the fire, street camera, rescue and ward through player input. Fifty-four captures include round pauses, the picture control, three rival masks, local save and resume, founder growth, card spending, fire prevention, faith defense, the guided game, title, results, the double shield, Concord, restart, two wildfire decisions and two worker routes. The first gift and rescue cues pair a picture in the world with the card in hand.
+Two cultures, named people and friends, dedicated timber routes, farms, lantern houses, galleries, observatory, Herald turns, five basic cards and thirteen run cards, committed omens, fire rescue and Moon Veil. Both Concord and Invention remain viable in eleven simulated policies. Verification covers the fire, street camera, rescue and ward through player input. Fifty-eight captures include resource previews, actual gains and spent cards, round pauses, the picture control, three rival masks, local save and resume, founder growth, card spending, fire prevention, faith defense, the guided game, title, results, the double shield, Concord, restart, two wildfire decisions and two worker routes. The first gift and rescue cues pair a picture in the world with the card in hand.
 
 ## Starfall follow-up
+
+Ask players to predict food, ideas and remaining power before playing Sunfruit. Observe whether they understand that timber and food can change again as people work. Explore showing the next home or grain delivery at its destination.
 
 Review paused edge shimmer and actual frame pacing on the owner's display. Compare timed and paused Briar openings against each mask. Examine the unusually reliable Rain, Sunfruit and Chorus sequence before adding upgrades.
 

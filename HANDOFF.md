@@ -2,18 +2,18 @@
 
 ## Current milestone
 
-Checkpoint 17 adds optional round pauses, clearer scoring, steadier paths and firelight, and a picture control. Choose Starfall Run and Briar. Press T, play 2 and 6 on Luma, Tab, 4 on Sable, Tab, then Space. Repeat on refill. Windows release target is playtest-17.
+Checkpoint 18 connects a card's price to the village and score. Start Starfall Run as Briar and press T. Hover Sweet Rain, play it, then hover Sunfruit. Check the surplus, Pip refund and any star before clicking. After playing Chorus on Sable, return to Luma and hover the spent cards. Windows release target is playtest-18.
 
-Latest verified game commit: `647104c934fb88dbba1c13f424a0a91aac9b8847`
+Latest verified game commit: `d898d7428927d4cc5806a4b9bc3dd0b4e1877ccb`
 
 This identifies the tested gameplay revision. Documentation commits can follow it. Check the current tip with `git log -1 --oneline`, `git status -sb` and `git ls-remote origin refs/heads/main` before publishing. Preserve any local work.
 
 ## Status and next action
 
-- Unreal 5.9 editor and Shipping builds passed. Inspected 54-scene capture sets on RX 7700 XT and checked the Windows ZIP at three resolutions. See PROGRESS.md for motion comparisons and the release digest. Verify live main and the private release before reporting publication.
+- Unreal 5.9 editor and Shipping builds passed. Inspected 58-scene capture sets on RX 7700 XT and checked the Windows ZIP at three resolutions. See PROGRESS.md for card tests and the release digest. Verify live main and the public release before reporting publication.
 - Keep Saved/SaveGames/Starfall16.sav and its journal version. Saves stay with the installation. Keep automation separate. Read DEVELOPMENT.md before changing the game loop.
-- Next isolate sparse paused shimmer, check actual display pacing and observe a first run with round pauses. Compare Briar's 48/48 scripted wins with human timing before adjusting difficulty. Keep the 9.5 to 10 minute active duration. Physical mouse, speakers, display and laptop compatibility still need playtesting.
-- No owner action required. Leave local editor settings and launcher formatting untouched. Review local configuration before archiving. Use a clean checkout for continuity and source recovery if the editor added machine-specific settings. The private playtest ZIP belongs on GitHub Releases. Keep generated files out of source history.
+- Next watch a player predict Sunfruit before clicking and identify what changed after a rapid sequence. Consider a visible link from timber to the next house and food to the next delivery. Preserve the low-reading hand and both win routes. Check paused shimmer, physical display pacing, speakers, mouse and laptop play. Keep the current balance until more live runs.
+- No owner action required. Leave local editor settings and launcher formatting untouched. Review local configuration before archiving. Use a clean checkout for continuity and source recovery if the editor added machine-specific settings. The owner confirmed public GitHub distribution. Publish only the reviewed project and its Windows playtest ZIP. Keep generated files out of source history.
 
 ## Resume
 

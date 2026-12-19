@@ -1,5 +1,8 @@
 # Decisions
 
+- Checkpoint 18 keeps the result beside the hand so a player can look in the same place before and after a play. Pair every symbol with a number and a name. Preserve the actual trade across later actions, switches and local resume. Use the last play per card until refill. Leave costs, timing and simulation unchanged.
+- Reference study. [Hearthstone](https://hearthstone.wiki.gg/wiki/Mana) connects a price to its currency with a shared crystal. [Mega Crit](https://arstechnica.com/video/watch/war-stories-slay-the-spire-war-stories/) describes revealing intent to support decisions in Slay the Spire. [Digimon Alysion](https://www.digimon-alysion.com/en/faq/02.php) moves a shared memory counter by the cost. Here the equivalent is a live preview, a matching power diamond and movement toward affected counters. The games have different economies.
+
 - Checkpoint 17 keeps simulation time and scoring stable. Offer a pause on every refill so a player can plan without watching a timer. Keep the goal visible above the score.
 - Choose native resolution with quality 5 FXAA on Windows DX11 after comparing motion in the same scenes. Separate paths from the paving and soften the hearth pulse. Fine at 125% is optional because it increases pixel work and did not consistently improve motion.
 

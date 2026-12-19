@@ -2,6 +2,10 @@
 
 Newest first. See PROGRESS.md for validation evidence and DECISIONS.md for reasoning.
 
+## Checkpoint 18
+
+See what a card costs, where its gifts land and when surplus food earns ideas. Revisit spent cards through the current round, including after Continue. The Windows playtest is public.
+
 ## Checkpoint 17
 
 Pause on each power refill, play cards at leisure and see the goal above the score. Windows has new edge smoothing, an optional Fine picture setting, gentler firelight and cleaner paving.

@@ -1,5 +1,14 @@
 # Progress | 2026-12-19
 
+## Checkpoint 18 - Cards and resources
+
+Game revision d898d7428927d4cc5806a4b9bc3dd0b4e1877ccb. Windows ZIP SHA-256 74f06cd3aa10b7cc99acce119dd8f29162fde96cd2c2a6391b5974ee3980369a.
+
+- The owner and a second player reported winning with Briar but losing sight of resource changes. Moved feedback to the hand and made each spent card inspectable. The owner confirmed intentional public access to the project and its game downloads.
+- The rules suite passed. Tested 366 legal combinations across 18 card types, both targets, three Makers and four starting food values. Covered free cards, surplus, rival ideas, founder bonuses, power, score, saved history and clearing on refill. No rules or file format changes.
+- Unreal 5.9 editor and Shipping passed. RX 7700 XT scene and input checks passed. Reviewed the preview and result at 36 food and 87 ideas. Sunfruit gave 4 stored food, 20 ideas and a star. Checked the Sable result after switching back, then inspected Rain again. Stereo mix 52.01 seconds at 48 kHz, peak 2654.
+- Verified 27 staged textures and 20 ZIP files. Packaged copies produced 58 scenes at 1280x720, 1440x900 and 1920x1080. Check live main, tag and release digest after publishing. The gameplay captures use scripted input and still need human readability review.
+
 ## Checkpoint 17 - Picture and pace
 
 Game revision 647104c934fb88dbba1c13f424a0a91aac9b8847. Windows ZIP SHA-256 a376971cf1bc65c3bf26a5921c6ce8e05200a4ef07be1e31dfe765ccab269449.

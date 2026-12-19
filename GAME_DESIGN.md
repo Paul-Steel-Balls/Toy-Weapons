@@ -20,6 +20,12 @@ Each run draws three distinct starting conditions. Both worlds receive a minute 
 | Lyra | Twin Song costs 2. Win up to 4 followers on each unshielded world. | Chorus gains one more follower where possible | Feast costs 1 and 6 food on Luma for up to 6 followers. Phoenix costs 1 to light or rescue a hearth safely and recruit up to 3. |
 | Aster | Star Forge costs 1. Spend 6 timber on Luma to earn 34 ideas. | Luma starts with 6 extra timber | Library costs 2 for 4 ideas per home up to 40. Fireflies costs 1 for 4 ideas plus one per local follower. |
 
+### Reading a play
+
+In free play, hover a legal card to see the immediate trade on the selected world. The number on its gold diamond is its power cost. The result shows remaining power after refunds, changes to stock and who gets ideas. Followers belong to a Maker across both worlds. Ideas belong to the world receiving them. Sunfruit sends each food above 40 into two ideas on that world.
+
+After a play, hover a spent card to recall its latest result this round, even if the world has changed. The numbers describe that moment. Citizens keep working after play resumes. A refill clears the history. Reprise can make a card playable again, restoring its preview.
+
 ### Playing at your own pace
 
 In a full duel, Pause each round (T) pauses immediately and stops the clock on subsequent power refills. Play on either world while paused. Space resumes. Toggle T again to disable automatic pauses. This session preference leaves the lesson and quick match flow unchanged.

@@ -1,14 +1,18 @@
 # Toy Weapons | The Last Seed
 
-[Download the Windows playtest](https://github.com/Paul-Steel-Balls/Toy-Weapons/releases/download/playtest-17/ToyWeapons-Windows-17.zip)
+[Download the Windows playtest](https://github.com/Paul-Steel-Balls/Toy-Weapons/releases/download/playtest-18/ToyWeapons-Windows-18.zip)
 
-1. Sign into GitHub with access to this private project.
+1. Download the Windows ZIP above.
 2. Choose **Extract All** on the ZIP.
 3. Open **ToyWeapons.exe** and choose **Starfall Run**.
 
 Pick a Maker. Keep each card you earn. Win three duels in a row.
 
 **Want time to think?** Press **T** to pause now and at each refill. Play your cards while paused. Press **Space** to continue.
+
+**What did my card do?** Hover over a playable card to check its cost and gains. The matching counters light up. Hover over a spent card to see its last result until the refill.
+
+**Try this with Briar.** At 36 food, Sunfruit fills the last 4 spaces. The other 10 food become 20 ideas. A full store turns all 14 into 28 ideas.
 
 **Picture looks jagged?** Open **Help** and click **Picture Native** to try **Fine**. Click again to return to Native if the game slows down.
 
