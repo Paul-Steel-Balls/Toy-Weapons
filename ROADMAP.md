@@ -6,7 +6,11 @@ See HANDOFF.md for the tested revision and next action. Download the standalone 
 
 ## Implemented and tested
 
-Two cultures, named people and friends, dedicated timber routes, farms, lantern houses, galleries, observatory, Herald turns, five cards, committed omens, fire rescue and Moon Veil. Both Concord and Invention remain viable in eleven simulated policies. Verification covers the fire, street camera, rescue and ward through player input. Twenty-eight captures include card spending, fire prevention, faith defense, the guided game, title, results, the double shield, Concord, restart, two wildfire decisions and two worker routes. The first gift and rescue cues pair a picture in the world with the card in hand.
+Two cultures, named people and friends, dedicated timber routes, farms, lantern houses, galleries, observatory, Herald turns, five basic cards and thirteen run cards, committed omens, fire rescue and Moon Veil. Both Concord and Invention remain viable in eleven simulated policies. Verification covers the fire, street camera, rescue and ward through player input. Thirty-seven captures include card spending, fire prevention, faith defense, the guided game, title, results, the double shield, Concord, restart, two wildfire decisions and two worker routes. The first gift and rescue cues pair a picture in the world with the card in hand.
+
+## Starfall follow-up
+
+Measure player pacing during a full three-duel run. Check whether early opponents can recover, how often temporary cards get used and whether all three Makers feel distinctive. Review the nine-card hand on a small laptop, then consider mid-run saving.
 
 ## Next development loop
 

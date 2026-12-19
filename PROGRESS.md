@@ -1,5 +1,15 @@
 # Progress | 2026-12-19
 
+## Checkpoint 14 - Starfall Run
+
+The owner wanted themed gods, more card variety and 8 to 10 minutes per duel. The long rules count stars from both ideas and faith. The original five cards stay in every hand. There are nine Maker cards plus four shared cards. A run starts with a signature and offers a choice of three after each of the first two wins. A borrowed card appears every third round.
+
+The simulation covered 96 seeded journeys and 12 timed matches across three Makers and four skies. Nine ended at 570 simulation seconds, three at 600. Extra testing retained eleven short policies, eight audio signals and five music situations. A repeated passive harvest strategy struggled at the food cap. Overflow now produces ideas. The scripted forge-only strategy still lost when Vesper collected faith stars. These are specific scenarios, not a balance verdict.
+
+UE 5.9 compiled both targets. RX 7700 XT editor capture passed 37 scene checks, including the guided duel, 3x warning pause, Maker selection, two rewards, nine-card hand, full victory and run loss. The offline stereo master check passed at 48 kHz, 52.01 s and peak 2654. Reviewed the new screens. The first standalone build rendered empty cards despite loading the interface. Set it aside under Saved/Pass14. Explicit runtime paths and a manifest check fixed the omission. Confirmed all 24 textures, verified 20 extracted files and reviewed the corrected 1280x720 game. Physical input, listening and wall-clock pacing remain player checks. The timing simulations exclude pauses.
+
+Windows ZIP SHA-256 `008f70279da625a7edaf62a40db319e8080f6a32d41ffa58ce83d58b6e24e52e`.
+
 ## Checkpoint 13 - show the trade and the danger
 
 Game fcec402. The previous lesson could end with a faith defeat despite leading on ideas. With 0, 30, 90 and 140 elapsed ticks before The Chorus, waiting led to a loss. The second fire on safe Luma drew seven people back and Moon Veil protected them. The guided defense now hands over a fresh hand with three power. No changes to the rival or card prices.

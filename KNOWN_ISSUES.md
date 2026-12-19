@@ -8,6 +8,8 @@
 
 ## Follow-up
 
+- Starfall keeps its state in memory. Leaving for the menu or quitting ends the run. Vesper still uses the five basic cards. The four skies change starting conditions on the existing pair of worlds. Maker balance, physical input and pacing need player testing. Auto-pauses and time spent choosing rewards extend wall-clock time.
+
 - The original exception no longer prevents compilation using the wrapper. The ordinary unmodified engine entry point still attempts shared trace rotation. The project script's export log contains a handled UBA failure even on good builds. Rely on the final process result and the in-engine checks.
 - The first DirectX 12 offscreen test reported D3D12CreateDevice 0x887A0005. DirectX 11 repeatedly created the device on the AMD Radeon RX 7700 XT. No driver changes needed to play. The project DDC is writable. The engine warns the filesystem backend is deprecated.
 - The unsigned Windows ZIP ran here. A fresh laptop, prerequisites and actual presentation speed are unverified. Keep every extracted folder beside the launcher. A machine without the Microsoft Visual C++ x64 runtime may need it. Default capture is silent. -Capture -Mix records the offline master using fixed time. Physical speakers, headphones and mouse remain untested. The sampled portraits now show faces. Plants can cover feet at the field edge. Inspect camera turns, cargo intersections and foot contact in motion. The field and street views still use simple geometry.

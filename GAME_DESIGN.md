@@ -1,10 +1,26 @@
 # The Last Seed
 
-The sun will shed one seed capable of making another universe. Two Makers, the player and Vesper, have until the tenth return of the Herald to raise its custodians. Both peoples survive succession. One inherits the duty to make a new sky.
+The sun will shed one seed capable of making another universe. Two Makers, the player and Vesper, have until the final return of the Herald to raise its custodians. Both peoples survive succession. One inherits the duty to make a new sky.
 
-The player tends Luma. Vesper tends Sable. Influence either world with five renewable interventions. A wet forest shelters a hearth. Dry brush catches. Send rain first or let households discover masonry. Watch farmers carry grain to the fire, builders raise lantern houses, and citizens change their colors as loyalties shift.
+The player tends Luma. Vesper tends Sable. Influence either world with five basic interventions and the gifts you earn. A wet forest shelters a hearth. Dry brush catches. Send rain first or let households discover masonry. Watch farmers carry grain to the fire, builders raise lantern houses, and citizens change their colors as loyalties shift.
 
 The intended victory paths are invention through self-direction and concord through freely shared belief. Dependence slows invention. Neither population nor conversion fuels more card plays. See PROGRESS.md for what is actually playable.
+
+## Starfall Run and Single duel
+
+Most stars wins after 19 rounds. At 1x this takes 570 seconds of active simulation. Tied stars trigger one more 30-second round. If still tied, compare Legacy, then lower reliance, then Luma. Earn one star per 100 ideas. Holding 70% of the population, including at least four on the opposing world, for two consecutive round endings earns one faith star and resets the streak. Combine both methods. A lost lead leaves earned stars intact.
+
+A run chains three duels. Select a Maker to receive their signature for the entire run. Start fresh settlements in each duel. Every win before the final duel offers one of your two exclusive rewards alongside two shared alternatives. Choose one. Keep your cards until the run ends. Every third round, borrow a shared card you do not own for that round. It appears at the right edge. Losing ends the run. There is no save or permanent unlock system.
+
+Each run draws three distinct starting conditions. Both worlds receive a minute of rain, lit hearths, full food stores or eight timber. Vesper starts with 0, 15 and 30 ideas in successive duels.
+
+| Maker | Signature | Ability | Personal rewards |
+| --- | --- | --- | --- |
+| Briar | Sunfruit costs 1. Gain 14 food and up to 2 followers, 5 on wet ground. Each excess food yields 2 ideas. | Sweet Rain adds 4 timber | Grove costs 1 for 9 timber or 12 when wet. Windmill trades 8 food on Luma for 1 power below the cap. |
+| Lyra | Twin Song costs 2. Win up to 4 followers on each unshielded world. | Chorus gains one more follower where possible | Feast costs 1 and 6 food on Luma for up to 6 followers. Phoenix costs 1 to light or rescue a hearth safely and recruit up to 3. |
+| Aster | Star Forge costs 1. Spend 6 timber on Luma to earn 34 ideas. | Luma starts with 6 extra timber | Library costs 2 for 4 ideas per home up to 40. Fireflies costs 1 for 4 ideas plus one per local follower. |
+
+Reprise spends 1 power on Luma to restore spent Rain and Chorus. Playing them still costs power. Mirror costs 1 and gives the selected world 8 ideas plus up to 16 more if behind. Eclipse costs 1 to shield both worlds until the refill. Comet costs no power and gives Luma 4 food up to capacity and 4 timber, but gives Vesper 12 ideas.
 
 ## Learn as you play
 
@@ -30,7 +46,7 @@ Each Maker has three power and the same five cards at each 30-second Herald retu
 
 A home gift adds its cost to dependence, capped at 6. One point decays every ten seconds. Sustained aid reduces invention. Four houses with no dependence earn extra ideas. Foreign gifts leave dependence alone. Gold hoods are undecided, teal follows you, rose follows Vesper. Conversion reaches undecided citizens first. People come home with grain and timber. The grain feeds growth and builders turn timber into taller lantern houses.
 
-At each Herald return, first check Concord (70% of the total population, including at least four on the other world, for two consecutive returns), then Invention (one civilization reaches 300 ideas). Simultaneous invention or reaching the tenth return triggers Legacy. Compare own ideas + 5 per home + 3 per believer anywhere. Lower dependence breaks equal scores, with Luma taking an exact tie in this build.
+In Quick duel only, at each Herald return first check Concord (70% of the total population, including at least four on the other world, for two consecutive returns), then Invention (one civilization reaches 300 ideas). Simultaneous invention or reaching the tenth return triggers Legacy. Compare own ideas + 5 per home + 3 per believer anywhere. Lower dependence breaks equal scores, with Luma taking an exact tie in this build.
 
 Vesper tries to prepare a hearth, rescues wildfires when rain is available, and alternates between invention and contests for belief. A player who spends every power point on home inventions risks losing followers. These are deterministic starting values for playtesting.
 
@@ -42,4 +58,4 @@ Vesper can commit to an opening intervention against Luma three simulation secon
 
 ## Intervention previews
 
-Hover a card to see its immediate effect in the selected town, your remaining power and the town's resulting dependence. The two faith numbers show the change in your following and Vesper's. A gain may come from undecided citizens. Previewing does not advance time or predict future encounters. Pause to compare targets without the world changing.
+Hover a card to see its immediate effect in the selected town, your remaining power and the town's resulting dependence. Basic conversion previews show the change in your following and Vesper's. A gain may come from undecided citizens. Previewing does not advance time or predict future encounters. Pause to compare targets without the world changing.

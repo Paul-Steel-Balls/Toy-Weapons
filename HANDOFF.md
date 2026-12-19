@@ -2,16 +2,16 @@
 
 ## Current milestone
 
-Checkpoint 13 teaches the five cards through a live duel. Spend power, see the result, prevent a wildfire, then defend against a faith loss. The standalone Windows game is on the private playtest-13 release. See README.md.
+Checkpoint 14 adds Starfall Run, three Makers, 13 new cards and the longer star-scored duel. Start Starfall Run for the new experience. The private Windows release is playtest-14.
 
-Latest verified game commit: `fcec4027e45b5fd1f60eaf95575e433c79573a37`
+Latest verified game commit: `9ea0acc1c7f79b92efff632f466626b9ed9fda18`
 
 This identifies the tested gameplay revision. Documentation commits can follow it. Check the current tip with `git log -1 --oneline`, `git status -sb` and `git ls-remote origin refs/heads/main` before publishing. Preserve any local work.
 
 ## Status and next action
 
-- Editor and Windows Shipping builds passed. Verified 28 scenes in silent software rendering. Tested four opening delays, the unattended loss, festival plus shield, automatic pause, the finish and replay. See PROGRESS.md. The player was using the graphics card so this pass used the CPU to render.
-- The owner reported unclear costs and benefits, a missed wildfire and an unexpected loss while leading on ideas. Keep instructions short and tied to actions. Check whether the first independent round is now understandable. Look for competing panels and make later threats easier to anticipate. Preserve the tiny people. Retest physical controls, speaker playback and actual frame rate when available.
+- UE 5.9 editor and Shipping builds passed. Tested 37 scenes including a complete run and a loss reset. Confirmed RX 7700 XT in the editor log. The first package missed new art because an old target receipt cached the expanded wildcard. Rebuilt both targets with explicit paths, verified 24 staged textures, extracted the ZIP and inspected the corrected screens.
+- The owner picked 8 to 10 minutes at 1x and about half an hour per run. Respect reading preferences. Check the first real run, how the player notices stars, how often they use temporary cards and how to recover when behind. Next evaluate Aster's faith defense and in-run saving. Keep Quick duel available. See PROGRESS.md, GAME_DESIGN.md and KNOWN_ISSUES.md.
 - No owner action required. Leave local editor settings and launcher formatting untouched. Review local configuration before archiving. Use a clean checkout for continuity and source recovery if the editor added machine-specific settings. The private playtest ZIP belongs on GitHub Releases. Keep generated files out of source history.
 
 ## Resume

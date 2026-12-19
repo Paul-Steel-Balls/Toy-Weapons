@@ -1,25 +1,29 @@
 # Toy Weapons | The Last Seed
 
-[Download the Windows playtest](https://github.com/Paul-Steel-Balls/Toy-Weapons/releases/download/playtest-13/ToyWeapons-Windows-13.zip)
+[Download the Windows playtest](https://github.com/Paul-Steel-Balls/Toy-Weapons/releases/download/playtest-14/ToyWeapons-Windows-14.zip)
 
 1. Sign into GitHub with access to this private project.
 2. Choose **Extract All** on the ZIP.
-3. Open **ToyWeapons.exe** and choose **Learn as you play**.
+3. Open **ToyWeapons.exe** and choose **Starfall Run**.
 
-Click the glowing fire card. The game waits for you.
+Pick a Maker. Keep each card you earn. Win three duels in a row.
 
-**Power buys cards.** You get 3 each round. Your people use food and timber on their own.
+**Most stars wins.** Earn a star for 100 ideas or two rounds at 70% faith with four followers on Sable. A duel lasts 9½ minutes at normal speed. A tie adds 30 seconds. Pauses and choices take as long as you need.
+
+**New here?** Choose **Learn as you play** for a guided single duel.
+
+**Power buys cards.** You get 3 each round. People use food and timber automatically. Some special cards let you trade supplies.
 
 **Wildfire warning?** Play Sweet Rain on Luma. Choose Resume when ready.
 
 <details>
 <summary>Controls and rules</summary>
 
-The lesson continues into the same match. You can skip it or choose **Start a match** to play freely. Use **Help & options** for the two ways to win. Hover a card to see what it will change on the selected world. You can play cards while paused.
+The lesson continues into the same match. You can skip it or choose **Single duel** to play freely. Use **Help & options** for the two ways to win. Hover a card to see what it will change on the selected world. You can play cards while paused.
 
 | Input | Action |
 | --- | --- |
-| Click or 1 through 5 | Play a card |
+| Click or 1 through 9 | Play the matching slot |
 | Tab | Switch worlds |
 | Wheel or O / P / V / B | Sky, planet, village, hearth |
 | A / D | Orbit |
@@ -27,7 +31,7 @@ The lesson continues into the same match. You can skip it or choose **Start a ma
 | G or Esc during play | Goals, shortcuts, main menu and quit |
 | M | Sound |
 | Space / F | Pause or change speed |
-| H / R | Hide interface or restart |
+| H / R | Hide interface or restart a single duel |
 
 See [game rules](GAME_DESIGN.md) for exact effects and scoring.
 
