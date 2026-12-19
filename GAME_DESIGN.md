@@ -20,6 +20,20 @@ Each run draws three distinct starting conditions. Both worlds receive a minute 
 | Lyra | Twin Song costs 2. Win up to 4 followers on each unshielded world. | Chorus gains one more follower where possible | Feast costs 1 and 6 food on Luma for up to 6 followers. Phoenix costs 1 to light or rescue a hearth safely and recruit up to 3. |
 | Aster | Star Forge costs 1. Spend 6 timber on Luma to earn 34 ideas. | Luma starts with 6 extra timber | Library costs 2 for 4 ideas per home up to 40. Fireflies costs 1 for 4 ideas plus one per local follower. |
 
+### Village friends
+
+Use the highlighted pair in one round, in either order. The cards can target different worlds where legal. Your friend rests for the next two rounds. Each new duel starts ready. The first pair earns wings and the third earns a halo. The same named founder carries those changes across the run while their daily work, friends and allegiance start fresh in each settlement. Click their panel or press J to follow. A new run clears their growth.
+
+| Friend | Pair | Reward |
+| --- | --- | --- |
+| Pip with Briar | Sweet Rain + Sunfruit | Refund 1 power immediately |
+| Jun with Lyra | The Chorus + Twin Song | Luma gains 16 ideas |
+| Miri with Aster | Star Compass + Star Forge | Shield Luma against conversions by either Maker for the rest of the round |
+
+For Miri, try Compass on Luma when at least 2 timber are available, then Forge before the builders spend the supplies. You can pause to play both. Shielding protects the current mix of followers. Win some back between shields if Vesper has the lead.
+
+### Shared cards
+
 Reprise spends 1 power on Luma to restore spent Rain and Chorus. Playing them still costs power. Mirror costs 1 and gives the selected world 8 ideas plus up to 16 more if behind. Eclipse costs 1 to shield both worlds until the refill. Comet costs no power and gives Luma 4 food up to capacity and 4 timber, but gives Vesper 12 ideas.
 
 ## Learn as you play

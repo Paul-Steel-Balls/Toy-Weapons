@@ -1,12 +1,14 @@
 # Toy Weapons | The Last Seed
 
-[Download the Windows playtest](https://github.com/Paul-Steel-Balls/Toy-Weapons/releases/download/playtest-14/ToyWeapons-Windows-14.zip)
+[Download the Windows playtest](https://github.com/Paul-Steel-Balls/Toy-Weapons/releases/download/playtest-15/ToyWeapons-Windows-15.zip)
 
 1. Sign into GitHub with access to this private project.
 2. Choose **Extract All** on the ZIP.
 3. Open **ToyWeapons.exe** and choose **Starfall Run**.
 
 Pick a Maker. Keep each card you earn. Win three duels in a row.
+
+**Try Pip first.** Choose Briar. Play Sweet Rain and Sunfruit in one round. Pip grows wings and gives you 1 power back. Click **Follow Pip** to see them up close.
 
 **Most stars wins.** Earn a star for 100 ideas or two rounds at 70% faith with four followers on Sable. A duel lasts 9½ minutes at normal speed. A tie adds 30 seconds. Pauses and choices take as long as you need.
 
@@ -28,6 +30,7 @@ The lesson continues into the same match. You can skip it or choose **Single due
 | Wheel or O / P / V / B | Sky, planet, village, hearth |
 | A / D | Orbit |
 | C / V | Follow a citizen or leave follow mode |
+| J | Find your Starfall friend on Luma |
 | G or Esc during play | Goals, shortcuts, main menu and quit |
 | M | Sound |
 | Space / F | Pause or change speed |

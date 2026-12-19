@@ -1,5 +1,15 @@
 # Progress | 2026-12-19
 
+## Checkpoint 15 - Village friends
+
+Game revision b685d8125c94575dce48ab5ef14f283c6002e41f. Windows ZIP SHA-256 e2057a5bb797b4049802298e73fdfbf45a44958a8db3bdebb7187e3140ba4257.
+
+- The three named villagers stay autonomous. A pair played in either order earns the bonus. Two rounds of rest keep the hand open to other choices. Visual growth carries through a won duel. The test covers both orders, invalid plays, rival actions, crossing a refill, Reprise, rest, forecasts and run reset.
+- Simulated 12 repeated pair policies across four skies, 4 mixed Aster games, 96 seeded journeys and 11 quick policies. Aster lost 4/4 with Forge and Compass alone. Using Chorus, Forge and Veil between shield rounds won 4/4 in the mixed test. These are deterministic examples, not a player win rate.
+- Editor and Shipping built. At 1440 x 900 on the RX 7700 XT, reviewed the combo receipt, follow action, wings, halos and crowded village. Cleared sightlines through the crowd and let the Miri test wait for timber deliveries. An editor-only control listener conflicted on port 8000. Disabled that plugin for offscreen capture and smoke tests. All 44 scene checks passed on rerun.
+- Eleven sound signals and five score scenes passed. The 52.01 s offline mix peaked at 2654 with 2.01 s of quiet around mute. It covers the opening sequence, before the new signals. Speaker playback and physical input remain unverified.
+- Verified 24 textures staged. The extracted 20-file Windows build captured 44 scenes at 1280 x 720 and exited successfully. This checks startup and scripted play. It does not establish real display performance, laptop compatibility or player balance.
+
 ## Checkpoint 14 - Starfall Run
 
 The owner wanted themed gods, more card variety and 8 to 10 minutes per duel. The long rules count stars from both ideas and faith. The original five cards stay in every hand. There are nine Maker cards plus four shared cards. A run starts with a signature and offers a choice of three after each of the first two wins. A borrowed card appears every third round.

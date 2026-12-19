@@ -2,16 +2,16 @@
 
 ## Current milestone
 
-Checkpoint 14 adds Starfall Run, three Makers, 13 new cards and the longer star-scored duel. Start Starfall Run for the new experience. The private Windows release is playtest-14.
+Checkpoint 15 adds three Starfall founders. Choose Briar and play Sweet Rain with Sunfruit in one round. Follow Pip with J. A third pair unlocks the halo. Windows release target is playtest-15.
 
-Latest verified game commit: `9ea0acc1c7f79b92efff632f466626b9ed9fda18`
+Latest verified game commit: `b685d8125c94575dce48ab5ef14f283c6002e41f`
 
 This identifies the tested gameplay revision. Documentation commits can follow it. Check the current tip with `git log -1 --oneline`, `git status -sb` and `git ls-remote origin refs/heads/main` before publishing. Preserve any local work.
 
 ## Status and next action
 
-- UE 5.9 editor and Shipping builds passed. Tested 37 scenes including a complete run and a loss reset. Confirmed RX 7700 XT in the editor log. The first package missed new art because an old target receipt cached the expanded wildcard. Rebuilt both targets with explicit paths, verified 24 staged textures, extracted the ZIP and inspected the corrected screens.
-- The owner picked 8 to 10 minutes at 1x and about half an hour per run. Respect reading preferences. Check the first real run, how the player notices stars, how often they use temporary cards and how to recover when behind. Next evaluate Aster's faith defense and in-run saving. Keep Quick duel available. See PROGRESS.md, GAME_DESIGN.md and KNOWN_ISSUES.md.
+- Unreal 5.9 editor and Shipping builds passed. Verified the 44-scene capture on RX 7700 XT, checked audio, then inspected the extracted Windows game at 1280 x 720. See PROGRESS.md for the ZIP digest and release checks. Confirm GitHub main and the release asset before reporting publication.
+- Keep duels at 9.5 to 10 minutes and runs near 30 minutes. Check whether new players can discover their friend without reading Help, then test how often they vary their strategy during rest rounds. Inspect physical mouse input, speakers, actual frame rate and the laptop display. Next consider different rival plans and saving between duels. See ROADMAP.md.
 - No owner action required. Leave local editor settings and launcher formatting untouched. Review local configuration before archiving. Use a clean checkout for continuity and source recovery if the editor added machine-specific settings. The private playtest ZIP belongs on GitHub Releases. Keep generated files out of source history.
 
 ## Resume

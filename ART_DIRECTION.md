@@ -1,5 +1,7 @@
 # Art direction
 
+Starfall founders keep their changing hood color. Pip wears a flowering circlet, Jun wears lilac feathers and Miri wears copper horns. First growth adds a wing fan and a spark. The third pairing spreads the fan and adds an orbit. Check the face, held grain, hood and silhouette together from the follow camera.
+
 A moving celestial miniature should reward a closer look. Carry one visual idea across scales. A spark on a dark globe becomes a ring of lamps, then a face in firelight. Prioritize citizens, city silhouettes and illustrated interventions together.
 
 ## From orbit to street

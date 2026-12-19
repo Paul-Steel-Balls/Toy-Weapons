@@ -2,6 +2,10 @@
 
 Newest first. See PROGRESS.md for validation evidence and DECISIONS.md for reasoning.
 
+## Checkpoint 15
+
+Starfall adds three village friends, card pairs, evolving ornaments, follow controls and three musical replies. The power receipt now reflects Pip's refund.
+
 - **14** `9ea0acc` Starfall Run. Three original Makers, 13 new cards, changing skies, temporary cards and star scoring in 19 rounds. Quick duel retains the earlier victory rules.
 - **13** `fcec402` Play all five cards, see costs and outcomes, pause for incoming wildfire and learn to break a faith streak. Results explain the winning score.
 - **12** `da81110` Standalone Windows duel, Learn as you play, clickable controls, sculpted planets, results and replay. Fixed competing directional lights.

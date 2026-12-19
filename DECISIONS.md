@@ -1,5 +1,7 @@
 # Decisions
 
+- Checkpoint 15 links card mastery to the villagers the owner liked watching. Use one existing founder per Maker, leave work and allegiance autonomous and let the player discover the pair directly in the hand. A two-round rest makes room for other choices. The visual upgrades carry forward without multiplying the bonus. Keep the standalone lesson and duel rules stable for comparison.
+
 - Checkpoint 14 follows the owner's 8 to 10 minute preference. Keep a 30-second cadence and replace sudden endings in long duels with additive stars. Keep the original short rules under Quick duel. Maker-specific signatures and rewards let players specialize while retaining universal fire and faith defenses. Temporary shared cards introduce decisions during longer duels. Keep the run in memory for this playtest.
 
 - Checkpoint 13 follows a playtest where leading on ideas made a faith loss confusing. Show the winning measure, thresholds and both totals. Teach the actual threat with one festival and one shield. Keep the three-power economy and rival unchanged. Auto-pause an incoming wildfire so the warning is usable even at 3x. Calculate card feedback from the actual town before and after the action so capped food and reduced ideas remain honest.

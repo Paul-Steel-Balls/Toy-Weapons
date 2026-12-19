@@ -1,5 +1,7 @@
 # Audio direction
 
+The three Starfall combo cues replace the second card sound. Their quick octave, rising fifths and bright final third distinguish the founders. Verify the phrases individually in the rules test. The automated master recording ends before the Starfall sequence, so a live listen for their balance against the score is still needed.
+
 The same little tune should sound as though successive generations learned to play it. Open with a low wooden pulse and an upward fifth, then answer in glass. Luma and Sable share the tune. Reverse the contour and warm the resonance for Sable. Keep silence between phrases.
 
 ## First implementation
