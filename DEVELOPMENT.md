@@ -6,17 +6,17 @@ Read AGENTS.md, PROGRESS.md and KNOWN_ISSUES.md first. Build and launch commands
 - AMakerGameMode selects AMakerHUD on the engine Entry map. Maker.cpp owns the transient scene, instanced geometry, camera, HUD and input. Capture mode is opt-in via -ToyCapture.
 - Content/Illuminations contains the five procedural card faces, sky and native Unreal materials. The PNGs are loaded at runtime. Register runtime dependencies and cook all required assets before attempting a distribution build.
 - Use the project build and launcher scripts within this permission profile. Never redirect the user profile or change the engine installation.
-- The owner authorized verified project commits to https://github.com/Paul-Steel-Balls/Toy-Weapons on main. Local main and origin/main both pointed to ce187c7 on 2026-12-19. Check live status before staging. Run Tools/Test.cmd, Tools/Build.ps1, Tools/Play.ps1 -Capture and Tools/Verify.ps1, then review screenshots. If Git or network access is denied, run Tools/Checkpoint.ps1. Keep Binaries, Saved, Intermediate, Builds and DerivedDataCache out of Git.
+- The owner authorized verified project commits to https://github.com/Paul-Steel-Balls/Toy-Weapons on main. Checkpoint 06 (a881ea2, 2026-12-19) is the verified restart baseline. Local main and origin/main matched at resume with a clean working tree. This checkpoint includes timber routes, portrait cutaways and eleven match policies. Check live status before staging. Run Tools/Test.cmd, Tools/Build.ps1, Tools/Play.ps1 -Capture and Tools/Verify.ps1, then review screenshots. If Git or network access is denied, run Tools/Checkpoint.ps1. Keep Binaries, Saved, Intermediate, Builds and DerivedDataCache out of Git.
 
 ## Optional least-privilege profile for a future session
 
-Staging in this session failed with the exact message below.
+Before the Checkpoint 06 push, staging failed with the exact message below.
 
 ```text
 fatal: Unable to create 'C:/GameDev/ToyWeapons/.git/index.lock': Permission denied
 ```
 
-The active workspace grants file writes but protects .git. A supported option, where managed policy permits, is a named Codex permission profile extending :workspace, used only for ToyWeapons. Request the project-specific metadata exception rather than Full Access. Keep hooks and local config read-only. Domain filtering requires the active network proxy. The following is an illustrative profile, not a file installed by the project.
+The previous workspace protected .git. A supported option, where managed policy permits, is a named Codex permission profile extending :workspace, used only for ToyWeapons. Request the project-specific metadata exception rather than Full Access. Keep hooks and local config read-only. Domain filtering requires the active network proxy. The following is an illustrative profile, not a file installed by the project.
 
 ```toml
 [features]
