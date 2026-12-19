@@ -1,0 +1,22 @@
+$ErrorActionPreference='Stop'
+$project=(Resolve-Path "$PSScriptRoot\..").Path
+$log=Get-Content "$project\Saved\Play\Game.log" -Raw
+foreach($line in @('Toy input smoke passed','Rain rescue passed','LogExit: Exiting.')) {
+    if (!$log.Contains($line)) {throw "Capture incomplete. Missing $line"}
+}
+if($log -match 'Log\w+: Error:|Fatal error:'){throw 'Engine logged errors. Check Saved/Play/Game.log'}
+Add-Type -AssemblyName System.Drawing
+foreach($shot in @('Village','Hearth','Planet','System','City','Citizen','Sable')){
+    if(!$log.Contains('Screenshot "'+$shot+'"')){throw "Missing screenshot $shot in most recent play log"}
+    $image=[Drawing.Bitmap]::new("$project\Saved\$shot.png")
+    try {
+        if ($image.Width -ne 1440 -or $image.Height -ne 900) {throw "Unexpected dimensions for $shot"}
+        $colors=@{}
+        for ($x=100;$x -lt 1340;$x+=60){
+            for ($y=150;$y -lt 650;$y+=50){ $colors[$image.GetPixel($x,$y).ToArgb()]=$true }
+        }
+        if($colors.Count -lt 30){throw "$shot lacks scene detail"}
+        Write-Host "$shot verified"
+    } finally {$image.Dispose()}
+}
+Write-Host 'In-engine input, rescue and seven scene checks passed.'

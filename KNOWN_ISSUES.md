@@ -1,0 +1,14 @@
+# Known issues
+
+- Git initialized but .git is read-only for this session. git add fails with access denied creating .git/index.lock. No commits yet.
+- Blender absent from PATH, standard installation directories and uninstall records. Use procedural art until located.
+- UE 5.9 default UBT launch rotates %LOCALAPPDATA%\UnrealBuildTool\Trace.uba before log setup. Log.BackupLogFile threw UnauthorizedAccessException (0xe0434352). The prior Log.txt predates this run. An explicit -Session GUID avoids rotating the trace. UE still pre-creates UBA even with -NoUBA. Its Init rejects recursive sessions. Tools/Build.ps1 checks for the specific post-export failure and executes the fresh -WriteOutdatedActions graph using MSVC in dependency order. Check the final script exit code. Do not use direct Build.bat here.
+- Smoke launch triggered an AutoSDK validation subprocess with the same trace failure. Use multiprocess launch to avoid redundant validation. Initial offscreen run reported integrated graphics. Verify GPU in game log before judging performance.
+- No system changes. Bundled net10.0 runtime 10.0.7, VS 14.50.35741 and SDK 10.0.26100.0 match this engine. CPU 7800X3D, Windows 11 26H2, 32 GB, RX 7700 XT 12 GB and 442 GB free checked.
+
+## Follow-up
+
+- The original exception no longer prevents compilation using the wrapper. The ordinary unmodified engine entry point still attempts shared trace rotation. The project script's export log contains a handled UBA failure even on good builds. Rely on the final process result and the in-engine checks.
+- The first DirectX 12 offscreen test reported D3D12CreateDevice 0x887A0005. DirectX 11 repeatedly created the device on the AMD Radeon RX 7700 XT. No driver changes needed to play. The project DDC is writable. The engine warns the filesystem backend is deprecated.
+- Play is editor-hosted on this Windows installation. No packaged executable or cross-machine validation. Capture mode uses silent offscreen rendering and programmatic keyboard events. Audio quality and physical mouse interaction have not been verified.
+- Expect occasional building intersections and camera occlusion. Hand-authored citizen motion uses a simple steering model without full navigation or a skeleton. The linked world lighting cycle, geometry and UI are early art direction. Eras, mass populations, migration and networking are future scope.

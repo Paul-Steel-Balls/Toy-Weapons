@@ -1,0 +1,26 @@
+# The Last Seed
+
+The sun will shed one seed capable of making another universe. Two Makers, the player and Vesper, have until the tenth return of the Herald to raise its custodians. Both peoples survive succession. One inherits the duty to make a new sky.
+
+The player tends Luma. Vesper tends Sable. Influence either world with four renewable interventions. A wet forest shelters a hearth. Dry brush catches. Send rain first or let households discover masonry. Watch farmers carry grain to the fire, builders raise lantern houses, and citizens change their colors as loyalties shift.
+
+The intended victory paths are invention through self-direction and concord through freely shared belief. Dependence slows invention. Neither population nor conversion fuels more card plays. See PROGRESS.md for what is actually playable.
+
+## Playable rules
+
+Each Maker has three power and the same four cards at each 30-second Herald return. Power does not carry over. Makers can spend it at any time between returns. Each card refreshes once per turn. Timing matters because a dry hearth can burn for eight seconds before a home and half the food are lost.
+
+| Number | Card | Power | Result |
+| --- | --- | --- | --- |
+| 1 | First Fire | 2 | Damp soil or five houses make fire safe. Discover cooking, earn 8 ideas and 2 believers. A repeat festival earns 2 ideas and up to 7 believers. Dry brush starts a wildfire. |
+| 2 | Sweet Rain | 1 | Add 6 food and 30 seconds of dampness. Gain 1 believer, or 3 for rescuing a wildfire. |
+| 3 | Star Compass | 2 | Gain 4 timber and 22 ideas, reduced to 10 under dependence. |
+| 4 | The Chorus | 1 | Convert 3 citizens, increased to 5 by fire. |
+
+A home gift adds its cost to dependence, capped at 6. One point decays every ten seconds. Sustained aid reduces invention. Four houses with no dependence earn extra ideas. Foreign gifts leave dependence alone. Gold hoods are undecided, teal follows you, rose follows Vesper. Conversion reaches undecided citizens first. People come home with grain and timber. The grain feeds growth and builders turn timber into taller lantern houses.
+
+At each Herald return, first check Concord (70% of the total population, including at least four on the other world, for two consecutive returns), then Invention (one civilization reaches 300 ideas). Simultaneous invention or reaching the tenth return triggers Legacy. Compare own ideas + 5 per home + 3 per believer anywhere. Lower dependence breaks equal scores, with Luma taking an exact tie in this build.
+
+Vesper tries to prepare a hearth, rescues wildfires when rain is available, and alternates between invention and contests for belief. A player who spends every power point on home inventions risks losing followers. These are deterministic starting values for playtesting.
+
+Press C to follow a named citizen. Watch their work, allegiance, friend and number of meetings. Citizens can pair on nearby visits to the square. After three meetings an undecided friend can adopt the other's allegiance. This introduction happens once, so it does not erase later conversions.
