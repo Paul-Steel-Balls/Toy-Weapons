@@ -40,11 +40,12 @@ private:
     int HandCard(int Slot) const {return Slot<Voyage.handSize()?Voyage.hand(Slot):Match.visitor;}
     double StarUntil=0;
     FString StarMessage;
-    enum Action { None, Sky, Planet, VillageView, Street, Follow, Switch, StopTime, Faster, Help, Audio, Restart, ExitGame, Home, Start, Learn, Next, Skip, Back, Progress, Shortcuts, Quick, StartRun, PickA, PickB, PickC };
+    enum Action { None, Sky, Planet, VillageView, Street, Follow, Switch, StopTime, Faster, Help, Audio, Restart, ExitGame, Home, Start, Learn, Next, Skip, Back, Progress, Shortcuts, Quick, StartRun, PickA, PickB, PickC, Founder };
     Action Pointed=None;
     bool Title=true,FaithView=false,KeysPage=false;
     int Lesson=-1,Marker=-1;
-    int Played=-1,GiftWorld=0,PowerBefore=0,GiftStep=-1;
+    int Played=-1,GiftWorld=0,PowerBefore=0,PowerAfter=0,GiftStep=-1;
+    double BloomUntil=0;
     double GiftUntil=0;
     FString Outcome;
     bool Give(int Card);

@@ -16,7 +16,10 @@ inline void strike(int phrase,int16_t* output)
         {587.330,880.00,1174.66},   // herald
         {246.942,220.00,164.81},    // Vesper
         {207.652,196.00,146.83},    // warning
-        {659.255,493.88,329.63}     // moon veil
+        {659.255,493.88,329.63},    // moon veil
+        {523.251,659.255,1046.50}, // Pip
+        {440.000,659.255,987.767}, // Jun
+        {329.628,493.883,830.609}  // Miri
     };
     uint32_t rng=317;
     double last=0;
@@ -26,11 +29,12 @@ inline void strike(int phrase,int16_t* output)
         double age=double(i)/Rate;
         for(int j=0;j<3;++j)
         {
-            double t=age-(phrase==3?.038:phrase==1?.155:.111)*j;
+            double t=age-(phrase>=8?.078:phrase==3?.038:phrase==1?.155:.111)*j;
             if(t<0)continue;
             double p=t*6.28318530718*tones[phrase][j];
             double env=(1-std::exp(-(phrase==3?16.:124.)*t))*std::exp(-(phrase==4?2.7:3.4)*t);
             sample+=env*(std::sin(p)+.18*std::sin(2.012*p)*std::exp(-4*t));
+            if(phrase>=8)sample+=.38*env*std::sin(.5*p+.4*std::sin(32*t))*std::exp(-2*t);
             if(phrase==3)sample+=.48*env*std::sin(p*1.007);
             if(phrase==2)sample+=.32*env*std::sin(p*3.1)*std::exp(-8*t);
         }

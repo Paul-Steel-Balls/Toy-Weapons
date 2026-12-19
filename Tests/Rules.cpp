@@ -6,7 +6,7 @@
 using namespace Seed;
 int main(){
     std::setvbuf(stdout,nullptr,_IONBF,0);
-    for(int phrase=0;phrase<8;++phrase)
+    for(int phrase=0;phrase<11;++phrase)
     {
         int16_t pcm[Glass::Samples];
         Glass::strike(phrase,pcm);
@@ -162,6 +162,49 @@ int main(){
         if(m==Aster)assert(d1.legal(0,0,Forge));
         for(int r=1;r<3;++r)assert((run.offers[r][0]-BaseCards)/3==m && run.offers[r][1]>=Reprise && run.offers[r][2]>=Reprise);
     }
+    for(int hero=0;hero<3;++hero)for(int order=0;order<2;++order)
+    {
+        Journey run;run.begin(63);Duel game;assert(run.pick(hero,game));
+        const int first=order?Partner[hero]:Signature[hero],second=order?Signature[hero]:Partner[hero];
+        for(int n=1;n<=3;++n)
+        {
+            game.town[0].timber+=6;
+            assert(game.play(0,0,first) && !game.play(0,0,first));
+            assert(!game.preview(2,second).combo && !game.play(0,2,second));
+            auto prediction=game.preview(0,second);
+            int ideas=game.town[0].ideas;
+            assert(prediction.combo && game.bonds==n-1 && !game.rest());
+            assert(game.play(0,0,second) && game.bonds==n && game.rest()==3);
+            assert(game.growth()==(n<3?1:2) && !game.pairMask);
+            assert(game.power[0]==prediction.power && prediction.power==(hero==Briar?2:0));
+            assert(game.town[0].ideas-ideas==prediction.ideas);
+            if(hero==Lyra)assert(prediction.ideas==16);
+            if(hero==Aster)assert(!game.legal(1,0,Chorus) && game.town[0].veiled);
+            for(int i=2;i>=0;--i)
+            {
+                for(int j=0;j<Period;++j)game.step();
+                assert(game.rest()==i && !game.town[0].veiled);
+                if(i==2)
+                {
+                    game.town[0].timber+=6;
+                    assert(game.play(0,0,first) && game.play(0,0,second) && game.bonds==n);
+                }
+            }
+        }
+        game.winner=0;assert(run.next(game) && run.pick(1,game));
+        assert(game.bonds==3 && game.growth()==2 && !game.rest() && !game.pairMask);
+        game.winner=1;assert(!run.next(game));
+        run.begin(42);assert(run.pick(hero,game) && !game.bonds);
+        assert(game.play(1,1,Partner[hero]) && !game.pairMask);
+        assert(game.play(0,0,Partner[hero]));
+        for(int j=0;j<Period;++j)game.step();
+        game.town[0].timber+=6; // Isolate the round boundary from automatic house building.
+        assert(!game.pairMask && game.play(0,0,Signature[hero]) && !game.bonds);
+    }
+    Duel reprise;reprise.patron=Briar;reprise.unlocked|=(1<<Reprise)|(1<<Orchard);
+    assert(reprise.play(0,1,Rain) && reprise.play(0,0,Reprise) && reprise.play(0,0,Orchard));
+    assert(reprise.bonds==1 && reprise.play(0,0,Rain) && reprise.bonds==1);
+    puts("Three founders, both orders, rest, preview, growth and reset passed");
     Duel full;full.unlocked|=1<<Orchard;full.town[0].food=40;
     assert(full.preview(0,Orchard).ideas==28 && full.preview(0,Orchard).food==0);
     for(int maker=0;maker<3;++maker)for(int sky=0;sky<4;++sky)
@@ -190,6 +233,31 @@ int main(){
         assert(visits==6 && trial.winner>=0 && (trial.tick==19*Period || trial.tick==20*Period));
         printf("Maker %d sky %d stars %d:%d seconds %d\n",maker,sky,trial.stars(0),trial.stars(1),trial.tick/20);
     }
+    // Check that a builder can win by contesting faith between shields.
+    int wins=0;
+    for(int sky=0;sky<4;++sky)
+    {
+        Journey run;run.begin(63);run.sky[0]=sky;Duel trial;run.pick(Aster,trial);
+        while(trial.winner<0 && trial.tick<trial.cutoff())
+        {
+            if(trial.tick%Period==0)
+            {
+                if(!trial.rest()){trial.play(0,0,Compass);trial.play(0,0,Forge);}
+                else
+                {
+                    trial.play(0,0,Forge);
+                    trial.play(0,0,Chorus);
+                    trial.play(0,0,Veil);
+                }
+            }
+            if(trial.town[0].burn)trial.play(0,0,Rain);
+            trial.step();
+        }
+        printf("Miri mixed sky %d stars %d:%d seconds %d\n",sky,trial.stars(0),trial.stars(1),trial.tick/20);
+        if(trial.winner==0)++wins;
+    }
+    assert(wins>0);
+    printf("Miri mixed wins %d of 4\n",wins);
     Duel timed;timed.longGame=true;
     timed.tick=2*Period-1;timed.streak[0]=1;
     for(auto& t:timed.town)t.convert(0,100);

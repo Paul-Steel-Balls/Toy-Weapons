@@ -11,6 +11,8 @@ constexpr int MaxPeople = 24;
 enum Card { Fire, Rain, Compass, Chorus, Veil, Orchard, Grove, Wind, Feast, Twins, Phoenix, Forge, Library, Fireflies, Reprise, Mirror, Eclipse, Comet, Count };
 enum Patron { Briar, Lyra, Aster, NoPatron };
 constexpr int BaseCards=5;
+constexpr int Partner[] = {Rain,Chorus,Compass};
+constexpr int Signature[] = {Orchard,Twins,Forge};
 constexpr int Cost[] = {2,1,2,1,1, 1,1,0, 1,2,1, 1,2,1, 1,1,1,0};
 static_assert(sizeof(Cost)/sizeof(int)==Count);
 enum class Task { Forage, Raise, Pray, Return };
@@ -224,6 +226,17 @@ struct Duel
         }
     }
     int streak[2]={},faithStars[2]={},patron=NoPatron;
+    // A founder remembers completed pairs between duels. The two cards
+    // may target different worlds, but must be played in the same round.
+    int bonds=0,readyRound=0,pairMask=0;
+    int growth() const {return int(bonds>0)+int(bonds>=3);}
+    int rest() const {return std::max(0,readyRound-tick/Period);}
+    int pairBit(int c) const
+    {
+        if(patron==NoPatron || rest() || winner>=0)return 0;
+        return c==Partner[patron]?1:c==Signature[patron]?2:0;
+    }
+    bool completes(int c) const {return (pairMask|pairBit(c))==3;}
     bool longGame=false,overtime=false;
     int stars(int m) const {return faithStars[m]+town[m].ideas/100;}
     int rounds() const {return !longGame?10:overtime?20:19;}
@@ -339,6 +352,17 @@ struct Duel
         case Comet:
             t.food=std::min(40,t.food+4);t.timber+=4;town[1].ideas+=12;break;
         }
+        if(maker==0)
+        {
+            pairMask|=pairBit(c);
+            if(pairMask==3)
+            {
+                ++bonds;pairMask=0;readyRound=tick/Period+3;
+                if(patron==Briar)++power[0];
+                if(patron==Lyra)town[0].ideas+=16;
+                if(patron==Aster)town[0].veiled=true;
+            }
+        }
         if(!hadFire && t.fire)t.hearthAge=0;
         return true;
     }
@@ -356,6 +380,7 @@ struct Duel
     {
         bool legal=false;
         int gained=0,displaced=0,ideas=0,food=0,timber=0,need=0,power=0;
+        bool combo=false;
     };
     Forecast preview(int world,int card) const
     {
@@ -364,7 +389,7 @@ struct Duel
         const Town& a=town[world];
         const Town& b=after.town[world];
         return {true,after.support(0)-support(0),support(1)-after.support(1),
-            b.ideas-a.ideas,b.food-a.food,b.timber-a.timber,b.need,after.power[0]};
+            b.ideas-a.ideas,b.food-a.food,b.timber-a.timber,b.need,after.power[0],after.bonds>bonds};
     }
     // A visible omen commits Vesper to a target before the player responds.
     int omen=-1,omenAt=-1;
@@ -415,6 +440,7 @@ struct Duel
         for(int w=0;w<2;++w)town[w].advance(tick,w);
         if(tick%Period==0)
         {
+            pairMask=0;
             for(int m=0;m<2;++m)
             {
                 town[m].veiled=false;
@@ -457,7 +483,7 @@ struct Journey
     static constexpr int Stops=3;
     enum Sky { Monsoon, Lanterns, Harvest, Quarry };
     int stage=-1,kept=0,choices[Stops]={},sky[4]={};
-    int offers[Stops][3]={},patron=NoPatron;
+    int offers[Stops][3]={},patron=NoPatron,bonds=0;
     int flip=0;
     bool picking=false;
     bool active() const {return stage>=0;}
@@ -471,7 +497,7 @@ struct Journey
             return int((seed>>8)%uint32_t(n));
         };
         for(int i=0;i<4;++i){sky[i]=i;std::swap(sky[i],sky[draw(i+1)]);}
-        offers[0][0]=Orchard;offers[0][1]=Twins;offers[0][2]=Forge;
+        for(int i=0;i<3;++i)offers[0][i]=Signature[i];
         int shared[4]={Reprise,Mirror,Eclipse,Comet};
         for(int i=3;i>0;--i)std::swap(shared[i],shared[draw(i+1)]);
         for(int j=0;j<4;++j)offers[1+j/2][1+j%2]=shared[j];
@@ -488,7 +514,7 @@ struct Journey
         }
         choices[kept++]=offers[stage][slot];
         picking=false;
-        duel=Duel();duel.patron=patron;duel.longGame=true;
+        duel=Duel();duel.patron=patron;duel.longGame=true;duel.bonds=bonds;
         for(int i=0;i<kept;++i)duel.unlocked|=1<<choices[i];
         for(auto& t:duel.town)
         {
@@ -508,6 +534,7 @@ struct Journey
     bool next(const Duel& duel)
     {
         if(!active() || picking || duel.winner!=0 || kept>=Stops)return false;
+        bonds=duel.bonds;
         ++stage;picking=true;return true;
     }
 };

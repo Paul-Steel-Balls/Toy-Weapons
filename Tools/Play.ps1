@@ -9,7 +9,8 @@ $old = $env:TEMP,$env:TMP
 try {
     $env:TEMP = $env:TMP = "$local\Temp"
     $flags = @("$dir\ToyWeapons.uproject",'-game','-windowed','-ResX=1440','-ResY=900','-nosplash',"-UserDir=$local","-abslog=$local\Game.log",'-d3d11','-Multiprocess','-DDC=ToyLocal',"-LocalDataCachePath=$dir\DerivedDataCache",'-DDC-ForceMemoryCache','-NoLiveCoding','-NoZenAutoLaunch','-NoCrashDialog')
-    if ($Capture -or $Smoke) { $flags += '-unattended','-RenderOffscreen'
+    if ($Capture -or $Smoke) { # Captures and smoke tests need no editor control server or fixed port.
+        $flags += '-unattended','-RenderOffscreen','-DisablePlugins=ModelContextProtocol'
         if ($Capture -and $Mix) { $flags += '-DeterministicAudio','-UseFixedTimeStep','-FPS=30' }
         else { $flags += '-NoSound' }
     }
