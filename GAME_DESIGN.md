@@ -20,6 +20,10 @@ Each run draws three distinct starting conditions. Both worlds receive a minute 
 | Lyra | Twin Song costs 2. Win up to 4 followers on each unshielded world. | Chorus gains one more follower where possible | Feast costs 1 and 6 food on Luma for up to 6 followers. Phoenix costs 1 to light or rescue a hearth safely and recruit up to 3. |
 | Aster | Star Forge costs 1. Spend 6 timber on Luma to earn 34 ideas. | Luma starts with 6 extra timber | Library costs 2 for 4 ideas per home up to 40. Fireflies costs 1 for 4 ideas plus one per local follower. |
 
+### Playing at your own pace
+
+In a full duel, Pause each round (T) pauses immediately and stops the clock on subsequent power refills. Play on either world while paused. Space resumes. Toggle T again to disable automatic pauses. This session preference leaves the lesson and quick match flow unchanged.
+
 ### Vesper's masks
 
 Each run shuffles three masks without replacement. The next appears before you draft. On rounds 2, 5, 8, 11, 14, 17 and the optional round 20 Vesper reserves 2 power. The mask acts twelve seconds into the round, even when blocked. Only a home action can follow. The first warning pauses at triple speed.

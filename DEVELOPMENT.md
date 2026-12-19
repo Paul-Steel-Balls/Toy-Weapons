@@ -13,16 +13,18 @@ Build the editor module first and run the README checks. From the project root u
 ```powershell
 .\Tools\Build.ps1 -Target ToyWeapons
 .\Tools\Package.ps1
-.\Tools\WindowsZip.ps1 -Version 16
+.\Tools\WindowsZip.ps1 -Version 17
 ```
 
-Package runs the installed cooker on Entry, the project materials and engine shapes. The module stages all 27 PNG dependencies. The Windows target uses DirectX 11. Use a clean checkout or review local configuration first. Inspect the stage and notices. WindowsZip excludes staging manifests and checks extracted hashes. Smoke-test the root launcher in Saved/Unpacked-16 using -ToyCapture -RenderOffscreen -Unattended -windowed -ResX=1280 -ResY=720 -NoSound -UseFixedTimeStep -FPS=30. Check the actual screenshots in ToyWeapons/Saved. Repeat at 1440x900 and 1920x1080. Confirm the asset digest matches the local archive after private release upload.
+Package runs the installed cooker on Entry, the project materials and engine shapes. The module stages all 27 PNG dependencies. The Windows target uses DirectX 11. Use a clean checkout or review local configuration first. Inspect the stage and notices. WindowsZip excludes staging manifests and checks extracted hashes. Smoke-test the root launcher in Saved/Unpacked-17 using -ToyCapture -RenderOffscreen -Unattended -windowed -ResX=1280 -ResY=720 -NoSound -UseFixedTimeStep -FPS=30. Check the actual screenshots in ToyWeapons/Saved. Repeat at 1440x900 and 1920x1080. Confirm the asset digest matches the local archive after private release upload.
 
 ## Focused checks
 
 For slow software rendering only, -ToyQuickReview with -ToyCapture shortens the wait between screenshots but retains the live time to the next refill. Use a silent run with -UseFixedTimeStep -FPS=10. Verify the chosen adapter in the log. Never assume a machine-specific graphics adapter index. Use normal timing for mix checks. The cooker runs with -nullrhi.
 
-Verify.ps1 checks all 52 scenes, including the time stop on the exact incoming fire tick at triple speed. Watch LessonSpent, LessonRain, LessonSafe, LessonFaith, LessonVeil, LessonSaved and Finish. The non-rendering tests exercise four opening timings with and without the festival defense.
+Run Tools/Play.ps1 -Stability and then Tools/MeasureMotion.ps1 in a fresh PowerShell session to sample the village, pause and fast planet at a fixed 60 Hz. Archive Saved/Stability before comparing revisions. Each view uses 12 frames at 1440x900. The central 768x540 crop measures mean luma change, jumps above 18 and opposite consecutive changes both above 8. Count real motion as a confounder and inspect the frames. Check physical display timing separately.
+
+Verify.ps1 checks all 54 scenes, including the time stop on the exact incoming fire tick at triple speed. Watch LessonSpent, LessonRain, LessonSafe, LessonFaith, LessonVeil, LessonSaved and Finish. The non-rendering tests exercise four opening timings with and without the festival defense.
 
 For founder changes inspect PairReady, PipPower, Pip, PipBloom, StarWings, JunBloom and MiriBloom. Seed.h stores the pair in Duel independently of the used-card flags, so Reprise cannot erase a valid play or trigger a second payout. Journey copies the count only after a win. Maker.cpp maps the three Maker indices to Luma's first three residents.
 

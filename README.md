@@ -1,6 +1,6 @@
 # Toy Weapons | The Last Seed
 
-[Download the Windows playtest](https://github.com/Paul-Steel-Balls/Toy-Weapons/releases/download/playtest-16/ToyWeapons-Windows-16.zip)
+[Download the Windows playtest](https://github.com/Paul-Steel-Balls/Toy-Weapons/releases/download/playtest-17/ToyWeapons-Windows-17.zip)
 
 1. Sign into GitHub with access to this private project.
 2. Choose **Extract All** on the ZIP.
@@ -8,11 +8,15 @@
 
 Pick a Maker. Keep each card you earn. Win three duels in a row.
 
+**Want time to think?** Press **T** to pause now and at each refill. Play your cards while paused. Press **Space** to continue.
+
+**Picture looks jagged?** Open **Help** and click **Picture Native** to try **Fine**. Click again to return to Native if the game slows down.
+
 **Watch Vesper's mask.** The warning highlights a card you can play. Click a switch prompt to visit the other world.
 
-**Taking a break?** Choose **Help & options** then **Save & leave**. Use **Continue** on the same installation. You return paused. Picking a Maker for a new run replaces your one local save.
+**Taking a break?** Choose **Help** then **Save & leave**. Use **Continue** on the same installation. You return paused. Picking a Maker for a new run replaces your one local save.
 
-**Try Pip first.** Choose Briar. Play Sweet Rain and Sunfruit in one round. Pip grows wings and gives you 1 power back. Click **Follow Pip** to see them up close.
+**Try Pip first.** Choose Briar. Play Sweet Rain and Sunfruit in one round. Pip grows wings and gives you 1 power back. Click **Follow Pip** to see them up close. Switch to Sable for The Chorus, then switch back. Repeat **2, 6, Tab, 4, Tab** each round starting on Luma.
 
 **Most stars wins.** Earn a star for 100 ideas or two rounds at 70% faith with four followers on Sable. A duel lasts 9½ minutes at normal speed. A tie adds 30 seconds. Pauses and choices take as long as you need.
 
@@ -25,7 +29,7 @@ Pick a Maker. Keep each card you earn. Win three duels in a row.
 <details>
 <summary>Controls and rules</summary>
 
-The lesson continues into the same match. You can skip it or choose **Single duel** to play freely. Use **Help & options** for the two ways to win. Hover a card to see what it will change on the selected world. You can play cards while paused.
+The lesson continues into the same match. You can skip it or choose **Single duel** to play freely. Use **Help** for the two ways to win. Hover a card to see what it will change on the selected world. You can play cards while paused.
 
 | Input | Action |
 | --- | --- |
@@ -38,6 +42,7 @@ The lesson continues into the same match. You can skip it or choose **Single due
 | J | Find your Starfall friend on Luma |
 | G or Esc during play | Goals, shortcuts, main menu and quit |
 | M | Sound |
+| T | Pause each round in a full duel |
 | Space / F | Pause or change speed |
 | H / R | Hide interface or restart a single duel |
 

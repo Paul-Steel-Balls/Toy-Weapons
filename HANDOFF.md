@@ -2,17 +2,17 @@
 
 ## Current milestone
 
-Checkpoint 16 adds Vesper's three masks, forecasts and a local Continue slot. Start Starfall Run, watch the next mask before drafting and try the marked counter in round two. Use Save & leave to return to the title. Windows release target is playtest-16.
+Checkpoint 17 adds optional round pauses, clearer scoring, steadier paths and firelight, and a picture control. Choose Starfall Run and Briar. Press T, play 2 and 6 on Luma, Tab, 4 on Sable, Tab, then Space. Repeat on refill. Windows release target is playtest-17.
 
-Latest verified game commit: `103ae725314009cd3e6d91f9b8818e98a64034d9`
+Latest verified game commit: `647104c934fb88dbba1c13f424a0a91aac9b8847`
 
 This identifies the tested gameplay revision. Documentation commits can follow it. Check the current tip with `git log -1 --oneline`, `git status -sb` and `git ls-remote origin refs/heads/main` before publishing. Preserve any local work.
 
 ## Status and next action
 
-- Unreal 5.9 editor and Shipping builds passed. Verified the 52-scene capture on RX 7700 XT, reviewed the offline audio checks and inspected the extracted game. See PROGRESS.md for the ZIP digest. Check the private release asset and main before reporting publication.
-- Preserve the one local Starfall slot. Saved/SaveGames/Starfall16.sav is a versioned input journal. Automated capture uses a different file. Test journal replay when changing the rules. Read DEVELOPMENT.md before changing the game loop.
-- Next check the first mask warning, legibility and whether the player sees Continue. Explore branching upgrades for existing cards. Keep the 9.5 to 10 minute timing and protect the low-reading interface. Physical mouse, speakers, real frame rate, laptop compatibility and player balance still need live play.
+- Unreal 5.9 editor and Shipping builds passed. Inspected 54-scene capture sets on RX 7700 XT and checked the Windows ZIP at three resolutions. See PROGRESS.md for motion comparisons and the release digest. Verify live main and the private release before reporting publication.
+- Keep Saved/SaveGames/Starfall16.sav and its journal version. Saves stay with the installation. Keep automation separate. Read DEVELOPMENT.md before changing the game loop.
+- Next isolate sparse paused shimmer, check actual display pacing and observe a first run with round pauses. Compare Briar's 48/48 scripted wins with human timing before adjusting difficulty. Keep the 9.5 to 10 minute active duration. Physical mouse, speakers, display and laptop compatibility still need playtesting.
 - No owner action required. Leave local editor settings and launcher formatting untouched. Review local configuration before archiving. Use a clean checkout for continuity and source recovery if the editor added machine-specific settings. The private playtest ZIP belongs on GitHub Releases. Keep generated files out of source history.
 
 ## Resume

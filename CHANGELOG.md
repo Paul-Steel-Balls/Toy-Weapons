@@ -2,6 +2,10 @@
 
 Newest first. See PROGRESS.md for validation evidence and DECISIONS.md for reasoning.
 
+## Checkpoint 17
+
+Pause on each power refill, play cards at leisure and see the goal above the score. Windows has new edge smoothing, an optional Fine picture setting, gentler firelight and cleaner paving.
+
 ## Checkpoint 16
 
 Vesper changes masks across three duels. Each has its own illustration, sound and counter. Starfall now saves locally and resumes paused.

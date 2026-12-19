@@ -1,5 +1,8 @@
 # Known issues
 
+- Some edges can still shimmer. In the fixed-time sample, rapid changes were less common in motion and slightly more common during pause. Check real display behavior separately. Fine renders at 125% per dimension and can cost performance. Picture and automatic pause settings last for the session.
+- Briar with immediate Rain, Sunfruit and away Chorus won every tested seed in a 48-run trial. Check difficulty with players before changing power costs.
+
 - Starfall has a single local slot per installation. There is no network sync or save migration. Continue restores the world and play state at 1x, paused. Camera, sound and speed preferences are session settings. An abrupt exit can lose time since the last autosave. The new slot uses version-specific deterministic replay. A fresh computer and different CPUs have not been checked.
 
 - The old index.lock problem is resolved for approved commands. GitHub confirmed d9c1669. Use verified ZIPs per owner direction. No owner action pending.

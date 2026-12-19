@@ -1,5 +1,13 @@
 # Progress | 2026-12-19
 
+## Checkpoint 17 - Picture and pace
+
+Game revision 647104c934fb88dbba1c13f424a0a91aac9b8847. Windows ZIP SHA-256 a376971cf1bc65c3bf26a5921c6ce8e05200a4ef07be1e31dfe765ccab269449.
+
+- UE 5.9 editor and Shipping passed. Verified 27 textures and 20 archive files. Extracted game exited cleanly with 54 scenes each at 1280x720, 1440x900 and 1920x1080. Reviewed the pause and picture controls. Automated input checked the exact refill at 3x, paused card play, resume and picture toggle. Offline mix 52.01 s stereo, peak 2654. Rules and audio checks passed.
+- RX 7700 XT fixed-time sample before and after the full change. Village 1x rapid brightness reversals fell from 97,898 to 26,517, planet 3x from 59,415 to 34,651. Paused rose from 30 to 389 in 4,147,200 observations. Mean absolute changes fell from 2.668 to 1.615, 2.252 to 1.835 and 0.360 to 0.128 respectively. This measures motion as well as shimmer. No displayed frame rate or physical monitor result inferred.
+- Temporary strategy test used seeds 0 through 47, the first choice each draft, Rain and Sunfruit at home then Chorus away at tick zero and every refill. All 48 runs won three duels. Also tested adding Veil at home or away where possible, 432 duels in total. Review balance with human timing.
+
 ## Checkpoint 16 - Masks and Continue
 
 Game revision 103ae725314009cd3e6d91f9b8818e98a64034d9. Windows ZIP SHA-256 de227122333db85d99f2361dc59e41e551b0e635b1a70f2b0bfc11a474599a9e.

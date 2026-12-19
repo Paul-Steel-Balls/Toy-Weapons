@@ -1,5 +1,8 @@
 # Decisions
 
+- Checkpoint 17 keeps simulation time and scoring stable. Offer a pause on every refill so a player can plan without watching a timer. Keep the goal visible above the score.
+- Choose native resolution with quality 5 FXAA on Windows DX11 after comparing motion in the same scenes. Separate paths from the paving and soften the hearth pulse. Fine at 125% is optional because it increases pixel work and did not consistently improve motion.
+
 - Checkpoint 16 gives Vesper three visible strategies with a fixed cost and a response in every starting hand. Counters use regular targeting. A preview can switch worlds but cannot spend a card. Repeating one player strategy lost the seeded final duel. Saving Twin Song for the Nightingale's rounds changed the result.
 - A half-hour run warrants a local resume point. Replay accepted inputs from a seed instead of serializing engine state. Keep one versioned slot, validate before restoring, pause on return and isolate automation. Future rule changes require compatibility testing before reusing this version.
 
