@@ -35,7 +35,12 @@ public:
     virtual void DrawHUD() override;
 private:
     Seed::Duel Match;
-    enum Action { None, Sky, Planet, VillageView, Street, Follow, Switch, StopTime, Faster, Help, Audio, Restart, ExitGame, Home, Start, Learn, Next, Skip, Back, Progress, Shortcuts };
+    Seed::Journey Voyage;
+    int HandSize() const {return Voyage.handSize()+int(Match.visitor>=0);}
+    int HandCard(int Slot) const {return Slot<Voyage.handSize()?Voyage.hand(Slot):Match.visitor;}
+    double StarUntil=0;
+    FString StarMessage;
+    enum Action { None, Sky, Planet, VillageView, Street, Follow, Switch, StopTime, Faster, Help, Audio, Restart, ExitGame, Home, Start, Learn, Next, Skip, Back, Progress, Shortcuts, Quick, StartRun, PickA, PickB, PickC };
     Action Pointed=None;
     bool Title=true,FaithView=false,KeysPage=false;
     int Lesson=-1,Marker=-1;

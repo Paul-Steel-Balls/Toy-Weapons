@@ -153,6 +153,113 @@ int main(){
     for(int step=0;step<20;++step)rivalAid.step();
     assert(!rivalAid.town[1].burn && rivalAid.town[1].fire && rivalAid.power[1]==2);
     assert(!rivalAid.play(-1,0,Fire) && !rivalAid.play(0,2,Fire) && !rivalAid.play(0,0,Count));
+    for(int m=0;m<3;++m)
+    {
+        Journey run;run.begin(5);Duel d1;assert(run.pick(m,d1));
+        assert(d1.patron==m && d1.longGame);
+        if(m==Briar)assert(d1.preview(0,Rain).timber==4);
+        if(m==Lyra)assert(d1.preview(1,Chorus).gained==(d1.town[1].fire?6:4));
+        if(m==Aster)assert(d1.legal(0,0,Forge));
+        for(int r=1;r<3;++r)assert((run.offers[r][0]-BaseCards)/3==m && run.offers[r][1]>=Reprise && run.offers[r][2]>=Reprise);
+    }
+    Duel full;full.unlocked|=1<<Orchard;full.town[0].food=40;
+    assert(full.preview(0,Orchard).ideas==28 && full.preview(0,Orchard).food==0);
+    for(int maker=0;maker<3;++maker)for(int sky=0;sky<4;++sky)
+    {
+        Journey run;run.begin(maker+sky);Duel trial;run.sky[0]=sky;run.pick(maker,trial);
+        trial.unlocked|=1<<Mirror;
+        int visits=0;
+        while(trial.winner<0 && trial.tick<trial.cutoff())
+        {
+            if(trial.tick%Period==0)
+            {
+                bool extra=(trial.tick/Period+1)%3==0;
+                assert((trial.visitor>=0)==extra);
+                if(extra)
+                {
+                    ++visits;
+                    assert(trial.visitor>=Reprise && trial.visitor<Count && trial.visitor!=Mirror);
+                    assert(trial.available(0,trial.visitor) && !trial.available(1,trial.visitor));
+                }
+                if(maker==Briar){trial.play(0,0,Rain);trial.play(0,0,Orchard);trial.play(0,1,Chorus);}
+                if(maker==Lyra){trial.play(0,0,Twins);trial.play(0,1,Chorus);}
+                if(maker==Aster){trial.play(0,0,Forge);trial.play(0,0,Compass);}
+            }
+            trial.step();
+        }
+        assert(visits==6 && trial.winner>=0 && (trial.tick==19*Period || trial.tick==20*Period));
+        printf("Maker %d sky %d stars %d:%d seconds %d\n",maker,sky,trial.stars(0),trial.stars(1),trial.tick/20);
+    }
+    Duel timed;timed.longGame=true;
+    timed.tick=2*Period-1;timed.streak[0]=1;
+    for(auto& t:timed.town)t.convert(0,100);
+    timed.step();assert(timed.faithStars[0]==1 && !timed.streak[0] && timed.winner<0);
+    Duel tie;tie.longGame=true;
+    tie.tick=19*Period-1;tie.step();
+    assert(tie.overtime && tie.winner<0 && tie.rounds()==20);
+    tie.town[0].ideas=500;tie.tick=20*Period-1;tie.step();
+    assert(tie.winner==0 && tie.route==4);
+    for(unsigned seed=0;seed<96;++seed)
+    {
+        Journey run;
+        run.begin(seed);
+        int seen=0,skies=0;
+        Duel match;
+        for(int i=0;i<Journey::Stops;++i)
+        {
+            assert(!(skies&(1<<run.sky[i])));
+            skies|=1<<run.sky[i];
+            for(int c:run.offers[i]){assert(c>=BaseCards && c<Count && !(seen&(1<<c)));seen|=1<<c;}
+            assert(!run.pick(-1,match) && !run.pick(3,match));
+            assert(run.pick((seed+i)%3,match) && !run.pick(0,match));
+            assert(match.town[1].ideas==i*15 && run.handSize()==6+i);
+            for(int j=0;j<run.handSize();++j)assert(match.available(0,run.hand(j)));
+            assert(!run.next(match));
+            match.winner=1;assert(!run.next(match));
+            match.winner=0;assert(run.next(match)==(i<2));
+        }
+        run.begin(seed+1);assert(run.kept==0 && run.stage==0 && run.picking);
+    }
+    for(int card=BaseCards;card<Count;++card)
+    {
+        Duel match;
+        assert(!match.legal(0,0,card));
+        match.unlocked|=1<<card;
+        match.town[0].timber=10;
+        match.town[0].food=10;
+        match.power[0]=2;
+        assert(!match.legal(1,0,card));
+        if(card==Reprise)match.used[0]=(1<<Rain)|(1<<Chorus);
+        auto before=match;
+        auto p=match.preview(0,card);
+        assert(p.legal && match.used[0]==before.used[0] && match.play(0,0,card) && !match.play(0,0,card));
+        assert(p.power==match.power[0] && p.gained==match.support(0)-before.support(0));
+        assert(p.food==match.town[0].food-10 && p.timber==match.town[0].timber-10 && p.ideas==match.town[0].ideas);
+        if(card==Reprise)assert(match.available(0,Rain) && match.available(0,Chorus));
+        if(card==Mirror)assert(p.ideas==8);
+        if(card==Eclipse)assert(match.town[0].veiled && match.town[1].veiled);
+        if(card==Comet)assert(match.town[1].ideas==12 && p.food==4 && p.timber==4);
+        if(card==Wind)assert(p.power==3 && p.food==-8);
+        if(card==Grove)assert(p.timber==12);
+        if(card==Orchard)assert(p.food==14 && p.gained==4);
+        if(card==Twins)assert(p.gained==8);
+        if(card==Feast)assert(p.food==-6 && p.gained==4);
+        if(card==Forge)assert(p.timber==-6 && p.ideas==34);
+        if(card==Library)assert(p.ideas==8);
+        if(card==Fireflies)assert(p.ideas==9);
+        if(card==Phoenix)assert(match.town[0].fire && p.gained==3);
+        while(match.tick<Period)match.step();
+        assert(match.available(0,card));
+    }
+    Duel warded;warded.unlocked=(1<<Count)-1;
+    assert(!warded.play(0,1,Wind) && !warded.play(0,0,Wind) && !warded.play(0,0,Forge));
+    assert(warded.play(0,0,Veil) && !warded.legal(0,0,Feast));
+    assert(warded.preview(0,Twins).gained==4);
+    warded.town[1].veiled=true;
+    assert(!warded.legal(0,0,Twins));
+    warded.town[0].burn=90;
+    assert(warded.play(0,0,Phoenix) && !warded.town[0].burn && warded.town[0].fire);
+    puts("Three Makers, thirteen gifts, overtime and 96 journeys passed");
     int rawOverlaps=0,bodyOverlaps=0;
     bool sawInvention=false,sawConcord=false;
     for(int policy=0;policy<11;++policy){

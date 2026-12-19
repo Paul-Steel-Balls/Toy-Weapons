@@ -1,3 +1,4 @@
+param([switch]$RunOnly)
 $ErrorActionPreference='Stop'
 Add-Type -ReferencedAssemblies System.Drawing -TypeDefinition @"
 using System;
@@ -22,8 +23,8 @@ public class Engrave {
         using(g=Graphics.FromImage(bmp)){
             g.SmoothingMode=SmoothingMode.AntiAlias;g.ScaleTransform(2,2);
             string edge="efc784", night="101729", white="fff2bd";
-            string hue=new[]{"ff8839","52ded5","ffcd6d","ffa6ce","bbaaff"}[n];
-            string top=new[]{"631e38","104269","253267","562c66","282356"}[n];
+            string hue=new[]{"ff8839","52ded5","ffcd6d","ffa6ce","bbaaff","ffce53","68f4c0","91e9fa","ff93a3","c8aeff","ff6931","f27354","82cafa","aaff77","95f6d3","91ebff","ce8bff","ff9747","6ff5aa","ef92e8","7cbfff"}[n];
+            string top=new[]{"631e38","104269","253267","562c66","282356","902552","12505b","143e72","77184c","48258a","922036","5b243b","252970","11605e","234776","3b4180","4c2578","85234b","16484b","4b225d","202e69"}[n];
             var rand=new Random(120+n);
             g.Clear(C(night));
             using(var b=new LinearGradientBrush(new Rectangle(0,0,308,290),C(top),C(hue),90f))g.FillRectangle(b,8,8,292,274);
@@ -59,6 +60,139 @@ public class Engrave {
                 Disk(white,154,138,48);Disk(top,169,120,46);
                 Star(white,174,112,30);Star(edge,153,104,9);Star(hue,187,139,12);
                 for(int j=0;j<8;j++){Disk(edge,96+j*8,105-j*5,2);Disk(edge,212-j*8,105-j*5,2);}
+            } else if(n==5){
+                // Three golden fruits beneath a crown of leaves.
+                for(int s=-1;s<=1;s+=2){
+                    Shape("6ee2a3",154,110,154+74*s,68,154+56*s,110,154+30*s,120);
+                    Shape("20755b",154,113,154+74*s,68,154+40*s,109);}
+                Star(white,154,76,24);
+                for(int j=0;j<3;j++){
+                    int x=108+j*46,y=j==1?178:144;
+                    Disk(night,x,y,44);Disk("f9843b",x,y,41);Disk(hue,x-5,y-6,34);
+                    Star(white,x-12,y-14,14);}
+            } else if(n==6){
+                for(int j=0;j<3;j++){
+                    int x=97+j*57,y=j==1?44:98;
+                    Shape(edge,x-6,y+77,x+6,y+77,x+4,232,x-4,232);
+                    for(int i=0;i<3;i++){
+                        int w=39+i*7,h=y+i*36;
+                        Shape(hue,x,h,x-w,h+83,x+w,h+83);
+                        Shape("257c84",x,h,x,h+83,x+w,h+83);
+                        Star(white,x,h,11);}}
+            } else if(n==7){
+                for(int j=0;j<4;j++){
+                    g.TranslateTransform(154,145);g.RotateTransform(28+j*90);
+                    Shape(hue,0,0,0,-108,47,-82,40,-47);
+                    Shape(white,0,-108,10,-34,0,0);
+                    Shape("4387bb",0,0,40,-47,20,-49);
+                    g.ResetTransform();g.ScaleTransform(2,2);}
+                Disk(night,154,145,24);Star(white,154,145,22);
+            } else if(n==8){
+                Disk(edge,154,222,35);Disk(top,154,210,32);
+                Shape(hue,64,116,244,116,221,170,185,191,123,191,87,170);
+                Shape("a03866",154,116,244,116,221,170,185,191,154,191);
+                for(int j=0;j<5;j++)Disk(white,83+35*j,115,12);
+                Star(white,154,154,23);Star(white,154,75,34);
+                Star(edge,105,77,13);Star(edge,203,77,13);
+            } else if(n==9){
+                for(int s=-1;s<=1;s+=2){
+                    int x=154+s*48;
+                    Disk(hue,x,135,55);Disk(top,x+s*18,121,47);
+                    Ring(white,x,135,56,2);Star(white,x+s*15,117,25);
+                    for(int j=0;j<3;j++)Ring(edge,x,135,64+j*7,1);}
+                Star(white,154,171,46);Star(white,154,77,14);
+            } else if(n==10){
+                for(int s=-1;s<=1;s+=2)for(int j=0;j<5;j++){
+                    int x=154+s*(116-11*j),y=58+30*j;
+                    Shape(j%2==0?edge:hue,154,146,x,y,x-13*s,y+44,154,209);}
+                Shape(white,154,231,127,154,150,116,143,70,182,100,164,101,181,158);
+                Disk(night,155,91,3);Star(white,154,44,16);
+            } else if(n==11){
+                Shape(edge,78,154,236,154,209,184,180,189,176,208,201,222,104,222,129,208,125,189,96,184);
+                Shape("a64e56",78,163,222,163,194,181,115,181);
+                Shape(hue,98,148,170,59,184,74,110,149);
+                Shape(white,122,60,151,32,216,88,185,120);
+                Shape(hue,122,60,185,120,178,130,112,73);
+                Star(white,142,144,28);Star(hue,93,96,13);Star(white,214,132,14);
+            } else if(n==12){
+                for(int s=-1;s<=1;s+=2){
+                    Shape(hue,154,137,154+92*s,109,154+92*s,213,154,228);
+                    Shape(white,154,137,154+74*s,88,154+74*s,196,154,218);
+                    for(int j=0;j<4;j++)Shape(top,154+13*s,142+j*17,154+62*s,112+j*18,154+62*s,119+j*18,154+13*s,146+j*17);}
+                Star(edge,154,77,47);Star(white,154,77,28);
+            } else if(n==13){
+                for(int s=-1;s<=1;s+=2){
+                    Shape(hue,154,136,154+s*54,61,154+s*101,71,154+s*87,130,154,156);
+                    Shape("3d99ae",154,153,154+s*72,137,154+s*60,198,154,160);
+                    Shape(white,154,140,154+s*86,81,154+s*35,131);
+                    Star(white,154+s*79,179,13);}
+                Disk(night,154,144,21);Disk(edge,154,184,33);Star(white,154,184,32);
+                Star(white,154,68,20);
+            } else if(n==14){
+                for(int s=-1;s<=1;s+=2){
+                    g.TranslateTransform(154,144);g.RotateTransform(90*s);
+                    using(var p=new Pen(C(hue),17))g.DrawArc(p,-72,-72,144,144,-65,120);
+                    Shape(white,73,83,14,82,57,29);
+                    g.ResetTransform();g.ScaleTransform(2,2);}
+                Star(white,154,144,40);
+            } else if(n==15){
+                Shape(edge,154,51,224,119,154,225,84,119);
+                Shape("3582af",154,61,213,120,154,209,95,120);
+                Shape(hue,154,61,183,120,154,209,123,120);
+                Shape(white,154,61,183,120,154,111,123,120);
+                Star(white,199,121,25);Star(white,102,154,14);
+            } else if(n==16){
+                for(int j=0;j<16;j++){
+                    g.TranslateTransform(154,141);g.RotateTransform(j*22.5f);
+                    Shape(edge,0,-101,12,-58,-12,-58);
+                    g.ResetTransform();g.ScaleTransform(2,2);}
+                Disk(white,154,141,69);Disk(night,149,135,65);Star(hue,154,141,26);
+            } else if(n==17){
+                Shape(hue,72,160,243,42,155,211);
+                Shape(white,92,154,211,77,150,184);
+                Disk(hue,116,177,55);Disk("cc3c67",116,177,44);
+                Star(white,116,177,44);Star(white,211,136,17);Star(white,110,90,14);
+            } else if(n>=18){
+                // Celestial cousins of the hooded figures in the village.
+                string cloak=new[]{"16775a","733c9a","324da3"}[n-18];
+                string trim=new[]{"d4f783","ffd0ef","ffdf89"}[n-18];
+                for(int i=0;i<2;i++)Ring(white,154,134,99+6*i,1);
+                for(int s=-1;s<=1;s+=2){
+                    int x=154+s*52;
+                    for(int j=0;j<4;j++){
+                        int h=58+j*21,w=116-j*5;
+                        Shape(j%2==0?edge:hue,x,151,154+w*s,h,154+(w-8)*s,h+39,x,180);}
+                    Disk(edge,154+s*82,153,12);Disk(cloak,154+s*82,153,9);
+                    Star(white,154+s*82,180,10);
+                }
+                Shape(cloak,154,140,268,257,40,257);
+                Shape(hue,154,147,224,243,84,243);
+                Disk(night,154,139,83);Disk(hue,154,137,80);
+                Disk(cloak,154,143,75);
+                Disk(edge,154,148,64);Disk(night,154,148,61);
+                for(int s=-1;s<=1;s+=2){
+                    int x=154+s*25;
+                    Disk(cloak,x,147,13);Disk(trim,x,144,9);Disk(white,x-2,141,5);
+                    Shape(hue,x+s*10,166,x+s*21,162,x+s*17,170);
+                    Star(trim,154+s*65,206,14);
+                    if(n==18){
+                        for(int j=0;j<3;j++){
+                            int h=38+j*24;
+                            Shape(j%2==0?hue:trim,154,88+j*14,154+s*(66+7*j),h,154+s*48,h+30);}
+                        Disk("ff844b",154+s*48,86,10);Disk(white,151+s*48,83,3);
+                    }else if(n==19){
+                        Disk(edge,154+s*42,78,35);Disk(cloak,154+s*51,65,32);
+                        Star(trim,154+s*54,56,16);
+                    }else{
+                        Shape(edge,154,96,154+s*66,47,154+s*48,98);
+                        Shape(hue,154,92,154+s*43,66,154+s*36,99);
+                        Star(white,154+s*65,47,10);
+                    }
+                }
+                Shape(trim,154,27,173,79,154,113,135,79);
+                Shape(cloak,154,42,166,79,154,97,142,79);
+                Star(white,154,75,12);
+                Disk(edge,154,216,16);Disk(top,154,216,13);Star(trim,154,216,11);
             } else {
                 for(int s=-1;s<=1;s+=2)for(int j=0;j<6;j++){
                     int x=154+s*(118-10*j),y=80+j*23;
@@ -71,7 +205,7 @@ public class Engrave {
                 Shape(k==0?top:k==1?"263151":night,x-34,280,x,y,x+39,280);}
             for(int s=-1;s<=1;s+=2)for(int j=0;j<6;j++){
                 int x=154+s*(118-18*j), y=202+j*9+rand.Next(20);
-                if(n==0 || n==2 || n==4){
+                if(n==0 || n==2 || n==4 || n==7 || n==11 || n==12){
                     int h=n==2?rand.Next(20,55):rand.Next(12,28);
                     Shape(night,x-10,275,x-10,y,x+10,y,x+10,275);
                     Shape(night,x-16,y+3,x,y-h,x+16,y+3);
@@ -79,7 +213,7 @@ public class Engrave {
                     Disk(white,x,y-h,2);
                     for(int q=0;q<2;q++)for(int z=0;z<2;z++)
                         Shape(hue,x+q*8-6,y+7+z*12,x+q*8-2,y+7+z*12,x+q*8-2,y+13+z*12,x+q*8-6,y+13+z*12);
-                }else if(n==1){
+                }else if(n==1 || n==5 || n==6 || n==13){
                     for(int q=0;q<6;q++)Shape(night,x-18+q*2,y+q*6,x,y-42+q*6,x+18-q*2,y+q*6);
                     for(int q=0;q<3;q++){
                         int z=rand.Next(68,219),b=rand.Next(238,275);
@@ -114,4 +248,5 @@ public class Engrave {
 }
 "@
 $engraver=New-Object Engrave
-foreach($i in 0..4){$engraver.Make($i,"$PSScriptRoot\..\Content\Illuminations\$i.png")}
+$first=if($RunOnly){5}else{0}
+foreach($i in $first..20){$engraver.Make($i,"$PSScriptRoot\..\Content\Illuminations\$i.png")}

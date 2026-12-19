@@ -8,8 +8,11 @@ namespace Seed
 constexpr int Period = 600; // 20 simulation steps per second
 constexpr int Limit = Period * 10;
 constexpr int MaxPeople = 24;
-enum Card { Fire, Rain, Compass, Chorus, Veil, Count };
-constexpr int Cost[] = {2,1,2,1,1};
+enum Card { Fire, Rain, Compass, Chorus, Veil, Orchard, Grove, Wind, Feast, Twins, Phoenix, Forge, Library, Fireflies, Reprise, Mirror, Eclipse, Comet, Count };
+enum Patron { Briar, Lyra, Aster, NoPatron };
+constexpr int BaseCards=5;
+constexpr int Cost[] = {2,1,2,1,1, 1,1,0, 1,2,1, 1,2,1, 1,1,1,0};
+static_assert(sizeof(Cost)/sizeof(int)==Count);
 enum class Task { Forage, Raise, Pray, Return };
 struct Person
 {
@@ -208,7 +211,23 @@ struct Duel
     Town town[2];
     int tick=0,power[2]={3,3},used[2]={},lastMaker=-1,lastWorld=-1,lastCard=-1,lastTime=-1000;
     int winner=-1,route=0;
-    int streak[2]={};
+    int unlocked=(1<<BaseCards)-1;
+    int visitor=-1,rotation=0;
+    void visit()
+    {
+        visitor=-1;
+        if(patron==NoPatron || winner>=0 || (tick/Period+1)%3)return;
+        for(int i=0;i<4;++i)
+        {
+            int card=Reprise+(rotation++%4);
+            if(!(unlocked&(1<<card))){visitor=card;break;}
+        }
+    }
+    int streak[2]={},faithStars[2]={},patron=NoPatron;
+    bool longGame=false,overtime=false;
+    int stars(int m) const {return faithStars[m]+town[m].ideas/100;}
+    int rounds() const {return !longGame?10:overtime?20:19;}
+    int cutoff() const {return longGame?Period*20:Limit;}
     Duel()
     {
         town[0].wet=360;
@@ -234,12 +253,23 @@ struct Duel
     }
     bool available(int m,int c) const
     {
-        return winner<0 && unsigned(m)<2 && c>=0 && c<Count && power[m]>=Cost[c] && !(used[m]&(1<<c));
+        return winner<0 && unsigned(m)<2 && c>=0 && c<Count &&
+            (c<BaseCards || (m==0 && ((unlocked&(1<<c)) || c==visitor))) && power[m]>=Cost[c] && !(used[m]&(1<<c));
     }
     bool legal(int maker,int world,int c) const
     {
         if(unsigned(world)>1 || !available(maker,c))return false;
-        return !town[world].veiled || (c!=Chorus && c!=Veil);
+        const auto& t=town[world];
+        if(c==Reprise)return world==0 && (used[0]&((1<<Rain)|(1<<Chorus)));
+        if(c==Comet)return world==0;
+        if(c==Eclipse)return !town[0].veiled || !town[1].veiled;
+        if(c==Wind)return world==0 && power[maker]<3 && t.food>=8;
+        if(c==Feast)return world==0 && !t.veiled && t.food>=6 && t.followers(maker)<t.population;
+        if(c==Forge)return world==0 && t.timber>=6;
+        if(c==Twins)return !town[0].veiled || !town[1].veiled;
+        if(c==Phoenix)return !t.fire || t.burn>0;
+        if(c==Grove)return t.houses<12 || (world==0 && (unlocked&(1<<Forge)));
+        return !t.veiled || (c!=Chorus && c!=Veil);
     }
     bool play(int maker,int world,int c)
     {
@@ -263,7 +293,8 @@ struct Duel
             }
             break;
         case Rain:
-            t.wet=600;
+            if(maker==0 && patron==Briar)t.timber+=4;
+            t.wet=std::max(t.wet,600);
             t.food=std::min(40,t.food+6);
             if(t.burn){t.burn=0;t.fire=true;t.convert(maker,3);}
             else t.convert(maker,1);
@@ -276,8 +307,37 @@ struct Duel
             t.veiled=true;
             break;
         case Chorus:
-            t.convert(maker,t.fire ? 5 : 3);
+            t.convert(maker,(t.fire ? 5 : 3)+int(maker==0 && patron==Lyra));
             break;
+        case Orchard:
+            t.ideas+=2*std::max(0,t.food+14-40);
+            t.food=std::min(40,t.food+14);t.convert(maker,t.wet?5:2);break;
+        case Grove:
+            t.timber+=t.wet?12:9;break;
+        case Wind:
+            t.food-=8;++power[maker];break;
+        case Feast:
+            t.food-=6;t.convert(maker,6);break;
+        case Twins:
+            for(auto& side:town){side.convert(maker,4);side.pulse=80;side.lastGift=c;}
+            break;
+        case Phoenix:
+            t.burn=0;t.fire=true;t.convert(maker,3);break;
+        case Forge:
+            t.timber-=6;t.ideas+=34;break;
+        case Library:
+            t.ideas+=std::min(40,4*t.houses);break;
+        case Fireflies:
+            t.ideas+=4+t.followers(maker);break;
+        case Reprise:
+            used[maker]&=~((1<<Rain)|(1<<Chorus));break;
+        case Mirror:
+            t.ideas+=8+std::clamp(town[1-world].ideas-t.ideas,0,16);break;
+        case Eclipse:
+            for(auto& side:town){side.veiled=true;side.lastGift=c;side.pulse=80;}
+            break;
+        case Comet:
+            t.food=std::min(40,t.food+4);t.timber+=4;town[1].ideas+=12;break;
         }
         if(!hadFire && t.fire)t.hearthAge=0;
         return true;
@@ -289,7 +349,7 @@ struct Duel
     {
         if(card==Veil && town[0].veiled)return Response::Shielded;
         if(legal(0,0,card))return Response::Ready;
-        if(tick<Limit-Period && Period-tick%Period<ticksLeft)return Response::AfterReturn;
+        if(tick<rounds()*Period-Period && Period-tick%Period<ticksLeft)return Response::AfterReturn;
         return used[0]&(1<<card)?Response::Spent:Response::NoPower;
     }
     struct Forecast
@@ -303,7 +363,7 @@ struct Duel
         if(!after.play(0,world,card))return {};
         const Town& a=town[world];
         const Town& b=after.town[world];
-        return {true,b.followers(0)-a.followers(0),a.followers(1)-b.followers(1),
+        return {true,after.support(0)-support(0),support(1)-after.support(1),
             b.ideas-a.ideas,b.food-a.food,b.timber-a.timber,b.need,after.power[0]};
     }
     // A visible omen commits Vesper to a target before the player responds.
@@ -362,15 +422,93 @@ struct Duel
                 streak[m]=concordMargin(m)>0?streak[m]+1:0;
             }
             bool a=town[0].ideas>=300,b=town[1].ideas>=300;
-            if(streak[0]>=2 || streak[1]>=2){winner=streak[0]>=2?0:1;route=1;}
+            if(longGame)
+            {
+                for(int m=0;m<2;++m)
+                    if(streak[m]>=2){++faithStars[m];streak[m]=0;}
+                if(tick>=rounds()*Period)
+                {
+                    if(stars(0)!=stars(1)){winner=int(stars(1)>stars(0));route=4;}
+                    else if(!overtime)overtime=true;
+                    else
+                    {
+                        winner=merit(0)==merit(1)?int(town[1].need<town[0].need):int(merit(1)>merit(0));
+                        route=3;
+                    }
+                }
+            }
+            else if(streak[0]>=2 || streak[1]>=2){winner=streak[0]>=2?0:1;route=1;}
             else if(a!=b){winner=a?0:1;route=2;}
             else if(tick>=Limit || (a && b))
             {
                 winner=merit(0)==merit(1)?int(town[1].need<town[0].need):int(merit(1)>merit(0));
                 route=3;
             }
+            visit();
         }
         rival();
+    }
+};
+
+// First choose a Maker. Each win offers one exclusive and two shared
+// rewards without replacement. The other Makers' cards stay out of the pool.
+struct Journey
+{
+    static constexpr int Stops=3;
+    enum Sky { Monsoon, Lanterns, Harvest, Quarry };
+    int stage=-1,kept=0,choices[Stops]={},sky[4]={};
+    int offers[Stops][3]={},patron=NoPatron;
+    int flip=0;
+    bool picking=false;
+    bool active() const {return stage>=0;}
+    int handSize() const {return BaseCards+kept;}
+    int hand(int slot) const {return slot<BaseCards?slot:choices[slot-BaseCards];}
+    void begin(uint32_t seed)
+    {
+        *this=Journey();stage=0;picking=true;
+        auto draw=[&](int n){
+            seed=seed*1664525u+1013904223u;
+            return int((seed>>8)%uint32_t(n));
+        };
+        for(int i=0;i<4;++i){sky[i]=i;std::swap(sky[i],sky[draw(i+1)]);}
+        offers[0][0]=Orchard;offers[0][1]=Twins;offers[0][2]=Forge;
+        int shared[4]={Reprise,Mirror,Eclipse,Comet};
+        for(int i=3;i>0;--i)std::swap(shared[i],shared[draw(i+1)]);
+        for(int j=0;j<4;++j)offers[1+j/2][1+j%2]=shared[j];
+        flip=draw(2);
+    }
+    bool pick(int slot,Duel& duel)
+    {
+        if(!picking || unsigned(slot)>=3 || stage!=kept || kept>=Stops)return false;
+        if(!stage)
+        {
+            patron=slot;
+            const int personal[3][2]={{Grove,Wind},{Feast,Phoenix},{Library,Fireflies}};
+            for(int i=0;i<2;++i)offers[1+i][0]=personal[patron][i^flip];
+        }
+        choices[kept++]=offers[stage][slot];
+        picking=false;
+        duel=Duel();duel.patron=patron;duel.longGame=true;
+        for(int i=0;i<kept;++i)duel.unlocked|=1<<choices[i];
+        for(auto& t:duel.town)
+        {
+            switch(sky[stage])
+            {
+            case Monsoon:t.wet=1200;break;
+            case Lanterns:t.fire=true;break;
+            case Harvest:t.food=40;break;
+            case Quarry:t.timber=8;break;
+            }
+        }
+        if(patron==Aster)duel.town[0].timber+=6;
+        duel.rotation=offers[1][1]-Reprise+stage;
+        duel.town[1].ideas=stage*15;
+        return true;
+    }
+    bool next(const Duel& duel)
+    {
+        if(!active() || picking || duel.winner!=0 || kept>=Stops)return false;
+        ++stage;picking=true;return true;
     }
 };
 }
