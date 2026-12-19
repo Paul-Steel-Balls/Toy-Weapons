@@ -1,5 +1,6 @@
 {
   "FileVersion": 3,
   "EngineAssociation": "5.9",
+  "Plugins": [{"Name":"ProceduralMeshComponent","Enabled":true}],
   "Modules": [{"Name":"ToyWeapons","Type":"Runtime","LoadingPhase":"Default"}]
 }

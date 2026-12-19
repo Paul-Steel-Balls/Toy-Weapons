@@ -6,4 +6,5 @@ Saved/
 *.sln
 *.slnx
 Builds/
+Build/Windows/FileOpenOrder/
 __pycache__/

@@ -35,6 +35,14 @@ public:
     virtual void DrawHUD() override;
 private:
     Seed::Duel Match;
+    enum Action { None, Sky, Planet, VillageView, Street, Follow, Switch, StopTime, Faster, Help, Audio, Restart, ExitGame, Home, Start, Learn, Next, Skip, Back, Progress, Shortcuts };
+    Action Pointed=None;
+    bool Title=true,FaithView=false,KeysPage=false;
+    int Lesson=-1,Marker=-1;
+    void BeginDuel(bool Guided);
+    void Act(Action Tap,int Card);
+    UPROPERTY() TMap<int32,TObjectPtr<UTexture2D>> Frames;
+    UTexture2D* Frame(int W,int H,int Kind);
     SeedSong::Player Score;
     UPROPERTY() TObjectPtr<class USoundWaveProcedural> Stream;
     UPROPERTY() TObjectPtr<class UAudioComponent> Ensemble;
@@ -64,6 +72,8 @@ private:
     UPROPERTY() TArray<TObjectPtr<UPointLightComponent>> Fires;
     TMap<uint64,FEnamelBatch> Batches;
     void Model(int Kind,uint32 Ink,FVector Pos,FVector Size,FQuat Rotation=FQuat::Identity,bool Glow=false);
+    UPROPERTY() TArray<TObjectPtr<class UProceduralMeshComponent>> Globes;
+    void BuildRelief(int W);
     void Village(int W);
     void Cosmos();
     void RenderScene();
