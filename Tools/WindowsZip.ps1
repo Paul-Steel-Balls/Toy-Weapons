@@ -1,4 +1,4 @@
-param([ValidatePattern('^[A-Za-z0-9.-]+$')][string]$Version='15')
+param([ValidatePattern('^[A-Za-z0-9.-]+$')][string]$Version='16')
 $ErrorActionPreference='Stop'
 $dir=(Resolve-Path "$PSScriptRoot\..").Path
 $stage="$dir\Saved\StagedBuilds\Windows"

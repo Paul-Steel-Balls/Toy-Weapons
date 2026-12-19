@@ -10,6 +10,9 @@ constexpr int Limit = Period * 10;
 constexpr int MaxPeople = 24;
 enum Card { Fire, Rain, Compass, Chorus, Veil, Orchard, Grove, Wind, Feast, Twins, Phoenix, Forge, Library, Fireflies, Reprise, Mirror, Eclipse, Comet, Count };
 enum Patron { Briar, Lyra, Aster, NoPatron };
+enum Mask { Moth, Nightingale, Owl, NoMask };
+constexpr int Reply[]={Rain,Veil,Chorus};
+constexpr int Warning=240; // Twelve seconds from the refill.
 constexpr int BaseCards=5;
 constexpr int Partner[] = {Rain,Chorus,Compass};
 constexpr int Signature[] = {Orchard,Twins,Forge};
@@ -397,9 +400,63 @@ struct Duel
     {
         return omen==Fire && omenAt>tick && town[0].houses<5 && town[0].wet<=omenAt-tick;
     }
+    // Every third round from round two Vesper reserves two power. Commit
+    // before the player acts. Count both the forecast and the actual gains.
+    int mask=NoMask,ritualTime=-1000,harvest=0,converts=0,insight=0;
+    int rituals=0,pointsFromMask=0;
+    bool ritualRound() const {return mask!=NoMask && winner<0 && tick/Period%3==1;}
+    int countdown() const {return ritualRound()?std::max(0,Warning-tick%Period):0;}
+    int nextRitual() const
+    {
+        if(mask==NoMask || winner>=0)return 0;
+        int r=2;
+        while(r<=rounds() && (r-1)*Period+Warning<=tick)r+=3;
+        return r<=rounds()?r:0;
+    }
+    int owlIdeas() const {return 2*town[1].followers(1);}
+    int risk(int w) const
+    {
+        const Town& t=town[w];
+        return t.veiled?0:std::min(4,t.population-t.followers(1));
+    }
+    void ritual()
+    {
+        if(power[1]<2 || !ritualRound() || tick%Period!=Warning || ritualTime==tick)return;
+        power[1]-=2;ritualTime=tick;++rituals;
+        harvest=converts=insight=0;
+        if(mask==Moth)
+        {
+            if(!town[0].wet)harvest=std::min(8,town[0].food);
+            town[0].food-=harvest;
+            insight=2*harvest;
+        }
+        else if(mask==Nightingale)
+        {
+            int before=support(1);
+            for(auto& t:town)t.convert(1,4);
+            converts=support(1)-before;
+        }
+        else insight=owlIdeas();
+        town[1].ideas+=insight;
+        pointsFromMask+=converts+insight;
+    }
     void rival()
     {
+        if(winner>=0)return;
         Town& s=town[1];
+        if(ritualRound())
+        {
+            // Resolve even if fully blocked. No follow-up on Luma in this round.
+            if(tick%Period==Warning)ritual();
+            if(s.burn && tick%20==0)play(1,1,Rain);
+            if(tick%Period==440 && power[1])
+            {
+                if(s.food<6 || !s.ready())play(1,1,Rain);
+                else if(!s.veiled && s.followers(1)<s.population)play(1,1,Chorus);
+                else play(1,1,Veil);
+            }
+            return;
+        }
         if(s.burn && tick%20==0) play(1,1,Rain);
         if(tick%Period==30)
         {
@@ -423,6 +480,8 @@ struct Duel
         if(tick%Period==210)
         {
             if(!s.fire && s.ready()) play(1,1,Fire);
+            else if(mask==Nightingale && s.fire && !s.veiled && s.followers(1)+5<=s.population)play(1,1,Fire);
+            else if(mask==Owl)play(1,1,Compass);
             else if(s.fire && (tick/Period==3 || (support(0)*10>total()*6 && (tick/Period)%3==2))) play(1,1,Fire);
             else play(1,1,Compass);
         }
@@ -484,7 +543,7 @@ struct Journey
     enum Sky { Monsoon, Lanterns, Harvest, Quarry };
     int stage=-1,kept=0,choices[Stops]={},sky[4]={};
     int offers[Stops][3]={},patron=NoPatron,bonds=0;
-    int flip=0;
+    int flip=0,masks[Stops]={Moth,Nightingale,Owl};
     bool picking=false;
     bool active() const {return stage>=0;}
     int handSize() const {return BaseCards+kept;}
@@ -502,6 +561,7 @@ struct Journey
         for(int i=3;i>0;--i)std::swap(shared[i],shared[draw(i+1)]);
         for(int j=0;j<4;++j)offers[1+j/2][1+j%2]=shared[j];
         flip=draw(2);
+        for(int i=Stops-1;i>0;--i)std::swap(masks[i],masks[draw(i+1)]);
     }
     bool pick(int slot,Duel& duel)
     {
@@ -527,6 +587,7 @@ struct Journey
             }
         }
         if(patron==Aster)duel.town[0].timber+=6;
+        duel.mask=masks[stage];
         duel.rotation=offers[1][1]-Reprise+stage;
         duel.town[1].ideas=stage*15;
         return true;

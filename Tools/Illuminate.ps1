@@ -1,4 +1,4 @@
-param([switch]$RunOnly)
+param([switch]$RunOnly,[switch]$MasksOnly)
 $ErrorActionPreference='Stop'
 Add-Type -ReferencedAssemblies System.Drawing -TypeDefinition @"
 using System;
@@ -18,6 +18,79 @@ public class Engrave {
         using(var b=new SolidBrush(C(c)))g.FillPolygon(b,pts);}
     void Star(string c,float x,float y,float r){
         Shape(c,x,y-r,x+r*.2f,y-r*.2f,x+r*.8f,y,x+r*.2f,y+r*.2f,x,y+r,x-r*.2f,y+r*.2f,x-r*.8f,y,x-r*.2f,y-r*.2f);}
+    public void Mask(int m,string output){
+        using(var bmp=new Bitmap(512,512))
+        using(g=Graphics.FromImage(bmp)){
+            g.SmoothingMode=SmoothingMode.AntiAlias;
+            g.TranslateTransform(256,256);g.ScaleTransform(2,2);
+            string black="10152e", liner="070c1b", gold="ffc677", tip="fff5cc";
+            string a=new[]{"ff9148","ff8cba","83efff"}[m],b=new[]{"b33143","a1377a","286497"}[m];
+            string shadow=new[]{"632040","552956","303070"}[m];
+            Disk(liner,0,0,125);Ring(gold,0,0,121,3);Ring(b,0,0,116,2);
+            using(var sky=new LinearGradientBrush(new Rectangle(-110,-110,220,220),C(black),C(shadow),90f))
+                g.FillEllipse(sky,-110,-110,220,220);
+            for(int n=0;n<48;n++){
+                var state=g.Save();g.RotateTransform(n*7.5f);
+                Shape(n%2==0?gold:b,0,-119,-1,-113,0,n%3==0?-88:-104,1,-113);
+                if(n%6==0)Star(tip,0,-112,4);
+                g.Restore(state);
+            }
+            Ring(a,0,0,94,1);Ring(gold,0,0,76,1);
+            Disk(b,0,-26,55);Disk(black,0,-17,52);
+            Star(tip,0,-83,10);
+            var rand=new Random(451+m);
+            for(int j=0;j<64;j++){
+                int x=rand.Next(-96,96),y=rand.Next(-96,96);
+                if(x*x+y*y<9110)Disk(tip,x,y,j%3==0?1.4f:.7f);
+            }
+            for(int s=-1;s<=1;s+=2){
+                var state=g.Save();g.ScaleTransform(s,1);
+                if(m==0){
+                    Shape(gold,2,-16,54,-58,103,-64,90,-17,62,11,85,28,71,69,29,53,2,23);
+                    Shape(b,3,-10,51,-52,99,-61,83,-20,53,11,79,29,66,62,29,47,6,23);
+                    for(int j=0;j<5;j++) Shape(j%2==0?a:shadow,16,8,92-j*4,-56+j*10,85-j*4,-44+j*10);
+                    Shape(shadow,12,9,49,14,68,35,64,59,39,39);
+                    Disk(gold,50,-17,18);Disk(black,49,-16,13);Star(tip,48,-15,10);
+                    Disk(a,48,32,8);Disk(gold,48,32,4);
+                    Shape(gold,4,-19,20,-57,34,-67,23,-54);Disk(tip,34,-67,4);
+                }else if(m==1){
+                    for(int j=0;j<6;j++){
+                        float x=106-j*6,y=-61+j*22;
+                        Shape(gold,2,22+j*7,x,y,x-7,y+23,19,52+j*5);
+                        Shape(j%2==0?a:b,5,24+j*7,x-4,y+6,x-10,y+21,20,49+j*5);
+                    }
+                    Shape(shadow,0,7,60,-16,49,23,20,46,0,61);
+                    Shape(a,0,-5,15,-68,32,-45,18,9);
+                    Shape(tip,0,-5,15,-65,18,-40,10,-4);
+                    Disk(gold,64,-61,7);Ring(a,64,-61,12,1);
+                    for(int j=0;j<3;j++)Disk(tip,54+6*j,47+7*j,3-j*.6f);
+                }else{
+                    Shape(gold,0,-7,87,-71,80,-13,92,28,51,64,0,90);
+                    Shape(b,0,-4,82,-63,74,-8,85,27,40,69,0,86);
+                    for(int j=0;j<5;j++)Shape(j%2==0?a:shadow,0,62,84-j*6,21+j*9,38-j*7,67+j*4);
+                    Disk(black,37,4,41);Ring(gold,37,4,37,3);Ring(b,37,4,32,1.5f);
+                    Disk(a,35,5,21);Disk(black,33,5,15);Star(tip,32,4,10);
+                    Shape(a,3,-8,23,-50,82,-62,63,-41,26,-28);
+                    Shape(tip,6,-9,30,-36,77,-57,61,-39,26,-22);
+                }
+                g.Restore(state);
+            }
+            if(m==0){
+                Shape(gold,0,-28,18,11,0,89,-18,11);Shape(shadow,0,-10,13,11,0,77,-13,11);
+                Disk(black,0,-6,19);Ring(gold,0,-6,18,2);Star(tip,0,-6,14);
+                for(int j=0;j<3;j++)Disk(a,0,25+j*13,6-j);
+            }else{
+                if(m==1){
+                    Disk(gold,0,2,39);Disk(black,0,4,36);
+                    for(int s=-1;s<=1;s+=2){Disk(a,s*16,5,7);Star(tip,s*16,5,6);}
+                }
+                Shape(gold,0,4,12,19,0,48,-12,19);Shape(b,0,7,0,43,10,20);
+                Star(tip,0,-33,15);
+            }
+            Star(tip,0,101,9);
+            bmp.Save(output,ImageFormat.Png);
+        }
+    }
     public void Make(int n,string output){
         using(var bmp=new Bitmap(616,800))
         using(g=Graphics.FromImage(bmp)){
@@ -248,5 +321,8 @@ public class Engrave {
 }
 "@
 $engraver=New-Object Engrave
+$faces='Moth','Nightingale','Owl'
+foreach($m in 0..2){$engraver.Mask($m,"$PSScriptRoot\..\Content\Illuminations\$($faces[$m]).png")}
+if($MasksOnly){return}
 $first=if($RunOnly){5}else{0}
 foreach($i in $first..20){$engraver.Make($i,"$PSScriptRoot\..\Content\Illuminations\$i.png")}

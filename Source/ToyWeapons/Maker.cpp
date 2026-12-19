@@ -23,6 +23,8 @@
 #include "Components/AudioComponent.h"
 #include "InputKeyEventArgs.h"
 #include "Misc/CommandLine.h"
+#include "Misc/FileHelper.h"
+#include "HAL/FileManager.h"
 #include "UnrealClient.h"
 #include "Kismet/KismetSystemLibrary.h"
 
@@ -69,6 +71,11 @@ const TCHAR* Offers[][2]={
     {TEXT("Gain 8 to 24 ideas"),TEXT("Bigger boost when behind")},
     {TEXT("Shield both worlds"),TEXT("Blocks conversions this round")},
     {TEXT("+4 food and timber on Luma"),TEXT("Vesper gains 12 ideas")}};
+const TCHAR* Masks[]={TEXT("Sun Moth"),TEXT("Nightingale"),TEXT("Star Owl")};
+constexpr uint32 MaskInks[]={0xffb364,0xff9fc7,0x88e8ff};
+const TCHAR* MaskPlans[]={TEXT("Turns your food into ideas"),TEXT("Wins followers on both worlds"),TEXT("Scores ideas for Sable followers")};
+const TCHAR* ShortPlans[]={TEXT("Protect food with Rain"),TEXT("Shield with Moon Veil"),TEXT("Win followers on Sable")};
+const TCHAR* Answers[]={TEXT("Sweet Rain protects Luma"),TEXT("Moon Veil protects one world"),TEXT("Play The Chorus on Sable")};
 const TCHAR* Skies[]={TEXT("Monsoon"),TEXT("Lantern Night"),TEXT("Harvest"),TEXT("Quarry")};
 const TCHAR* SkyRules[]={TEXT("Both worlds start wet for 60s"),TEXT("Both hearths start lit"),TEXT("Both worlds start with full food"),TEXT("Both worlds start with 8 timber")};
 static_assert(UE_ARRAY_COUNT(Cards)==Seed::Count && UE_ARRAY_COUNT(Offers)==Seed::Count-Seed::BaseCards);
@@ -153,7 +160,10 @@ void AMakerHUD::BeginPlay()
         Art.Add(FImageUtils::ImportFileAsTexture2D(FPaths::ProjectContentDir()/TEXT("Illuminations")/Name));
     for(int I=0;I<3;++I)
         Art.Add(FImageUtils::ImportFileAsTexture2D(FPaths::ProjectContentDir()/FString::Printf(TEXT("Illuminations/%d.png"),Seed::Count+I)));
+    for(const TCHAR* Name:{TEXT("Moth.png"),TEXT("Nightingale.png"),TEXT("Owl.png")})
+        Art.Add(FImageUtils::ImportFileAsTexture2D(FPaths::ProjectContentDir()/TEXT("Illuminations")/Name));
     Title=!Capture;
+    if(!Capture)ReadRun();
     if(Title)Focus(1);
     RenderScene();
     UE_LOG(LogTemp,Display,TEXT("Toy Weapons: The Last Seed ready"));
@@ -1048,6 +1058,49 @@ void AMakerHUD::UpdateView()
     Camera->SetActorLocationAndRotation(Eye,(Look-Eye).Rotation());
     Key->SetIntensity(float(2.35+2.1*cos(Time*.137)));
 }
+FString AMakerHUD::JournalPath() const
+{
+    return FPaths::ProjectSavedDir()/TEXT("SaveGames")/
+        (Capture?TEXT("Automation16.sav"):TEXT("Starfall16.sav"));
+}
+
+void AMakerHUD::ReadRun()
+{
+    Bookmark={};SaveFailed=false;
+    FString File=JournalPath();
+    int64 Bytes=IFileManager::Get().FileSize(*File);
+    if(Bytes<0)return;
+    TArray<uint8> Data;
+    if(Bytes!=sizeof(Seed::Journal) || !FFileHelper::LoadFileToArray(Data,*File) || Data.Num()!=sizeof(Seed::Journal))
+    {
+        SaveFailed=true;return;
+    }
+    Seed::Journal Candidate;
+    FMemory::Memcpy(&Candidate,Data.GetData(),sizeof(Candidate));
+    if(!Candidate.version)return; // An ended run has no Continue button.
+    Seed::Journey Trip;Seed::Duel Game;
+    if(Candidate.restore(Trip,Game))Bookmark=Candidate;
+    else SaveFailed=true;
+}
+
+void AMakerHUD::SaveRun()
+{
+    if(!Voyage.active() || Voyage.picking || (Capture && !CheckJournal))return;
+    Logbook.tick=Match.tick;Logbook.world=WorldIndex;
+    bool Finished=Match.winner==1 || (Match.winner==0 && Voyage.kept==Seed::Journey::Stops);
+    Seed::Journal Entry=Finished?Seed::Journal():Logbook;
+    if(!Finished && !Entry.valid()){SaveFailed=true;return;}
+    FString File=JournalPath(),Pending=File+TEXT(".pending");
+    TArray<uint8> Data;
+    Data.Append(reinterpret_cast<const uint8*>(&Entry),sizeof(Entry));
+    IFileManager& Files=IFileManager::Get();
+    // Write a sibling first so partial writes cannot replace the last good run.
+    SaveFailed=!Files.MakeDirectory(*FPaths::GetPath(File),true) ||
+        !FFileHelper::SaveArrayToFile(Data,*Pending) || !Files.Move(*File,*Pending,true,false);
+    if(!SaveFailed)Bookmark=Entry;
+    else UE_LOG(LogTemp,Warning,TEXT("Starfall save could not be written"));
+}
+
 void AMakerHUD::BeginDuel(bool Guided)
 {
     StopMusic();Score={};Match=Seed::Duel();Bank=0;Guide=false;Hide=false;
@@ -1066,6 +1119,7 @@ bool AMakerHUD::Give(int Card)
     bool Burning=T.burn>0;
     int Prior=Match.bonds;
     if(!Match.play(0,WorldIndex,Card))return false;
+    if(Voyage.active()){Logbook.record(Match.tick,WorldIndex,Card);SaveRun();}
     PowerAfter=Match.power[0];
     Played=Card;GiftWorld=WorldIndex;PowerBefore=PreviousPower;
     GiftStep=Lesson+1;GiftUntil=ViewTime+5.;
@@ -1100,13 +1154,34 @@ bool AMakerHUD::Give(int Card)
 // Clicks, shortcut keys and the recorded lesson all use the same actions.
 void AMakerHUD::Act(Action Tap,int Card)
 {
-    if(Tap==ExitGame){UKismetSystemLibrary::QuitGame(this,PlayerOwner,EQuitPreference::Quit,false);return;}
+    if(Tap==ExitGame)
+    {
+        bool Warned=SaveFailed;
+        SaveRun();
+        if(SaveFailed && !Warned && Voyage.active())return;
+        UKismetSystemLibrary::QuitGame(this,PlayerOwner,EQuitPreference::Quit,false);
+        return;
+    }
     if(Tap==Audio){Muted=!Muted;if(Muted)StopMusic();return;}
-    if(Tap==Home){Voyage={};BeginDuel(false);Title=true;Focus(1);return;}
+    if(Tap==ContinueRun && Title && Bookmark.valid())
+    {
+        Seed::Journey Trip;Seed::Duel Game;
+        if(!Bookmark.restore(Trip,Game)){SaveFailed=true;return;}
+        BeginDuel(false);Voyage=Trip;Match=Game;Logbook=Bookmark;
+        WorldIndex=int(Bookmark.world);Paused=true;Bank=0;FaithView=Match.streak[1]>0;
+        Chime(4);return;
+    }
+    if(Tap==Home)
+    {
+        SaveRun();
+        if(SaveFailed && Voyage.active() && !Voyage.picking && Match.winner<0)return;
+        Voyage={};BeginDuel(false);Title=true;Focus(1);return;
+    }
     if(Tap==StartRun && (Title || Match.winner>=0))
     {
         BeginDuel(false);Paused=true;Focus(1);
-        Voyage.begin(Capture?63u:uint32(FPlatformTime::Cycles64()));Chime(4);
+        Logbook.start(Capture?63u:uint32(FPlatformTime::Cycles64()));
+        Voyage.begin(Logbook.seed);Chime(4);
         return;
     }
     if(Voyage.picking)
@@ -1114,7 +1189,8 @@ void AMakerHUD::Act(Action Tap,int Card)
         if(Tap>=PickA && Tap<=PickC)
         {
             BeginDuel(false);
-            Voyage.pick(int(Tap)-int(PickA),Match);
+            int Slot=int(Tap)-int(PickA);
+            if(Voyage.pick(Slot,Match)){Logbook.pick(Slot);SaveRun();}
             Chime(2);
         }
         return;
@@ -1124,7 +1200,7 @@ void AMakerHUD::Act(Action Tap,int Card)
         if(Tap==Learn || Tap==Start || Tap==Quick){BeginDuel(Tap==Learn);Match.longGame=Tap!=Quick;}
         return;
     }
-    if(Tap==Help || Tap==Back){Guide=!Guide;KeysPage=false;Hide=false;Hover=-1;return;}
+    if(Tap==Help || Tap==Back){SaveRun();Guide=!Guide;KeysPage=false;Hide=false;Hover=-1;return;}
     if(Tap==Restart)
     {
         if(!Voyage.active()){bool Long=Match.longGame;BeginDuel(false);Match.longGame=Long;return;}
@@ -1166,7 +1242,7 @@ void AMakerHUD::Act(Action Tap,int Card)
         }
         return;
     }
-    if(Tap==StopTime)Paused=!Paused;
+    if(Tap==StopTime){Paused=!Paused;if(Paused)SaveRun();}
     if(Tap==Faster)Speed=Speed==1?3:1;
     if(Tap==Switch){WorldIndex=1-WorldIndex;Citizen=-1;}
     if(Tap==Founder && Match.patron!=Seed::NoPatron)
@@ -1194,6 +1270,7 @@ void AMakerHUD::Controls(float Dt)
     if(Title)
     {
         if(Press(EKeys::N))Act(StartRun,-1);
+        else if(Press(EKeys::C))Act(ContinueRun,-1);
         else if(Press(EKeys::Enter))Act(Learn,-1);
         else if(Press(EKeys::SpaceBar))Act(Start,-1);
         else if(Press(EKeys::Q))Act(Quick,-1);
@@ -1245,7 +1322,7 @@ void AMakerHUD::UpdateMusic()
     }
     const auto& Town=Match.town[WorldIndex];
     SeedSong::Scene Mix{WorldIndex==1,Town.houses>=5,Town.houses>=8,Town.fire || Town.burn>0,
-        Town.wet>520,Match.omen>=0 || Town.burn>0 || Match.streak[1]>0,
+        Town.wet>520,Match.omen>=0 || Match.countdown()>0 || Town.burn>0 || Match.streak[1]>0,
         Zoom==3?1.f:Zoom==2?.58f:Zoom==1?.15f:0.f};
     // Keep about 200 ms buffered. Bound catch-up even if the mixer is behind.
     constexpr int AudioFrames=1200;
@@ -1478,12 +1555,14 @@ void AMakerHUD::Showcase()
             if(Match.town[0].burn)Match.play(0,0,Seed::Rain);
             if(Match.tick%Seed::Period==245)
             {
+                if(Match.ritualRound())Match.play(0,0,Seed::Twins);
                 int Target=Match.town[0].population-Match.town[0].followers(0)>=6?0:1;
                 if(Match.town[Target].ready())Match.play(0,Target,Seed::Fire);
                 Match.play(0,1-Target,Seed::Chorus);
             }
             Match.step();
         }
+        FirstView=true;Travel=1;
         if(Shot==78)
         {
             if(HandSize()!=9 || HandCard(8)<Seed::Reprise){UE_LOG(LogTemp,Error,TEXT("Visitor failed"));}
@@ -1554,7 +1633,69 @@ void AMakerHUD::Showcase()
         Still(TEXT("MiriBloom"));
         UE_LOG(LogTemp,Display,TEXT("Founder sequence passed"));
     }
-    if(Shot>=96)
+    if(Shot==96 || Shot==100 || Shot==104)
+    {
+        int Index=(Shot-96)/4;
+        Act(Home,-1);Act(StartRun,-1);
+        const uint32 Seeds[]={63,60,66};
+        Voyage.begin(Seeds[Index]);Act(PickB,-1);Paused=true;
+        while(Match.tick<Seed::Period+60)Match.step();
+        if(Match.mask!=Index || Match.countdown()!=180)
+        {UE_LOG(LogTemp,Error,TEXT("Mask warning failed %d"),Index);}
+    }
+    if(Shot==97)Still(TEXT("SunMoth"));
+    if(Shot==101)Still(TEXT("BirdSong"));
+    if(Shot==105)Still(TEXT("StarOwl"));
+    if(Shot==98 || Shot==102 || Shot==106)
+    {
+        if(Shot==106)
+        {
+            Click();
+            if(WorldIndex!=1){UE_LOG(LogTemp,Error,TEXT("Switch response failed"));}
+        }
+        else Click();
+    }
+    if(Shot==107)Click();
+    if(Shot==99 || Shot==103 || Shot==108)
+    {
+        int Index=(Shot-99)/4;
+        if(Played!=Seed::Reply[Index] || Match.power[0]!=2)
+        {UE_LOG(LogTemp,Error,TEXT("Reply input failed %d"),Index);}
+        while(Match.countdown())Match.step();
+        FirstView=true;Travel=1; // Skip only the artificial jump of nine simulated seconds.
+        if(Match.rituals!=1 || Match.power[1]!=1 || (Index==0 && Match.harvest) ||
+           (Index==1 && Match.converts>4) || (Index==2 && Match.insight!=Match.owlIdeas()))
+        {UE_LOG(LogTemp,Error,TEXT("Mask resolution failed %d"),Index);}
+        if(Shot==99)Still(TEXT("FoodSafe"));
+        if(Shot==103)Still(TEXT("SongShield"));
+        if(Shot==108){Still(TEXT("OwlReply"));UE_LOG(LogTemp,Display,TEXT("Three masks passed"));}
+    }
+    if(Shot==109)
+    {
+        Act(Home,-1);CheckJournal=true;Act(StartRun,-1);Act(PickA,-1);Paused=true;
+        Give(Seed::Rain);Give(Seed::Orchard);
+        while(Match.tick<Seed::Period+60)Match.step();
+        Act(Switch,-1);Give(Seed::Chorus);Act(Home,-1);
+        Logbook={};Bookmark={};ReadRun();
+        if(!Bookmark.valid() || SaveFailed){UE_LOG(LogTemp,Error,TEXT("Journal reload failed"));}
+    }
+    if(Shot==110)Still(TEXT("ContinueRun"));
+    if(Shot==111)
+    {
+        Click();
+        if(Title || !Paused || WorldIndex!=1 || Match.bonds!=1 || Match.tick!=Seed::Period+60 ||
+            Match.countdown()!=180 || Match.power[0]!=2 || Match.available(0,Seed::Chorus))
+        {UE_LOG(LogTemp,Error,TEXT("Journal resume failed"));}
+    }
+    if(Shot==112)Still(TEXT("Resumed"));
+    if(Shot==113)
+    {
+        while(Match.winner<0 && Match.tick<Match.cutoff())Match.step();
+        SaveRun();ReadRun();
+        if(Match.winner!=1 || Bookmark.valid() || SaveFailed){UE_LOG(LogTemp,Error,TEXT("Journal end failed"));}
+        else UE_LOG(LogTemp,Display,TEXT("Local run replay passed"));
+    }
+    if(Shot>=114)
     {
         if(FrameTimes.Num())
         {
@@ -1654,15 +1795,22 @@ void AMakerHUD::Tick(float Dt)
         while(Bank>=.05 && Match.winner<0)
         {
             Match.step();Bank-=.05;
+            if(Voyage.active() && (Match.tick%100==0 || Match.winner>=0))SaveRun();
             if(Match.tick%Seed::Period==0)
             {
                 if(Match.streak[1]==1 && WarningTurn!=Match.tick)
                 {
                     Chime(6);WarningTurn=Match.tick;FaithView=true;
                 }
-                else Chime(4);
+                else if(!Match.countdown())Chime(4);
             }
             if(Match.lastTime==Match.tick && Match.lastMaker==1) Chime(5);
+            if(Match.tick==Match.ritualTime)Chime((Match.insight || Match.converts)?5:7);
+            if(Match.countdown()==Seed::Warning)
+            {
+                Chime(11+Match.mask);
+                if(Speed==3 && !Match.rituals){Paused=true;Hide=false;Bank=0;break;}
+            }
             if(Match.omenAt==Match.tick+60)
             {
                 Chime(6);
@@ -1760,6 +1908,9 @@ void AMakerHUD::DrawHUD()
         {
         case 63:MX=X-351*S;MY=Y*.5f+210*S;break;
         case 65:case 72:case 77:MX=X+(Shot==65?0:Shot==72?-349:349)*S;MY=Y*.5f;break;
+        case 98:case 102:case 107:MX=X+(Shot==98?-1.5f:Shot==102?1.5f:.5f)*137*S;MY=Y-96*S;break;
+        case 111:MX=X-351*S;MY=Y*.5f+201*S;break;
+        case 106:MX=X;MY=175*S;break;
         case 87:MX=112*S;MY=Y-532*S;break;
         case 84:case 85:case 66:case 67:MX=X+342*S;MY=Y-96*S;break;
         case 70:case 75:case 80:MX=X-206*S;MY=Y*.5f+142*S;break;
@@ -1816,23 +1967,48 @@ void AMakerHUD::DrawHUD()
         Jewel(Mid,T-195*S,15,Gold);
         Text(TEXT("TOY WEAPONS"),Mid,T-154*S,73,Milk,true);
         Text(TEXT("T H E    L A S T    S E E D"),Mid,T-61*S,23,Gold,true);
-        Button(Learn,TEXT("Learn as you play"),Mid-168*S,T+35*S,336,64,true);
+        Button(Learn,TEXT("Learn as you play"),Mid-168*S,T+35*S,336,64,!Bookmark.valid());
         Button(Start,TEXT("Single duel     9m 30s"),Mid-168*S,T+110*S,336,55);
-        Button(StartRun,TEXT("Starfall Run     3 duels"),Mid-168*S,T+176*S,336,55);
-        Text(TEXT("Choose a Maker. Collect cards."),Mid,T+238*S,19,Gold,true);
+        if(Bookmark.valid())
+        {
+            Button(ContinueRun,TEXT("Continue"),Mid-168*S,T+176*S,195,55,true);
+            Button(StartRun,TEXT("New run"),Mid+37*S,T+176*S,131,55);
+            Text(FString::Printf(TEXT("%s     /     %s     /     Duel %d"),Makers[Bookmark.slots[0]],Resident(Bookmark.slots[0],0),int(Bookmark.kept)),Mid,T+238*S,19,Teal,true);
+        }
+        else
+        {
+            Button(StartRun,TEXT("Starfall Run     3 duels"),Mid-168*S,T+176*S,336,55);
+            Text(SaveFailed?TEXT("Could not open saved run"):TEXT("Choose a Maker. Collect cards."),Mid,T+238*S,19,Gold,true);
+        }
         Button(Quick,TEXT("Quick duel     up to 5m"),Mid-168*S,T+276*S,336,48);
         Button(Audio,Muted?TEXT("Sound off"):TEXT("Sound on"),Mid-168*S,T+338*S,161,46);
         Button(ExitGame,TEXT("Quit"),Mid+7*S,T+338*S,161,46);
         return;
+    }
+    auto Seal=[&](int Id,float CX,float CY,float Radius)
+    {
+        UTexture2D* Icon=Art[Seed::Count+6+Id];
+        if(Icon)DrawTexture(Icon,CX-Radius*S,CY-Radius*S,2*Radius*S,2*Radius*S,0,0,1,1);
+    };
+    if(SaveFailed && Voyage.active())
+    {
+        Panel(X-222*S,3*S,444,36);
+        Text(TEXT("Save failed. Check free space."),X,10*S,19,Rose,true);
     }
     if(Voyage.picking)
     {
         DrawRect(Dye(0x040820,.76f),0,0,2*X,Y);
         int Stop=Voyage.stage;
         float Top=Y*.5f-385*S;
-        Text(FString::Printf(TEXT("STARFALL     /     DUEL %d OF 3"),Stop+1),X,Top,20,Gold,true);
-        Text(Stop?TEXT("Choose a card to keep"):TEXT("Choose your Maker"),X,Top+36*S,42,Milk,true);
-        Text(FString::Printf(TEXT("%s     /     %s"),Skies[Voyage.sky[Stop]],SkyRules[Voyage.sky[Stop]]),X,Top+102*S,21,Teal,true);
+        int MaskId=Voyage.masks[Stop];
+        Text(FString::Printf(TEXT("STARFALL     /     DUEL %d OF 3"),Stop+1),X-501*S,Top+5*S,20,Gold);
+        Text(Stop?TEXT("Choose a card to keep"):TEXT("Choose your Maker"),X-502*S,Top+38*S,39,Milk);
+        Text(FString::Printf(TEXT("%s    /    %s"),Skies[Voyage.sky[Stop]],SkyRules[Voyage.sky[Stop]]),X-500*S,Top+102*S,19,Teal);
+        Panel(X+42*S,Top+5*S,462,121);
+        Seal(MaskId,X+104*S,Top+65*S,55);
+        Text(FString::Printf(TEXT("Vesper   /   %s"),Masks[MaskId]),X+173*S,Top+17*S,24,MaskInks[MaskId]);
+        Text(MaskPlans[MaskId],X+173*S,Top+55*S,18,Milk);
+        Text(Answers[MaskId],X+173*S,Top+85*S,18,Teal);
         for(int J=0;J<3;++J)
         {
             int C=Voyage.offers[Stop][J];
@@ -1863,7 +2039,7 @@ void AMakerHUD::DrawHUD()
             }
             Button(Pick,FString::Printf(TEXT("%d     Choose"),J+1),Mid-110*S,T+405*S,220,49,Over);
         }
-        FString Kept=TEXT("Win 3 duels. Lose once and start over.");
+        FString Kept=Bookmark.valid()?TEXT("Choosing a Maker replaces your saved run."):TEXT("Win 3 duels. Lose once and start over.");
         if(Stop>0)
         {
             Kept=FString::Printf(TEXT("Vesper starts with %d ideas     /     Kept"),Stop*15);
@@ -1919,8 +2095,8 @@ void AMakerHUD::DrawHUD()
         }
         Button(Audio,Muted?TEXT("Sound off"):TEXT("Sound on"),X-407*S,Top+513*S,144,53);
         Button(Shortcuts,KeysPage?TEXT("Goals"):TEXT("Shortcuts"),X-251*S,Top+513*S,149,53);
-        Button(Home,TEXT("Main menu"),X-90*S,Top+513*S,157,53);
-        Button(ExitGame,TEXT("Quit"),X+79*S,Top+513*S,104,53);
+        Button(Home,Voyage.active()?TEXT("Save & leave"):TEXT("Main menu"),X-90*S,Top+513*S,157,53);
+        Button(ExitGame,SaveFailed && Voyage.active()?TEXT("Quit unsaved"):TEXT("Quit"),X+79*S,Top+513*S,104,53);
         Button(Back,TEXT("Resume"),X+195*S,Top+513*S,212,53,true);
         return;
     }
@@ -2002,12 +2178,93 @@ void AMakerHUD::DrawHUD()
     }
     int TeachCard=Lesson>=0?LessonCards[Lesson]:-1;
     int Slots=HandSize();
-    if(ViewTime<StarUntil && Lesson<0 && Match.omen<0 && !Match.town[0].burn && Match.winner<0)
+    // Keep the first counter in the player's existing hand. The watch
+    // doubles as a world switch, never a hidden card play.
+    int ResponseCard=-1;
+    const int MaskId=Match.mask;
+    const int Remaining=Match.countdown();
+    bool Report=Match.tick-Match.ritualTime<110;
+    bool Alert=(Remaining || Report) && MaskId!=Seed::NoMask && Match.winner<0 && !Match.town[0].burn;
+    if(Alert)
+    {
+        FString Effect,Hint;
+        int Side=MaskId==Seed::Owl;
+        bool Safe=false;
+        if(Remaining)
+        {
+            if(MaskId==Seed::Moth)
+            {
+                Safe=Match.town[0].wet>Remaining;
+                Effect=Safe?TEXT("Rain protects your food"):TEXT("Steals up to 8 food");
+            }
+            else if(MaskId==Seed::Nightingale)
+            {
+                int AtRisk=Match.risk(0)+Match.risk(1);
+                Safe=!AtRisk;
+                Side=Match.risk(0)?0:1;
+                Effect=Safe?TEXT("No followers at risk"):FString::Printf(TEXT("Can gain %d followers"),AtRisk);
+            }
+            else
+            {
+                Safe=!Match.owlIdeas();
+                Effect=FString::Printf(TEXT("Vesper gains %d ideas"),Match.owlIdeas());
+            }
+            int Proposed=Seed::Reply[MaskId];
+            if(Safe)Hint=TEXT("Safe for now");
+            else if(MaskId==Seed::Nightingale && Match.legal(0,0,Seed::Eclipse))
+            {
+                Proposed=Seed::Eclipse;Side=WorldIndex;Hint=TEXT("Eclipse protects both worlds");
+            }
+            else if(Match.legal(0,Side,Proposed))
+                Hint=FString::Printf(TEXT("%s on %s"),Cards[Proposed],Names[Side]);
+            else if(MaskId==Seed::Nightingale && Match.town[0].veiled)Hint=TEXT("Luma is protected");
+            else if(MaskId==Seed::Nightingale && Match.town[1].veiled)Hint=TEXT("Sable is protected");
+            else if(!Match.power[0])Hint=TEXT("No power left");
+            else if(MaskId==Seed::Owl && Match.town[1].veiled)Hint=TEXT("Sable is shielded");
+            else Hint=FString::Printf(TEXT("%s already spent"),Cards[Proposed]);
+            if(!Safe && Match.legal(0,Side,Proposed))
+            {
+                if(Side==WorldIndex)ResponseCard=Proposed;
+                else
+                {
+                    bool Over=FMath::Abs(MX-X)<228*S && MY>112*S && MY<210*S;
+                    if(Over)Pointed=Switch;
+                    Hint=FString::Printf(TEXT("Click to switch to %s    /    %s"),Names[Side],Cards[Proposed]);
+                }
+            }
+        }
+        else
+        {
+            Safe=!(Match.insight || Match.converts);
+            if(MaskId==Seed::Moth)
+                Effect=Safe?FString(TEXT("Your food is safe")):FString::Printf(TEXT("Lost %d food"),Match.harvest);
+            else if(MaskId==Seed::Nightingale)
+                Effect=FString::Printf(TEXT("Vesper gained %d followers"),Match.converts);
+            else Effect=FString::Printf(TEXT("Vesper earned %d ideas"),Match.insight);
+            Hint=Safe?FString(TEXT("Blocked!")):MaskId==Seed::Moth?FString::Printf(TEXT("Vesper earned %d ideas"),Match.insight):
+                FString(TEXT("You can still play this round"));
+        }
+        Panel(X-228*S,112*S,456,98,Safe?2:0);
+        Seal(MaskId,X-176*S,161*S,43);
+        Text(Remaining?FString::Printf(TEXT("%s     /     %ds"),Masks[MaskId],(Remaining+19)/20):FString(Masks[MaskId]),X-119*S,120*S,22,MaskInks[MaskId]);
+        Text(Effect,X-119*S,148*S,19,Milk);
+        Text(Hint,X-119*S,174*S,17,Safe?Milk:Gold);
+        if(Remaining)DrawRect(Dye(MaskInks[MaskId]),X-118*S,200*S,315*S*Remaining/Seed::Warning,3*S);
+    }
+    if(MaskId!=Seed::NoMask && !Alert && Match.winner<0 && Match.nextRitual())
+    {
+        float T=Y-535*S;
+        Panel(2*X-320*S,T,294,64);
+        Seal(MaskId,2*X-284*S,T+32*S,28);
+        Text(FString::Printf(TEXT("%s    /    Round %d"),Masks[MaskId],Match.nextRitual()),2*X-247*S,T+9*S,18,MaskInks[MaskId]);
+        Text(ShortPlans[MaskId],2*X-247*S,T+34*S,16,Milk);
+    }
+    if(!Alert && ViewTime<StarUntil && Lesson<0 && Match.omen<0 && !Match.town[0].burn && Match.winner<0)
     {
         Panel(X-166*S,111*S,332,45,1);
         Text(StarMessage,X,121*S,23,Ink,true);
     }
-    else if(Voyage.active() && Match.omen<0 && !Match.town[0].burn && Match.winner<0)
+    else if(!Alert && Voyage.active() && Match.omen<0 && !Match.town[0].burn && Match.winner<0)
     {
         Panel(X-166*S,111*S,332,38);
         Text(FString::Printf(TEXT("%s    %d / 3     %s"),Makers[Voyage.patron],Voyage.stage+1,Skies[Voyage.sky[Voyage.stage]]),X,119*S,19,Gold,true);
@@ -2077,6 +2334,16 @@ void AMakerHUD::DrawHUD()
             {
                 Panel(Mid-65*S,T-38*S,130,31,1);
                 Text(FString::Printf(TEXT("%s combo"),Resident(Match.patron,0)),Mid,T-32*S,17,Ink,true);
+            }
+        }
+        if(C==ResponseCard && Ok)
+        {
+            float Rim=(3+Pulse)*S;
+            DrawRect(Dye(MaskInks[MaskId]),L-Rim,T-Rim,154*K+2*Rim,200*K+2*Rim);
+            if(Lift<.05f && Hover<0 && !Match.completes(C))
+            {
+                Panel(Mid-61*S,T-38*S,122,31,1);
+                Text(TEXT("Counter"),Mid,T-32*S,17,Ink,true);
             }
         }
         if(Prompt && Suggested==C && Lift<.04f)
@@ -2400,6 +2667,9 @@ void AMakerHUD::DrawHUD()
             FString Tie=FString::Printf(TEXT("Legacy    You %d     /     Vesper %d"),Match.merit(0),Match.merit(1));
             Text(Tie,X,T+259*S,21,Milk,true);
         }
+        else if(Match.mask!=Seed::NoMask)
+            Text(FString::Printf(TEXT("%s    /    %d %s this duel"),Masks[Match.mask],Match.pointsFromMask,
+                Match.mask==Seed::Nightingale?TEXT("conversions"):TEXT("ideas")),X,T+259*S,20,MaskInks[Match.mask],true);
         else Text(Tip,X,T+259*S,21,Milk,true);
         bool More=Voyage.active() && !Won && Voyage.kept<3;
         Button(Restart,More?TEXT("Pick next card"):Voyage.active()?TEXT("New run"):TEXT("Play again"),X-306*S,T+314*S,200,56,true);

@@ -19,7 +19,10 @@ inline void strike(int phrase,int16_t* output)
         {659.255,493.88,329.63},    // moon veil
         {523.251,659.255,1046.50}, // Pip
         {440.000,659.255,987.767}, // Jun
-        {329.628,493.883,830.609}  // Miri
+        {329.628,493.883,830.609}, // Miri
+        {587.330,392.000,293.665}, // Sun Moth
+        {880.000,698.456,523.251}, // Nightingale
+        {493.883,369.994,246.942}  // Star Owl
     };
     uint32_t rng=317;
     double last=0;
@@ -29,7 +32,7 @@ inline void strike(int phrase,int16_t* output)
         double age=double(i)/Rate;
         for(int j=0;j<3;++j)
         {
-            double t=age-(phrase>=8?.078:phrase==3?.038:phrase==1?.155:.111)*j;
+            double t=age-(phrase>=11?.19:phrase>=8?.078:phrase==3?.038:phrase==1?.155:.111)*j;
             if(t<0)continue;
             double p=t*6.28318530718*tones[phrase][j];
             double env=(1-std::exp(-(phrase==3?16.:124.)*t))*std::exp(-(phrase==4?2.7:3.4)*t);

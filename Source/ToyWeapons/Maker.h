@@ -3,6 +3,7 @@
 #include "GameFramework/GameModeBase.h"
 #include "GameFramework/HUD.h"
 #include "Seed.h"
+#include "Journal.h"
 #include "SeedSong.h"
 #include "Maker.generated.h"
 
@@ -36,11 +37,16 @@ public:
 private:
     Seed::Duel Match;
     Seed::Journey Voyage;
+    Seed::Journal Logbook,Bookmark;
+    bool SaveFailed=false,CheckJournal=false;
+    FString JournalPath() const;
+    void ReadRun();
+    void SaveRun();
     int HandSize() const {return Voyage.handSize()+int(Match.visitor>=0);}
     int HandCard(int Slot) const {return Slot<Voyage.handSize()?Voyage.hand(Slot):Match.visitor;}
     double StarUntil=0;
     FString StarMessage;
-    enum Action { None, Sky, Planet, VillageView, Street, Follow, Switch, StopTime, Faster, Help, Audio, Restart, ExitGame, Home, Start, Learn, Next, Skip, Back, Progress, Shortcuts, Quick, StartRun, PickA, PickB, PickC, Founder };
+    enum Action { None, Sky, Planet, VillageView, Street, Follow, Switch, StopTime, Faster, Help, Audio, Restart, ExitGame, Home, Start, Learn, Next, Skip, Back, Progress, Shortcuts, Quick, StartRun, PickA, PickB, PickC, Founder, ContinueRun };
     Action Pointed=None;
     bool Title=true,FaithView=false,KeysPage=false;
     int Lesson=-1,Marker=-1;

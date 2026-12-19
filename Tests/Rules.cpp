@@ -1,4 +1,5 @@
 #include "../Source/ToyWeapons/Seed.h"
+#include "../Source/ToyWeapons/Journal.h"
 #include <cassert>
 #include <cstdio>
 #include "../Source/ToyWeapons/Glass.h"
@@ -6,7 +7,7 @@
 using namespace Seed;
 int main(){
     std::setvbuf(stdout,nullptr,_IONBF,0);
-    for(int phrase=0;phrase<11;++phrase)
+    for(int phrase=0;phrase<14;++phrase)
     {
         int16_t pcm[Glass::Samples];
         Glass::strike(phrase,pcm);
@@ -258,6 +259,137 @@ int main(){
     }
     assert(wins>0);
     printf("Miri mixed wins %d of 4\n",wins);
+    assert(Duel().nextRitual()==0 && !Duel().countdown());
+    for(int mask=0;mask<NoMask;++mask)
+    {
+        Duel unguarded;unguarded.longGame=true;unguarded.mask=mask;
+        assert(unguarded.nextRitual()==2 && !unguarded.countdown());
+        while(unguarded.tick<Period+Warning-1)unguarded.step();
+        assert(unguarded.countdown()==1 && unguarded.omen<0 && unguarded.power[1]==3);
+        unguarded.town[0].food=16;unguarded.town[0].wet=1;
+        for(auto& t:unguarded.town)t.convert(mask==Owl?1:0,100);
+        Duel guarded=unguarded;
+        int target=mask==Owl?1:0;
+        assert(guarded.preview(target,Reply[mask]).legal && guarded.play(0,target,Reply[mask]));
+        guarded.step();unguarded.step();
+        assert(guarded.power[1]==1 && guarded.rituals==1 && !guarded.countdown() && guarded.nextRitual()==5);
+        assert(guarded.pointsFromMask<unguarded.pointsFromMask);
+        if(mask==Moth)assert(!guarded.harvest && unguarded.harvest==8 && unguarded.insight==16);
+        if(mask==Nightingale)assert(guarded.converts==4 && unguarded.converts==8);
+        if(mask==Owl)assert(guarded.insight==guarded.owlIdeas() && guarded.insight<unguarded.insight);
+        guarded.ritual();assert(guarded.rituals==1);
+        printf("Mask %d unguarded %d guarded %d\n",mask,unguarded.pointsFromMask,guarded.pointsFromMask);
+        Duel fullBlock;fullBlock.mask=mask;fullBlock.longGame=true;fullBlock.tick=Period;
+        fullBlock.town[0].food=2;fullBlock.town[0].wet=0;
+        fullBlock.unlocked|=1<<Eclipse;
+        assert(fullBlock.play(0,0,Eclipse));
+        for(int n=0;n<Warning;++n)fullBlock.step();
+        if(mask==Nightingale)assert(!fullBlock.converts && fullBlock.power[1]==1);
+        if(mask==Moth)assert(fullBlock.harvest<=8 && fullBlock.town[0].food>=0);
+        for(int i=0;i<3;++i)
+        {
+            Journey route;route.begin(63);route.masks[0]=mask;
+            Duel d2;route.pick(i,d2);
+            while(d2.winner<0 && d2.tick<d2.cutoff())
+            {
+                if(d2.tick%Period==0 && d2.countdown())d2.play(0,mask==Owl,Reply[mask]);
+                if(d2.tick%Period==245)
+                {
+                    int side=d2.town[0].population-d2.town[0].followers(0)>=6?0:1;
+                    if(d2.town[side].ready())d2.play(0,side,Fire);
+                    d2.play(0,1-side,Chorus);
+                }
+                if(d2.town[0].burn)d2.play(0,0,Rain);
+                d2.step();
+                assert(d2.power[1]>=0 && d2.town[0].food>=0 && !(d2.countdown() && d2.omen>=0));
+            }
+            printf("Mask %d Maker %d outcome %d stars %d:%d turns %d\n",mask,i,d2.winner,d2.stars(0),d2.stars(1),d2.tick/Period);
+            assert(d2.rituals==6+int(d2.overtime) && !d2.nextRitual() && !d2.countdown());
+        }
+    }
+    // Rehearse the same draft as the capture with distinct legal responses.
+    for(int mode=0;mode<3;++mode)
+    {
+        Journey trip;trip.begin(63);
+        for(int stage=0;stage<3;++stage)
+        {
+            Duel duel;assert(trip.pick(stage==0?1:stage==1?0:2,duel));
+            if(!stage)assert(duel.play(0,0,Twins));
+            if(duel.town[0].ready())duel.play(0,0,Fire);
+            if(duel.town[1].ready())duel.play(0,1,Fire);
+            duel.play(0,1,Chorus);
+            while(duel.winner<0 && duel.tick<duel.cutoff())
+            {
+                if(duel.town[0].burn)duel.play(0,0,Rain);
+                if(duel.tick%Period==245)
+                {
+                    int target=duel.town[0].population-duel.town[0].followers(0)>=6?0:1;
+                    if(mode==2 || (mode==1 && duel.ritualRound()))duel.play(0,0,Twins);
+                    if(duel.town[target].ready())duel.play(0,target,Fire);
+                    duel.play(0,1-target,Chorus);
+                }
+                duel.step();
+            }
+            printf("Mask route %d stage %d mask %d stars %d:%d result %d\n",mode,stage,duel.mask,duel.stars(0),duel.stars(1),duel.winner);
+            if(mode==1)assert(!duel.winner);
+            if(duel.winner || !trip.next(duel))break;
+        }
+    }
+    {
+        Journal log;log.start(63);
+        Journey game;game.begin(log.seed);Duel active;
+        Journey resumed;Duel copy;
+        assert(!log.restore(resumed,copy));
+        for(int stage=0;stage<3;++stage)
+        {
+            int slot=stage==0?1:stage==1?0:2;
+            log.pick(slot);assert(game.pick(slot,active));
+            auto play=[&](int side,int card){
+                if(active.play(0,side,card))log.record(active.tick,side,card);
+            };
+            if(!stage)play(0,Twins);
+            if(active.town[0].ready())play(0,Fire);
+            if(active.town[1].ready())play(1,Fire);
+            play(1,Chorus);
+            while(active.winner<0 && active.tick<active.cutoff())
+            {
+                if(active.town[0].burn)play(0,Rain);
+                if(active.tick%Period==245)
+                {
+                    int target=active.town[0].population-active.town[0].followers(0)>=6?0:1;
+                    if(active.ritualRound())play(0,Twins);
+                    if(active.town[target].ready())play(target,Fire);
+                    play(1-target,Chorus);
+                }
+                if(active.tick==Period+120 || active.tick==Period*8+245)
+                {
+                    log.tick=active.tick;
+                    assert(log.restore(resumed,copy));
+                    assert(resumed.stage==stage && resumed.kept==game.kept && copy.tick==active.tick);
+                    assert(copy.bonds==active.bonds && copy.mask==active.mask && copy.pairMask==active.pairMask);
+                    assert(copy.countdown()==active.countdown() && copy.visitor==active.visitor);
+                    assert(copy.support(0)==active.support(0) && copy.power[0]==active.power[0] && copy.used[0]==active.used[0]);
+                    for(int w=0;w<2;++w)
+                    {
+                        assert(copy.town[w].ideas==active.town[w].ideas && copy.town[w].food==active.town[w].food);
+                        assert(copy.town[w].people[0].x==active.town[w].people[0].x);
+                    }
+                    Journal invalid=log;invalid.size=Journal::Capacity+1;assert(!invalid.restore(resumed,copy));
+                    invalid=log;invalid.moves[0]=31;assert(!invalid.restore(resumed,copy));
+                    invalid=log;invalid.tick=Journal::LimitTicks+1;assert(!invalid.restore(resumed,copy));
+                    invalid=log;invalid.slots[0]=8;assert(!invalid.restore(resumed,copy));
+                    invalid=log;invalid.version=0;assert(!invalid.restore(resumed,copy));
+                }
+                active.step();
+            }
+            log.tick=active.tick;
+            assert(!active.winner && log.restore(resumed,copy)==(stage<2));
+            if(stage<2)assert(game.next(active) && resumed.picking && game.bonds==resumed.bonds);
+        }
+        Journal lost;lost.start(63);lost.pick(0);lost.tick=19*Period;
+        assert(!lost.restore(resumed,copy));
+        puts("Journal replay, offers, finished runs and malformed records passed");
+    }
     Duel timed;timed.longGame=true;
     timed.tick=2*Period-1;timed.streak[0]=1;
     for(auto& t:timed.town)t.convert(0,100);
@@ -271,7 +403,7 @@ int main(){
     {
         Journey run;
         run.begin(seed);
-        int seen=0,skies=0;
+        int seen=0,skies=0,faces=0;
         Duel match;
         for(int i=0;i<Journey::Stops;++i)
         {
@@ -280,6 +412,8 @@ int main(){
             for(int c:run.offers[i]){assert(c>=BaseCards && c<Count && !(seen&(1<<c)));seen|=1<<c;}
             assert(!run.pick(-1,match) && !run.pick(3,match));
             assert(run.pick((seed+i)%3,match) && !run.pick(0,match));
+            assert(match.mask==run.masks[i] && match.mask>=0 && match.mask<NoMask && !(faces&(1<<match.mask)));
+            faces|=1<<match.mask;
             assert(match.town[1].ideas==i*15 && run.handSize()==6+i);
             for(int j=0;j<run.handSize();++j)assert(match.available(0,run.hand(j)));
             assert(!run.next(match));
