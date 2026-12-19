@@ -8,6 +8,7 @@ All paths below are relative to the project. The project scripts and synthesis a
 | Sky.png, Halo.png, Sun.png | Original procedural panorama and glow textures in Tools/Sky.ps1 | Run separately. Inspect sky seams and solar exposure. |
 | M_Firmament.uasset, M_Lantern.uasset | Project material graphs from Tools/Materials.py with Unreal nodes and engine default texture | Tools/Bake.ps1 creates missing graphs and preserves existing ones. |
 | Citizens, houses, landscapes, orbits and effects | Original instancing and animation in Source/ToyWeapons/Maker.cpp | Engine BasicShapes meshes, default shape material and HUD font are Unreal dependencies. Keep engine content under its applicable engine terms. |
+| Seed theme and local ambience | Original composition and synthesis in Source/ToyWeapons/SeedSong.h | 24 kHz mono stream. Eight bars, two answers, plucked and bell layers, wind, crackle and rain. Saved/ToyMix.wav is a generated Unreal master for review only. |
 | Eight two-second signals | Original 24 kHz mono synthesis in Source/ToyWeapons/Glass.h | No samples. Fire, rain, compass, chorus, Herald, Vesper, warning and veil. Tests/Rules.cpp renders signals in memory. |
 
 Before importing anything, record the exact path, creator, source URL or editable project file, license and commercial redistribution terms, evidence location, attribution and conversion steps. Do not ship assets of uncertain origin. Recheck cooking and attribution before packaging. Review Git LFS before adding large changing binaries. Keep generated review media outside Git.

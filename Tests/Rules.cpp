@@ -2,6 +2,7 @@
 #include <cassert>
 #include <cstdio>
 #include "../Source/ToyWeapons/Glass.h"
+#include "../Source/ToyWeapons/SeedSong.h"
 using namespace Seed;
 int main(){
     std::setvbuf(stdout,nullptr,_IONBF,0);
@@ -13,6 +14,31 @@ int main(){
         for(int s:pcm)peak=std::max(peak,std::abs(s));
         assert(peak>1000 && peak<24000 && std::abs(int(pcm[Glass::Samples-1]))<3);
         printf("voice %d peak %d / 32767\n",phrase,peak);
+    }
+    {
+        SeedSong::Player music;
+        int peak=0,previous=0,jump=0;
+        for(int scene=0;scene<5;++scene)
+        {
+            SeedSong::Scene mix{scene==2,scene>=1,scene>=2,true,scene==1,scene==3,scene==4?0.f:1.f};
+            int16_t block[1200];
+            double energy=0;
+            for(int n=0;n<120;++n)
+            {
+                music.render(mix,block,1200);
+                for(int x:block)
+                {
+                    energy+=double(x)*x;
+                    peak=std::max(peak,std::abs(x));
+                    jump=std::max(jump,std::abs(x-previous));
+                    previous=x;
+                }
+            }
+            assert(energy>1e9);
+            printf("score scene %d rms %.1f\n",scene,std::sqrt(energy/144000));
+        }
+        printf("score peak %d max sample step %d\n",peak,jump);
+        assert(peak<12000 && jump<4500 && music.cursor==8*SeedSong::Player::Beat);
     }
     Duel d;
     assert(d.play(0,0,Fire) && d.town[0].fire);

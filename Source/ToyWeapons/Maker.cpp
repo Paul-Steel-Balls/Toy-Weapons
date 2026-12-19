@@ -1,5 +1,6 @@
 #include "Maker.h"
 #include "Glass.h"
+#include "AudioMixerBlueprintLibrary.h"
 #include "Camera/CameraActor.h"
 #include "Camera/CameraComponent.h"
 #include "Components/DirectionalLightComponent.h"
@@ -67,7 +68,9 @@ void AMakerHUD::BeginPlay()
     Cam->PostProcessSettings.VignetteIntensity=0.48f;
     PlayerOwner->bAutoManageActiveCameraTarget=false;
     PlayerOwner->SetViewTarget(Camera);
-    Muted=Capture || FParse::Param(FCommandLine::Get(),TEXT("NoSound"));
+    RecordMix=Capture && FParse::Param(FCommandLine::Get(),TEXT("DeterministicAudio"));
+    Muted=(Capture && !RecordMix) || FParse::Param(FCommandLine::Get(),TEXT("NoSound"));
+    if(RecordMix)UAudioMixerBlueprintLibrary::StartRecordingOutput(this,60.f);
     PlayerOwner->bShowMouseCursor=true;
     PlayerOwner->SetInputMode(FInputModeGameAndUI().SetHideCursorDuringCapture(false));
     for(int I=0;I<3;++I)
@@ -708,10 +711,10 @@ void AMakerHUD::Controls(float Dt)
 {
     auto Press=[&](FKey K){return PlayerOwner->WasInputKeyJustPressed(K);};
     if(Press(EKeys::Escape)){UKismetSystemLibrary::QuitGame(this,PlayerOwner,EQuitPreference::Quit,false);return;}
-    if(Press(EKeys::M))Muted=!Muted;
+    if(Press(EKeys::M)){Muted=!Muted;if(Muted)StopMusic();}
     if(Press(EKeys::G)){Guide=!Guide;Hide=false;Hover=-1;}
     if(Guide)return;
-    if(Press(EKeys::R)){Match=Seed::Duel();Bank=0;Paused=false;Speed=1;Focus(2);WorldIndex=0;Angle=0;WarningTurn=-1;}
+    if(Press(EKeys::R)){StopMusic();Score={};Match=Seed::Duel();Bank=0;Paused=false;Speed=1;Focus(2);WorldIndex=0;Angle=0;WarningTurn=-1;}
     if(Press(EKeys::SpaceBar))Paused=!Paused;
     if(Press(EKeys::F))Speed=Speed==1?3:1;
     if(Press(EKeys::H)) {Hide=!Hide;Hover=-1;}
@@ -733,6 +736,40 @@ void AMakerHUD::Controls(float Dt)
         if(Press(Keys[C]) || (Hover==C && Press(EKeys::LeftMouseButton)))
             if(Match.play(0,WorldIndex,C))Chime(C==Seed::Veil?7:C);
 }
+void AMakerHUD::StopMusic()
+{
+    if(IsValid(Ensemble))Ensemble->FadeOut(.05f,0.f);
+    for(auto& Signal:Signals)if(Signal.IsValid())Signal->FadeOut(.05f,0.f);
+    Signals.Reset();
+    Ensemble=nullptr;Stream=nullptr;
+}
+
+void AMakerHUD::UpdateMusic()
+{
+    if(Muted)return;
+    if(!Stream)
+    {
+        Stream=NewObject<USoundWaveProcedural>(this);
+        Stream->SetSampleRate(Glass::Rate);
+        Stream->NumChannels=1;
+        Stream->Duration=INDEFINITELY_LOOPING_DURATION;
+    }
+    const auto& Town=Match.town[WorldIndex];
+    SeedSong::Scene Mix{WorldIndex==1,Town.houses>=5,Town.houses>=8,Town.fire || Town.burn>0,
+        Town.wet>520,Match.omen>=0 || Town.burn>0 || Match.streak[1]>0,
+        Zoom==3?1.f:Zoom==2?.58f:Zoom==1?.15f:0.f};
+    // Keep about 200 ms buffered. Bound catch-up even if the mixer is behind.
+    constexpr int AudioFrames=1200;
+    for(int N=0;N<4 && Stream->GetAvailableAudioByteCount()<4*AudioFrames*2;++N)
+    {
+        int16 PCM[AudioFrames];
+        Score.render(Mix,PCM,AudioFrames);
+        Stream->QueueAudio(reinterpret_cast<const uint8*>(PCM),sizeof(PCM));
+    }
+    if(!IsValid(Ensemble))
+        Ensemble=UGameplayStatics::SpawnSound2D(this,Stream);
+}
+
 void AMakerHUD::Chime(int Phrase)
 {
     if(Muted)return;
@@ -745,12 +782,23 @@ void AMakerHUD::Chime(int Phrase)
     Bell->Duration=2.f;
     Bell->QueueAudio(reinterpret_cast<const uint8*>(PCM.GetData()),PCM.Num()*sizeof(int16));
     if(auto* Sound=UGameplayStatics::SpawnSound2D(this,Bell))
+    {
+        Signals.RemoveAll([](const auto& Signal){return !Signal.IsValid() || !Signal->IsPlaying();});
+        Signals.Add(Sound);
         Sound->FadeOut(2.f,0.f);
+    }
 }
 void AMakerHUD::Showcase()
 {
     if(ViewTime<4+Shot*2)return;
     const TCHAR* Shots[]={TEXT("Village"),TEXT("Hearth"),TEXT("Planet"),TEXT("System"),TEXT("City")};
+    if(RecordMix && (Shot==5 || Shot==6))
+        for(EInputEvent E:{IE_Pressed,IE_Released})
+            PlayerOwner->InputKey(FInputKeyEventArgs(GetWorld()->GetGameViewport()->Viewport,
+                FInputDeviceId::CreateFromInternalId(0),EKeys::M,E,FPlatformTime::Cycles64()));
+    if(RecordMix && Shot==24)
+        UAudioMixerBlueprintLibrary::StopRecordingOutputToAnyPath(this,EAudioRecordingExportType::WavFile,
+            TEXT("ToyMix"),FPaths::ConvertRelativePathToFull(FPaths::ProjectDir()/TEXT("Saved")));
     if(Shot==19){WorldIndex=1;Paused=true;}
     if(Shot==20)
     {
@@ -868,6 +916,7 @@ void AMakerHUD::Tick(float Dt)
     if(!Camera)return;
     ViewTime+=FMath::Min(Dt,.1f);
     Controls(Dt);
+    UpdateMusic();
     for(int C=0;C<Seed::Count;++C)
         CardLift[C]=FMath::Lerp(CardLift[C],Hover==C?1.f:0.f,1.f-FMath::Exp(-15.f*Dt));
     if(Capture){if(ViewTime>4)FrameTimes.Add(Dt*1000);Showcase();}
@@ -954,7 +1003,7 @@ void AMakerHUD::DrawHUD()
             TEXT("LEGACY   /   At orbit 10 or simultaneous invention, ideas + 5 per home"),
             TEXT("and 3 per follower decide succession. Both worlds live on.")};
         for(int I=0;I<9;++I) Text(Lines[I],X-381*S,T+(143+I*34)*S,19,I==0 || I==5 || I==6 || I==7?Gold:Milk);
-        Text(TEXT("G    Return to the sky             M    Toggle chimes"),X,T+481*S,20,Teal,true);
+        Text(TEXT("G    Return to the sky             M    Toggle audio"),X,T+481*S,20,Teal,true);
         return;
     }
     const auto& Town=Match.town[WorldIndex];
@@ -1080,7 +1129,7 @@ void AMakerHUD::DrawHUD()
     }
     Panel(19*S,Y-125*S,355,108);
     Panel(Right+42*S,Y-125*S,280,108);
-    Text(TEXT("G   Rules       M   Chimes"),Right+64*S,Y-111*S,18,Gold);
+    Text(Muted?TEXT("G   Rules       M   Muted"):TEXT("G   Rules       M   Audio on"),Right+64*S,Y-111*S,18,Gold);
     Text(TEXT("TAB   World      C   Follow citizen"),32*S,Y-111*S,18,Gold);
     Text(TEXT("Wheel    Zoom      A / D    Orbit"),32*S,Y-81*S,16);
     Text(TEXT("O   Sky     P   Planet     V   Village     B   Street"),32*S,Y-52*S,15);

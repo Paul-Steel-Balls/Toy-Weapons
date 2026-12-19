@@ -3,6 +3,7 @@
 #include "GameFramework/GameModeBase.h"
 #include "GameFramework/HUD.h"
 #include "Seed.h"
+#include "SeedSong.h"
 #include "Maker.generated.h"
 
 class UInstancedStaticMeshComponent;
@@ -34,6 +35,13 @@ public:
     virtual void DrawHUD() override;
 private:
     Seed::Duel Match;
+    SeedSong::Player Score;
+    UPROPERTY() TObjectPtr<class USoundWaveProcedural> Stream;
+    UPROPERTY() TObjectPtr<class UAudioComponent> Ensemble;
+    TArray<TWeakObjectPtr<UAudioComponent>> Signals;
+    bool RecordMix=false;
+    void UpdateMusic();
+    void StopMusic();
     int Citizen=-1;
     int WorldIndex=0,Zoom=2,Hover=-1,Shot=0,Speed=1;
     double Bank=0,Angle=0,Time=0,ViewTime=0;

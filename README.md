@@ -13,7 +13,7 @@ Press **1** within 18 simulation seconds to give Luma its first fire while the e
 | Mouse wheel or O / P / V / B | System, planet, village, hearth |
 | A / D | Orbit the settlement |
 | C / V | Follow the next person or leave follow mode |
-| G / M | Open the rules and pause time, or toggle chimes |
+| G / M | Open the rules and pause time, or toggle all game audio |
 | Space / F | Pause time or toggle triple speed |
 | H / R / Esc | Hide interface, restart duel, quit |
 
@@ -32,6 +32,8 @@ From Windows PowerShell at the project root, use the following commands. Close t
 ```
 
 The launcher looks up 5.9 in the current user's Unreal Engine Builds registry key. UE_ROOT may point to the installation containing Engine. The local test command uses Visual Studio 18 Community, MSVC 14.50. See KNOWN_ISSUES.md for the specific build export warning. A successful wrapper finishes with Completed N local actions and exits 0. The editor smoke test uses -Smoke. The capture run exits automatically. Game output is in Saved/Play/Game.log. Images go in Saved.
+
+For an audio pass, use `.\Tools\Play.ps1 -Capture -Mix` instead of silent capture. Run `.\Tools\Verify.ps1` and `.\Tools\VerifyMix.ps1`. The offline Unreal master is Saved/ToyMix.wav. Check the first gift, the intentional two-second mute near 14 seconds, the return to orbit, both cultures and restart. Listen separately on real hardware. Run `.\Tools\Continuity.ps1` after updating HANDOFF.md for the verified revision.
 
 Tools/Illuminate.ps1 and Tools/Sky.ps1 regenerate original art with Windows PowerShell and System.Drawing. Run each in a fresh PowerShell session. Tools/Bake.ps1 runs Tools/Materials.py through the installed Unreal Python commandlet. It creates any missing lantern and sky materials. No regeneration is needed to play.
 
