@@ -57,3 +57,7 @@ UE 5.9 rebuilt successfully. Reviewed all nine 1440x900 captures on D3D11 RX 770
 GitHub confirmed Checkpoint 07 at da5d2e5. Hover shows the immediate result on the selected world. The Concord warning now accounts for Vesper needing four followers on Luma. The first Sable capture found both worlds shielded, then Vesper won on the next return. Both states are now regression tests. A keyboard restart, world switch and pause confirm that Chorus would gain three undecided residents on Sable, taking none from Vesper and spending one of three power.
 
 MSVC tests passed for 11 match policies, eight signals, forecast edge cases, both Concord requirements and spacing. Unreal 5.9 rebuilt and all twelve 1440x900 views passed verification and visual review. D3D11 on RX 7700 XT, 24,556 offscreen tick samples, median 1.97 ms and p95 2.52 ms. The hover is simulated. Physical mouse, speaker playback and displayed frame rate remain open.
+
+## Checkpoint 09 - continuity
+
+The six new production documents and AGENTS links are in place. Tools/Continuity.ps1 checked the handoff against a94902b, the document index and the registered Content filenames. Revalidated the existing twelve captures and native suite. No game code changed. The next implementation is the first adaptive music and ambience pass.

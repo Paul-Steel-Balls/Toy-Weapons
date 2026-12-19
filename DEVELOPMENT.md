@@ -1,4 +1,10 @@
-# Developer handoff
+# Development reference
+
+Start with AGENTS.md and HANDOFF.md. Git excludes editor binaries, caches and captures. On a new checkout use the matching Unreal installation and Visual Studio toolchain, then rebuild with README.md before launch. If restoring a verified ZIP, extract separately and compare changes before merging. Never overwrite active work.
+
+## Checkpoint procedure
+
+Review the working tree and target branch. Test code and inspect fresh output before committing. Record the tested game commit in HANDOFF.md after the code commit, then commit the updated handoff separately so no file must contain its own commit hash. Use Tools/Continuity.ps1 to compare game paths with the recorded revision. For documentation-only work keep the last tested game hash. Push verified commits to origin/main and compare git rev-parse HEAD with git ls-remote origin refs/heads/main. A verified local ZIP via Tools/Checkpoint.ps1 is the fallback. A source-only clone needs fresh captures before archiving.
 
 Checkpoint 08 adds DoubleVeil.png, Concord.png and Forecast.png to the capture run. Card previews run play on a copy of the live duel. Keep immediate outcomes in the rules layer and do not simulate future ticks on hover.
 

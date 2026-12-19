@@ -1,4 +1,4 @@
-# Roadmap | checkpoint 08
+# Roadmap
 
 ## Current handoff
 
@@ -15,6 +15,14 @@ Two cultures, nine views, named people and friends, dedicated timber routes, far
 3. Test multiple walking routes and camera angles under crowding. Check the new shoulder spacing and greeting gestures in motion. Verify character visibility near towers and farms.
 4. Add neighborhood-led civic projects with distinct silhouettes and strategic tradeoffs. Improve the ground terrain, sky transitions and planetary coastlines. Assess Blender availability.
 5. Inspect the HUD at additional resolutions. Add save and replay support. Evaluate packaging including non-asset PNG dependencies.
+
+## Audio production
+
+1. Build an original theme and environmental ambience. Vary instrumentation with town growth, world and camera range. Keep the initial eight intervention and event signals recognizable.
+2. Add original movement and construction effects, fire and rain beds, directional activity and smooth distance transitions. Prioritize omens over music during rival threats.
+3. Develop historical themes for first discoveries, recovery, launches and succession. Add independent level controls and accessible visual equivalents. Review transitions at 1x and 3x and log listening results each pass.
+
+Follow AUDIO_DIRECTION.md and register every source in ASSET_REGISTRY.md. Apply QUALITY_STANDARDS.md throughout development.
 
 ## Later
 

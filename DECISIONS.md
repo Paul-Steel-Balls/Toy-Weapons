@@ -27,3 +27,5 @@
 - Checkpoint 07 separates visible body spacing from route timing because earlier route changes altered conversion outcomes. Six fixed-step separation passes keep hoods apart around a 43-unit hearth radius. Interpolate the same positions for cutaways and camera targeting. This approximation can still slide under heavy crowding.
 
 - Checkpoint 08 uses a copy of the duel for card previews. Applying the same play function handles conversion caps, grain storage, rescue, shields and dependence without maintaining another rules engine. Report immediate outcomes only. Both Concord thresholds use the same margin in victory checks and warnings. Keep double shielding, the resulting victory and restart as separate rendered checks.
+
+- Checkpoint 09 records a verified game hash separately from later handoff-only commits. The continuity check detects missing documents, missing asset names and game changes since that revision. It cannot validate artistic quality, license terms or a remote push. Use the review standards and live Git checks too.

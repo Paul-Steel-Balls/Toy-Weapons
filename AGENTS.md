@@ -1,4 +1,17 @@
-﻿# TOY WEAPONS — AUTHORITATIVE PROJECT BRIEF
+# TOY WEAPONS — AUTHORITATIVE PROJECT BRIEF
+
+## Permanent continuity protocol
+
+Read this brief and [HANDOFF.md](HANDOFF.md) at every start or resumption. The dated restart stop below was completed at Checkpoint 06. Retain the full brief and all standing owner directives. The latest handoff is the current state. Inspect git status, branch, remote and local changes before touching work. Never reset to recover context.
+
+- [GAME_DESIGN.md](GAME_DESIGN.md) defines playable rules. [ROADMAP.md](ROADMAP.md) orders future work. [DECISIONS.md](DECISIONS.md) explains tradeoffs.
+- [ART_DIRECTION.md](ART_DIRECTION.md), [AUDIO_DIRECTION.md](AUDIO_DIRECTION.md) and [QUALITY_STANDARDS.md](QUALITY_STANDARDS.md) guide production and recurring player review. Record origins and rights in [ASSET_REGISTRY.md](ASSET_REGISTRY.md).
+- [README.md](README.md) covers launch and verification. [DEVELOPMENT.md](DEVELOPMENT.md) maps implementation and recovery. Consult [KNOWN_ISSUES.md](KNOWN_ISSUES.md) and [OWNER_ACTION_REQUIRED.md](OWNER_ACTION_REQUIRED.md) for outstanding problems.
+- [CHANGELOG.md](CHANGELOG.md) summarizes shipped checkpoints. [PROGRESS.md](PROGRESS.md) records evidence and discoveries. Avoid repeating the same log in every document.
+
+Monitor remaining context where supported. Save incrementally. Before a major transition, compaction, session end or restart, save work, record decisions, status, discoveries, unfinished changes and exact blockers, then refresh HANDOFF.md. Verify the build where practical, review actual results and commit and push verified work using the owner workflow. Check the live remote hash. If blocked, preserve local changes and the verified ZIP fallback, distinguish unverified work and record the precise failure. Never overwrite owner edits.
+
+Use native compaction when available and continue afterward. Recover from the repository even if a conversation summary exists. If a new session is necessary, leave the next concrete action and commands in the handoff. Only report a replacement session if it was actually started. Continue autonomously within permissions and usage.
 
 ## ROLE
 

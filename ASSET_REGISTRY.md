@@ -1,0 +1,13 @@
+# Asset registry
+
+All paths below are relative to the project. The project scripts and synthesis are original work in this repository. Generated files live under Content/Illuminations. No external music, samples, character packs or fonts are bundled at this checkpoint.
+
+| Asset | Source and provenance | Rebuild or use |
+| --- | --- | --- |
+| 0.png, 1.png, 2.png, 3.png, 4.png | Original seeded illustration code in Tools/Illuminate.ps1 | Run in fresh Windows PowerShell. Order is First Fire, Sweet Rain, Star Compass, The Chorus, Moon Veil. |
+| Sky.png, Halo.png, Sun.png | Original procedural panorama and glow textures in Tools/Sky.ps1 | Run separately. Inspect sky seams and solar exposure. |
+| M_Firmament.uasset, M_Lantern.uasset | Project material graphs from Tools/Materials.py with Unreal nodes and engine default texture | Tools/Bake.ps1 creates missing graphs and preserves existing ones. |
+| Citizens, houses, landscapes, orbits and effects | Original instancing and animation in Source/ToyWeapons/Maker.cpp | Engine BasicShapes meshes, default shape material and HUD font are Unreal dependencies. Keep engine content under its applicable engine terms. |
+| Eight two-second signals | Original 24 kHz mono synthesis in Source/ToyWeapons/Glass.h | No samples. Fire, rain, compass, chorus, Herald, Vesper, warning and veil. Tests/Rules.cpp renders signals in memory. |
+
+Before importing anything, record the exact path, creator, source URL or editable project file, license and commercial redistribution terms, evidence location, attribution and conversion steps. Do not ship assets of uncertain origin. Recheck cooking and attribution before packaging. Review Git LFS before adding large changing binaries. Keep generated review media outside Git.
