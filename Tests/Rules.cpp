@@ -1,4 +1,5 @@
 #include "../Source/ToyWeapons/Seed.h"
+#include "../Source/ToyWeapons/Reactions.h"
 #include "../Source/ToyWeapons/Journal.h"
 #include <cassert>
 #include <cstdio>
@@ -7,6 +8,33 @@
 using namespace Seed;
 int main(){
     std::setvbuf(stdout,nullptr,_IONBF,0);
+    {
+        Duel g;g.longGame=true;g.patron=Briar;g.unlocked|=1<<Orchard;
+        g.town[0].food=30;g.town[0].ideas=87;g.town[0].timber=4;
+        Reactions fx;
+        auto cast=[&](int w,int c,double at)
+        {
+            Duel old=g;assert(g.play(0,w,c));fx.observe(old,g,at,c,w);
+        };
+        cast(0,Rain,1);cast(0,Orchard,1.2);cast(1,Chorus,1.3);
+        auto& a=fx.side[0];auto& b=fx.side[1];
+        assert(g.tick==0 && a.rain==1 && a.fruit==1.2 && a.overflow==10);
+        assert(a.star==1.2 && a.sparks==20 && b.star<0 && b.rain<0);
+        int joined=0;
+        for(auto p:b.people)if(p.joined==1.3 && p.side==0)++joined;
+        assert(joined==3 && a.wood==1 && a.plot==2);
+        Duel old=g;g.step();fx.observe(old,g,1.35);
+        assert(a.raised[2]==1.35 && a.sparks==20 && a.wood==1);
+        assert(b.raised[2]<0 && fx.until>5);
+        old=g;g.town[1].ideas=100;fx.observe(old,g,2);
+        assert(b.star==2 && a.star==1.2);
+        Duel sealed;sealed.town[1].veiled=true;old=sealed;
+        assert(sealed.play(0,1,Rain));
+        Reactions shield;shield.observe(old,sealed,1,Rain,1);
+        for(auto p:shield.side[1].people)assert(p.joined<0);
+        assert(shield.side[1].rain==1 && shield.side[1].star<0);
+        puts("World reactions, rapid gifts, joiners, building and two scores passed");
+    }
     for(int phrase=0;phrase<14;++phrase)
     {
         int16_t pcm[Glass::Samples];

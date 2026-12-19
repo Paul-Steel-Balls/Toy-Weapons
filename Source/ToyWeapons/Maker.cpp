@@ -116,6 +116,7 @@ void AMakerHUD::BeginPlay()
     Super::BeginPlay();
     Capture=FParse::Param(FCommandLine::Get(),TEXT("ToyCapture"));
     Stability=Capture && FParse::Param(FCommandLine::Get(),TEXT("ToyStability"));
+    Reel=Capture && FParse::Param(FCommandLine::Get(),TEXT("ToyReel"));
     QuickReview=Capture && FParse::Param(FCommandLine::Get(),TEXT("ToyQuickReview"));
     Scene=GetWorld()->SpawnActor<AActor>();
     auto* Root=NewObject<USceneComponent>(Scene);
@@ -343,8 +344,15 @@ void AMakerHUD::Village(int W)
         return FVector::Dist2D(Offset,Ray*U)<Radius && FacePosition.Z+Ray.Z*Nearest<Base.Z+Height;
     };
     const uint32 Roof=W?0xbb385c:0x167e90,Leaf=W?0xe98061:0x4cb398,Grass=W?0xd09965:0x77bb83;
+    const auto& R=Reactions.side[W];
+    auto Envelope=[](double Age,double In,double Hold,double Out)
+    {return FMath::SmoothStep(0.,In,Age)*(1.-FMath::SmoothStep(Hold,Out,Age));};
+    double Rise=1;
     auto Put=[&](int K,uint32 C,FVector V,FVector S,FQuat D=FQuat::Identity,bool G=false)
-    {Model(K,C,O+Q.RotateVector(V),S,Q*D,G);};
+    {
+        if(Rise!=1){V.Z=445+(V.Z-445)*Rise;S.Z*=Rise;}
+        Model(K,C,O+Q.RotateVector(V),S,Q*D,G);
+    };;
     Globes[W]->SetWorldLocationAndRotation(O,Q);
     // Wind-sheared banks, with open gaps over the pole.
     FRandomStream Rand(891+W);
@@ -370,8 +378,8 @@ void AMakerHUD::Village(int W)
             for(int J=0;J<10;++J)
             {
                 double Drop=J*20.;
-                double R=332+46*sin(J*.207);
-                Put(Ball,J%2?0x4dbaba:0x55cbd4,Ring(R,B,423-Drop),FVector(21,18,39),Yaw(B));
+                double Radius=332+46*sin(J*.207);
+                Put(Ball,J%2?0x4dbaba:0x55cbd4,Ring(Radius,B,423-Drop),FVector(21,18,39),Yaw(B));
                 double U=fmod(J*.19+Time*.56,1.);
                 Put(Ball,0xbafaf1,Ring(343+46*sin(U*2.04),B,427-U*186),FVector(3,5,17),Yaw(B));
             }
@@ -438,14 +446,71 @@ void AMakerHUD::Village(int W)
             Put(Ball,W?Rose:0xea8737,P+FVector(0,0,8),FVector(4));
         }
     }
+    // The future house has a real address, even when the timber came from a card.
+    static const FVector2D Plots[]={
+        {155,0},{-60,182},{58,-179},{39,190},{-42,-186},{145,192},
+        {-147,-204},{150,-190},{-152,200},{-235,0},{8,270},{0,-265}};
+    auto Plot=[](int I){return FVector(Plots[I].X,Plots[I].Y,445);};
+    if(T.houses<12 && T.timber && !Obstructs(Plot(T.houses),42,39))
+    {
+        FVector Home=Plot(T.houses);
+        Put(Drum,Wood,Home,FVector(73,73,4));
+        Put(Drum,0xe6a252,Home+FVector(0,0,2),FVector(66,66,3));
+        for(int J=0;J<FMath::Min(T.timber,6+T.houses);++J)
+        {
+            double A=J*2*PI/(6+T.houses);
+            Put(Block,Wood,Home+Ring(27,A,13),FVector(6,7,22),Yaw(A));
+            Put(Block,Gold,Home+Ring(27,A,25),FVector(7,8,3),Yaw(A));
+        }
+        for(int J=0;J<FMath::Min(6,T.timber);++J)
+            Put(Block,Wood,Home+FVector((J%3-1)*9,0,9+(J/3)*9),FVector(8,36,8));
+    }
+    double WoodAge=ViewTime-R.wood;
+    if(WoodAge<1.1 && R.plot>=0 && R.plot<12 && Citizen<0)
+    {
+        FVector From(170,104,476);
+        if(R.woodSource>=0 && R.woodSource<T.population)
+        {
+            const auto& Worker=T.people[R.woodSource];
+            From=FVector(Worker.drawX(Alpha),Worker.drawY(Alpha),473);
+        }
+        for(int J=0;J<(R.woodSource<0?3:1);++J)
+        {
+            double U=FMath::SmoothStep(0.,.78,WoodAge-J*.12);
+            if(U<=0 || U>=1)continue;
+            FVector End=Plot(R.plot)+FVector((J-1)*10,0,18);
+            FVector Log=FMath::Lerp(From,End,U)+FVector(0,0,102*sin(U*PI));
+            FQuat Axis=Yaw((1-U)*2.3)*FQuat(FVector::ForwardVector,PI*.5);
+            Put(Drum,Wood,Log,FVector(12,12,47),Axis);
+            for(int Side:{-1,1})
+            {
+                Put(Drum,Gold,Log+Axis.RotateVector(FVector(0,0,Side*14)),FVector(13,13,3),Axis);
+                Put(Drum,0xf7bf75,Log+Axis.RotateVector(FVector(0,0,Side*24)),FVector(10,10,1),Axis);
+            }
+        }
+    }
     for(int I=0;I<T.houses;++I)
     {
-        // Open the four diagonal farm and lumber lanes and leave a sightline
-        // from the western rim to the hearth. The eastern mill has its own plot.
-        static const FVector2D Plots[]={
-            {155,0},{-60,182},{58,-179},{39,190},{-42,-186},{145,192},
-            {-147,-204},{150,-190},{-152,200},{-235,0},{8,270},{0,-265}};
-        FVector P(Plots[I].X,Plots[I].Y,445);
+        Rise=1;
+        double BuildAge=ViewTime-R.raised[I];
+        FVector P=Plot(I);
+        if(BuildAge<2.25 && !Obstructs(P,50,145))
+        {
+            // Lay the sill, then raise the walls. Finish with a small shower
+            // of sawdust and a spring in the roof.
+            Put(Drum,Wood,P,FVector(72,72,8));
+            for(int J=0;J<6;++J)
+            {
+                double U=FMath::SmoothStep(.1,.65,BuildAge-.04*J)*(1.-FMath::SmoothStep(.62,.96,BuildAge));
+                Put(Block,0xdf904a,P+Ring(27,J*PI/3,4+17*U),FVector(6,7,4+34*U),Yaw(J*PI/3));
+            }
+            double U=FMath::SmoothStep(1.15,2.22,BuildAge);
+            if(U>0)for(int J=0;J<16;++J)
+                Put(Ball,Gold,P+Ring(36+24*U,J*2.4,5+(39+J%5*6)*sin(U*PI)),FVector(5*(1-U)),FQuat::Identity,true);
+        }
+        if(BuildAge<.62)continue;
+        Rise=FMath::SmoothStep(.59,1.5,BuildAge);
+        if(BuildAge>1.5 && BuildAge<1.9)Rise+=.048*sin((BuildAge-1.5)*PI/.4);
         double A=atan2(P.Y,P.X);
         FQuat D=Yaw(A);
         auto Part=[&](int K,uint32 C,double X,double Z,FVector Size,bool G=false)
@@ -520,8 +585,8 @@ void AMakerHUD::Village(int W)
                 FQuat Tilt=Yaw(Time*.7+Axis*PI*.5)*FQuat(FVector::ForwardVector,1.26);
                 for(int J=0;J<32;++J)
                 {
-                    double R=J*PI/16;
-                    Put(Block,Gold,P+FVector(0,0,H+97)+Tilt.RotateVector(Ring(27,R)),FVector(2,6,2),Tilt*Yaw(R),true);
+                    double Arc=J*PI/16;
+                    Put(Block,Gold,P+FVector(0,0,H+97)+Tilt.RotateVector(Ring(27,Arc)),FVector(2,6,2),Tilt*Yaw(Arc),true);
                 }
             }
             Part(Ball,Gold,0,H+97,FVector(23),true);
@@ -535,6 +600,7 @@ void AMakerHUD::Village(int W)
                 Put(Block,W?Rose:Teal,P+FVector(3+J*5,3*sin(Time*3+J),H+62),FVector(6,2,12-J));
         }
     }
+    Rise=1;
     // Covered galleries connect neighboring districts as the town grows.
     for(int Side:{-1,1})
     {
@@ -555,20 +621,52 @@ void AMakerHUD::Village(int W)
             Put(Ball,Gold,Span+FVector(0,Edge*12,23),FVector(7,7,10),FQuat::Identity,T.fire);
         }
     }
-    // Terraces of millet near the foragers.
-    for(int J=-1;J<=1;J+=2)
+    // A wave of leaves follows the drops down each row. Food controls
+    // the lasting head height. Sunfruit grows in pairs above the terraces.
+    double Shower=ViewTime-R.rain,Fruit=ViewTime-R.fruit;
+    for(int J:{-1,1})
     {
         FVector Farm(-178,J*104,446);
         Put(Block,Wood,Farm,FVector(86,70,4));
         for(int I=0;I<5;++I)
         {
-            Put(Block,0x55343a,Farm+FVector(0,I*13-26,2),FVector(81,9,3));
+            Put(Block,T.wet?0x432d46:0x684038,Farm+FVector(0,I*13-26,2),FVector(81,9,3));
             for(int K=0;K<8;++K)
             {
-                double H=6+(T.food*.28)+sin(I+K+Time)*2;
                 FVector Stem=Farm+FVector(K*10-35,I*13-26,4);
+                double Ripple=Envelope(Shower-.075*K-.052*I,.47,1.5,2.9);
+                double Bloom=Envelope(Fruit-.06*K,.46,1.45,2.65);
+                double H=6+T.food*.34+sin(I+K+Time)*1.7+Ripple*22+Bloom*9;
+                FVector Tip=Stem+FVector(0,0,H);
                 Put(Drum,0x729340,Stem+FVector(0,0,H*.5),FVector(2,2,H));
-                Put(Ball,Gold,Stem+FVector(0,0,H),FVector(5,5,8));
+                Put(Ball,T.wet?0x99ce40:Gold,Tip,FVector(5,5,9));
+                if(T.wet || Ripple>0 || Bloom>0)
+                    for(int S:{-1,1})
+                        Put(Ball,S>0?0x90cd42:0x40ad59,Stem+FVector(S*(3+Ripple*2),0,H*.64),
+                            FVector(3,5,9+Ripple*9),FQuat(FVector::RightVector,.85*S));
+                if(Bloom>0 && (K%2==0 && I%2==0))
+                {
+                    FVector Bud=Tip+FVector(0,0,6*Bloom);
+                    Put(Ball,0xff9c12,Bud,FVector(16,16,18)*Bloom);
+                    Put(Ball,Gold,Bud+FVector(-4,0,4)*Bloom,FVector(8,9,9)*Bloom,FQuat::Identity,true);
+                    Put(Ball,Leaf,Bud+FVector(3,0,10)*Bloom,FVector(11,6,4)*Bloom,FQuat(FVector::RightVector,-.55));
+                }
+            }
+        }
+        if(Shower<2.7 && Citizen<0)
+        {
+            for(int K=0;K<19;++K)
+            {
+                double U=(Shower-K*.075)/.96;
+                if(U<=0 || U>1)continue;
+                FVector Base=Farm+FVector(K*23%78-39,K*19%64-32,10);
+                if(U<.76)
+                    Put(Ball,0x42aae2,Base+FVector(0,0,181*(1-U*U/.5776)),FVector(4,4,21),FQuat::Identity,true);
+                else for(int N=0;N<4;++N)
+                {
+                    double V=(U-.76)/.24;
+                    Put(Ball,0x74deff,Base+Ring(14*V,N*PI*.5,22*sin(V*PI)),FVector(5*(1-V)),FQuat::Identity,true);
+                }
             }
         }
     }
@@ -669,11 +767,12 @@ void AMakerHUD::Village(int W)
             if(J%8==0)Put(Ball,Milk,Gem,FVector(13,13,3),FQuat::Identity,true);
         }
     }
-    if(T.wet>520)
+    bool Monsoon=Shower>50 && T.wet>600;
+    if(T.wet>520 && (Shower<2.5 || Monsoon))
     {
         for(int I=0;I<130;++I)
         {
-            double Phase=fmod(Time*1.7+I*.1423,1.);
+            double Phase=fmod((Monsoon?Time:Shower)*1.7+I*.1423,1.);
             FVector Rain=Ring(40+I*13%224,I*2.4,450+250*(1-Phase));
             if(Obstructs(Rain,18,10))continue;
             Put(Drum,0x67bfea,Rain,FVector(1,1,13),FQuat::Identity,true);
@@ -696,33 +795,89 @@ void AMakerHUD::Village(int W)
             Put(Peak,Roof,Post+FVector(0,0,35),FVector(13,13,6));
         }
     }
-    if(T.pulse>0)
+    // Effects use planet-local positions, so they survive camera changes.
+    auto Glint=[&](FVector At,double Size,uint32 Tint)
     {
-        // Luminous glyphs expand from a gift's point of arrival.
-        if(T.lastGift==Seed::Compass || T.lastGift==Seed::Chorus)
+        if(Size<.3)return;
+        Put(Ball,Milk,At,FVector(.55*Size),FQuat::Identity,true);
+        for(int Axis=0;Axis<3;++Axis)
         {
-            double Age=1.-T.pulse/80.;
-            for(int J=0;J<12;++J)
+            FVector Scale(.21*Size);Scale[Axis]=(Axis==2?2.35:1.65)*Size;
+            Put(Ball,Tint,At,Scale,FQuat::Identity,true);
+        }
+    };
+    double Insight=ViewTime-R.inspiration,Ascend=ViewTime-R.star;
+    double Joy=Envelope(Ascend,.7,2.,3.3);
+    FVector Summit=Zoom==1?FVector(0,0,728):Ring(139,Angle+PI-.69,535);
+    if(Insight<2.25 && Citizen<0)
+    {
+        int Count=FMath::Clamp(1+R.sparks/4,1,7);
+        for(int J=0;J<Count;++J)
+        {
+            const auto& Thinker=T.people[(R.source+J)%T.population];
+            bool Surplus=R.overflow>0 && R.inspiration==R.fruit;
+            FVector From(Thinker.drawX(Alpha),Thinker.drawY(Alpha),497);
+            if(Surplus)
             {
-                double B=J*PI/6+Age*PI*.78;
-                FVector Spark=Ring(90+Age*85,B,460+Age*145+sin(B*3)*22);
-                double H=(1-Age)*22;
-                if(T.lastGift==Seed::Compass)
+                double V=FMath::SmoothStep(.18,.84,Fruit-.055*J);
+                if(V>0 && V<1)
                 {
-                    for(int K=0;K<2;++K)
-                        Put(Block,Gold,Spark,FVector(2,3,H*(K?1.:2.)),Yaw(B)*FQuat(FVector::ForwardVector,K*PI*.5),true);
-                }
-                else
-                {
-                    Put(Ball,Rose,Spark,FVector(H*.66),FQuat::Identity,true);
-                    Put(Ball,Milk,Spark+FVector(0,0,H*.6),FVector(H*.22,H*.22,H),FQuat::Identity,true);
+                    FVector Tree(-193+(J%3)*20,J%2?104:-104,486);
+                    FVector Apple=FMath::Lerp(Tree,From,V)+FVector(0,0,62*sin(PI*V));
+                    double K=FMath::Min(1.,6*sin(V*PI));
+                    Put(Ball,0xff981a,Apple,FVector(18*K));
+                    Put(Ball,0x8fce43,Apple+FVector(3,0,10)*K,FVector(14,6,5)*K);
+                    Put(Ball,Gold,Apple+FVector(-5,1,3)*K,FVector(8*K),FQuat::Identity,true);
                 }
             }
+            double U=FMath::SmoothStep(Surplus?.78:.03,Surplus?1.79:1.52,Insight-.055*J);
+            if(U<=0 || U>=1)continue;
+            auto Path=[&](double V)
+            {
+                return FMath::Lerp(From,Summit,V)+Ring(52*sin(V*PI),J*2.4+V*2.7,26*sin(PI*V));
+            };
+            double Size=(6+5*sin(U*PI))*FMath::Min(1.,sin(U*PI)*5);
+            Glint(Path(U),Size,W?Rose:0x46ceff);
+            for(int K=1;K<=4 && U>.032*K;++K)
+                Put(Ball,W?Rose:0x46ceff,Path(U-.032*K),FVector(Size*(.54-K*.09)),FQuat::Identity,true);
         }
-        double U=1-T.pulse/80.;
-        for(int I=0;I<65;++I)
-            Put(Ball,Hue[T.lastGift],Ring(300*U,2*PI*I/65,448+350*(1-U)*(1-U)),FVector(10-8*U),FQuat::Identity,true);
     }
+    if(Ascend<3.65 && Citizen<0)
+    {
+        // Five tapered points with a gold rim, pearl core and an orbital wreath.
+        double U=Envelope(Ascend-.98,.63,1.52,2.62);
+        double Radius=U*(Zoom==1?92:43);
+        if(Radius>.3)
+        {
+            FVector C=Summit+FVector(0,0,26*U+17*FMath::SmoothStep(1.8,3.5,Ascend));
+            FVector N=(Q.UnrotateVector(Eye-O)-C).GetSafeNormal();
+            FQuat Face=N.Rotation().Quaternion();
+            auto OnFace=[&](double B,double Reach,double Depth)
+            {return C+Face.RotateVector(FVector(Depth,Reach*sin(B),Reach*cos(B)));};
+            Put(Ball,0xff9914,C,FVector(.48,.94,.94)*Radius,Face,true);
+            Put(Ball,Milk,C+N*(Radius*.23),FVector(.15,.51,.51)*Radius,Face,true);
+            for(int I=0;I<5;++I)
+            {
+                double B=I*PI*.4+.23*sin(Ascend*2.4);
+                Put(Peak,0xffa31e,OnFace(B,Radius*.65,0),FVector(.37,.65,.85)*Radius,
+                    Face*FQuat(FVector::ForwardVector,-B),true);
+            }
+            for(int I=0;I<30;++I)
+            {
+                double B=I*PI/15+Ascend*.86;
+                FVector Dot=OnFace(B,Radius*1.42,Radius*.22*sin(2*B));
+                if(I%6==0)Glint(Dot,Radius*.12,W?Rose:Teal);
+                else Put(Ball,Gold,Dot,FVector(.069*Radius),Face,true);
+            }
+        }
+    }
+    if(ViewTime-R.hearth<2.4 && Citizen<0)
+        for(int I=0;I<13;++I)
+        {
+            double V=(ViewTime-R.hearth-I*.06)/1.5;
+            if(V<=0 || V>=1)continue;
+            Glint(Ring(20+V*60,I*2.4,473+95*V),7*sin(V*PI),Gold);
+        }
     for(int I=0;I<T.population;++I)
     {
         const auto& P=T.people[I];
@@ -767,10 +922,34 @@ void AMakerHUD::Village(int W)
         bool Discovery=T.hearthAge>=0 && T.hearthAge<80 && !T.burn;
         bool FounderHere=W==0 && Match.patron!=Seed::NoPatron && I==Match.patron;
         double Burst=FounderHere?FMath::Clamp((BloomUntil-ViewTime)/1.4,0.,1.):0.;
-        bool Cheer=Discovery?(Age>.52 && Age<2.5):T.pulse>20 && T.lastGift!=Seed::Rain && !T.burn;
-        if(Burst>0)Cheer=true;
-        double Hop=Cheer?(Discovery?7*FMath::Max(0.,sin((Age-.52)*PI/.66))*Wonder: FMath::Max(0.,sin(Time*9+I))*7):0;
-        double Wave=Cheer?.85+.15*sin(Time*13+I):P.rest?.5:0;
+        // Only actual converts answer. Keep both hands on a carried load.
+        double JoinAge=ViewTime-R.people[I].joined-.038*(I%6);
+        double Answer=R.people[I].side==P.faith?Envelope(JoinAge,.28,1.55,2.6):0.;
+        double Share=Envelope(ViewTime-R.meal-.04*(I%6),.3,.85,1.7);
+        double Shield=Envelope(ViewTime-R.shield-.05*(I%6),.5,1.5,2.65);
+        double Excited=T.burn?0.:FMath::Max(FMath::Max(Answer,Joy),Share);
+        bool Cheer=Discovery?(Age>.52 && Age<2.5):false;
+        if(Burst>0 || Excited>.1)Cheer=true;
+        double Hop=Discovery?7*FMath::Max(0.,sin((Age-.52)*PI/.66))*Wonder:0.;
+        double Leap=FMath::Clamp((ViewTime-FMath::Max(R.people[I].joined,R.star+.64)-.055*(I%5))/.56,0.,1.);
+        if(!P.carrying)Hop+=Excited*15*4*Leap*(1-Leap);
+        double Wave=FMath::Max(Discovery && Cheer?.87:P.rest?.5:0.,Excited*(.85+.15*sin(ViewTime*12+I)));
+        if(Burst>0)Wave=FMath::Max(Wave,Burst);
+        if(Answer>0)
+        {
+            uint32 Heart=P.faith?Rose:Teal;
+            FVector Lift(X,Y,504+17*Answer+4*sin(JoinAge*5));
+            double B=Angle+PI;
+            for(int S:{-1,1})
+                Put(Ball,Heart,Lift+Ring(S*4.6*Answer,B+PI/2,3*Answer),FVector(13*Answer),FQuat::Identity,true);
+            Put(Peak,Heart,Lift-FVector(0,0,5*Answer),FVector(21,20,15)*Answer,
+                FQuat(FVector::ForwardVector,PI),true);
+            for(int J=0;J<4;++J)
+                Put(Ball,Heart,FVector(X,Y,466)+Ring(20,JoinAge*3+J*PI*.5,11*sin(J+JoinAge*3)),
+                    FVector(4*Answer),FQuat::Identity,true);
+        }
+        if(Shield>0)for(int J=0;J<13;++J)
+            Put(Ball,0xb592ff,FVector(X,Y,499)+Ring(17,J*2*PI/13+ViewTime,0),FVector(4*Shield),FQuat::Identity,true);
         FVector Base(X,Y,445+fabs(Step)*1.65+Hop);
         if(W==WorldIndex && I==Citizen)
         {
@@ -797,9 +976,9 @@ void AMakerHUD::Village(int W)
         uint32 Cloth=P.faith<0?Gold:P.faith?Rose:Teal;
         for(int S:{-1,1})
         {
-            double Rise=P.rest?0:FMath::Max(0.,S*cos(Stride))*3;
-            Limb(Ink,Step*S*4,S*3.6,4+Rise,FVector(6,5,10));
-            Limb(Wood,Step*S*5+1,S*3.6,2+Rise,FVector(8,6,5));
+            double FootLift=P.rest?0:FMath::Max(0.,S*cos(Stride))*3;
+            Limb(Ink,Step*S*4,S*3.6,4+FootLift,FVector(6,5,10));
+            Limb(Wood,Step*S*5+1,S*3.6,2+FootLift,FVector(8,6,5));
             double Gesture=Wave;
             if(Visiting && !Cheer && S==(Glance<0?-1:1))
                 Gesture=FMath::Lerp(Wave,.8+.2*sin(Time*15+I),Attention);
@@ -1113,6 +1292,7 @@ void AMakerHUD::BeginDuel(bool Guided)
     WorldIndex=0;Angle=0;WarningTurn=-1;Hover=-1;Pointed=None;StarUntil=0;
     FaithView=false;KeysPage=false;Played=-1;BloomUntil=0;
     for(auto& Play:LastPlays)Play={};
+    Reactions=Seed::Reactions();FinishingEffect=false;
     for(float& Lift:CardLift)Lift=0;
 }
 
@@ -1126,6 +1306,7 @@ bool AMakerHUD::Give(int Card)
     const Seed::Duel Before=Match;
     if(!Match.play(0,WorldIndex,Card))return false;
     LastPlays[Card]=Before.changes(Match,WorldIndex);
+    Reactions.observe(Before,Match,ViewTime,Card,WorldIndex);
     if(Voyage.active()){Logbook.record(Match.tick,WorldIndex,Card);SaveRun();}
     PowerAfter=Match.power[0];
     Played=Card;GiftWorld=WorldIndex;PowerBefore=PreviousPower;
@@ -1380,6 +1561,28 @@ void AMakerHUD::Chime(int Phrase)
 }
 void AMakerHUD::Showcase()
 {
+    if(Reel)
+    {
+        // 24 fps review of the real gifts, followed by a live construction
+        // tick and a visit to the other world. Never touch a player's save.
+        if(Shot==0)
+        {
+            Act(Home,-1);Act(StartRun,-1);Act(PickA,-1);Paused=true;Hide=true;
+            Match.town[0].food=30;Match.town[0].ideas=87;Match.town[0].timber=4;
+            Match.town[0].wet=0;
+            IFileManager::Get().MakeDirectory(*(FPaths::ProjectDir()/TEXT("Saved/Reel")),true);
+        }
+        if(Shot==64)Act(None,Seed::Rain);
+        if(Shot==104)Act(None,Seed::Orchard);
+        if(Shot==191)Act(StopTime,-1);
+        if(Shot==252)Act(Switch,-1);
+        if(Shot==285)Act(None,Seed::Chorus);
+        if(Shot>=48 && Shot<360)
+            FScreenshotRequest::RequestScreenshot(FPaths::ConvertRelativePathToFull(
+                FPaths::ProjectDir()/FString::Printf(TEXT("Saved/Reel/Frame%03d.png"),Shot-48)),false,false);
+        if(++Shot>364)UKismetSystemLibrary::QuitGame(this,PlayerOwner,EQuitPreference::Quit,false);
+        return;
+    }
     if(Stability)
     {
         // Consecutive fixed-step samples after the camera and lighting settle.
@@ -1800,7 +2003,43 @@ void AMakerHUD::Showcase()
     if(Shot==126){Still(TEXT("FaithPaid"));}
     if(Shot==127)Still(TEXT("RainHistory"));
     if(Shot==128 && Hover!=Seed::Rain){UE_LOG(LogTemp,Error,TEXT("Rain review failed"));}
-    if(Shot>=128)
+    if(Shot==128)
+    {
+        Act(Home,-1);Act(StartRun,-1);Act(PickA,-1);Paused=true;Hide=true;
+        Match.town[0].food=30;Match.town[0].ideas=87;Match.town[0].timber=4;
+        Match.town[0].wet=0;
+    }
+    if(Shot==129)Act(None,Seed::Rain);
+    if(Shot==130)Still(TEXT("RainGarden"));
+    if(Shot==131)Act(None,Seed::Orchard);
+    if(Shot==132)Still(TEXT("SunOrchard"));
+    if(Shot==133)Still(TEXT("VillageStar"));
+    if(Shot==134)
+    {
+        Hide=false;Still(TEXT("SkyScore"));
+        if(!Paused || Match.tick || Match.stars(0)!=1 || Reactions.side[0].overflow!=10)
+            {UE_LOG(LogTemp,Error,TEXT("Paused reaction failed"));}
+    }
+    if(Shot==135)
+    {
+        Hide=true;const auto Before=Match;Match.step();
+        Reactions.observe(Before,Match,ViewTime);
+    }
+    if(Shot==136)Still(TEXT("RaisingHome"));
+    if(Shot==137)Still(TEXT("NewHome"));
+    if(Shot==138)Act(Switch,-1);
+    if(Shot==139)Act(None,Seed::Chorus);
+    if(Shot==140)
+    {
+        Still(TEXT("NewFollowers"));
+        int Joined=0;
+        for(auto& Person:Reactions.side[1].people)if(Person.side==0)++Joined;
+        if(Match.town[0].houses!=3 || Joined!=LastPlays[Seed::Chorus].gained || !Joined)
+        {UE_LOG(LogTemp,Error,TEXT("World reactions failed"));}
+        else UE_LOG(LogTemp,Display,TEXT("World reactions passed"));
+    }
+    if(Shot==141){Act(Switch,-1);Focus(1);}
+    if(Shot>=142)
     {
         if(FrameTimes.Num())
         {
@@ -1899,7 +2138,10 @@ void AMakerHUD::Tick(float Dt)
         Bank+=FMath::Min(.25f,Dt)*Speed;
         while(Bank>=.05 && Match.winner<0)
         {
+            const auto Previous=Match;
             Match.step();Bank-=.05;
+            bool Gift=Match.lastTime==Match.tick;
+            Reactions.observe(Previous,Match,ViewTime,Gift?Match.lastCard:-1,Gift?Match.lastWorld:-1);
             if(Voyage.active() && (Match.tick%100==0 || Match.winner>=0))SaveRun();
             if(Match.tick%Seed::Period==0)
             {
@@ -1940,11 +2182,13 @@ void AMakerHUD::Tick(float Dt)
         StarUntil=ViewTime+3.;
         if(Match.stars(0)>BeforeStars[0])Chime(2);
     }
-    if((Paused || Guide || Match.winner>=0) && Time==Match.tick*.05+Bank && Match.lastTime!=Match.tick && Citizen<0 && ViewTime>BloomUntil+.2 && LastZoom==Zoom && LastWorld==WorldIndex)
+    bool ActiveEffects=ViewTime<Reactions.until;
+    if(!ActiveEffects && !FinishingEffect && (Paused || Guide || Match.winner>=0) && Time==Match.tick*.05+Bank && Citizen<0 && ViewTime>BloomUntil+.2 && LastZoom==Zoom && LastWorld==WorldIndex)
     {
         UpdateView();
         return;
     }
+    FinishingEffect=ActiveEffects;
     Time=Match.tick*.05+Bank;
     RenderScene();
 }
@@ -2417,12 +2661,14 @@ void AMakerHUD::DrawHUD()
         Text(FString::Printf(TEXT("%s    /    Round %d"),Masks[MaskId],Match.nextRitual()),2*X-247*S,T+9*S,18,MaskInks[MaskId]);
         Text(ShortPlans[MaskId],2*X-247*S,T+34*S,16,Milk);
     }
-    if(!Alert && ViewTime<StarUntil && Lesson<0 && Match.omen<0 && !Match.town[0].burn && Match.winner<0)
+    bool Harvest=Lesson<0 && Zoom==2 && Citizen<0 && (Played==Seed::Rain || Played==Seed::Orchard)
+        && (Paused || ViewTime<GiftUntil) && LastPlays[Played].round==Match.tick/Seed::Period;
+    if(!Harvest && !Alert && ViewTime<StarUntil && Lesson<0 && Match.omen<0 && !Match.town[0].burn && Match.winner<0)
     {
         Panel(X-166*S,111*S,332,45,1);
         Text(StarMessage,X,121*S,23,Ink,true);
     }
-    else if(!Alert && Voyage.active() && Match.omen<0 && !Match.town[0].burn && Match.winner<0)
+    else if(!Harvest && !Alert && Voyage.active() && Match.omen<0 && !Match.town[0].burn && Match.winner<0)
     {
         Panel(X-166*S,111*S,332,38);
         Text(FString::Printf(TEXT("%s    %d / 3     %s"),Makers[Voyage.patron],Voyage.stage+1,Skies[Voyage.sky[Voyage.stage]]),X,119*S,19,Gold,true);
@@ -2430,6 +2676,7 @@ void AMakerHUD::DrawHUD()
     for(int Slot=0;Slot<Slots;++Slot)
     {
         int C=HandCard(Slot);
+        if(Harvest && Played==C && ViewTime<GiftUntil-2.35 && !Capture)continue;
         float L=X+(Slot-(Slots-1)*.5f)*137*S-65.5f*S;
         if(((!Capture || AimTest) && MX>L && MX<L+131*S && MY>Y-(192+CardLift[C]*130)*S && MY<Y-12*S)
             || (Capture && (((Shot==123 || Shot==124) && C==Seed::Orchard) || ((Shot==128 || (Shot==127 && ViewTime>ShotTime()-.7)) && C==Seed::Rain)))
@@ -2595,7 +2842,9 @@ void AMakerHUD::DrawHUD()
         Delta(Token::Faith,TEXT("Followers"),D.gained);
         float Height=0;
         for(float Lift:CardLift)Height=FMath::Max(Height,Lift);
-        float Top=Y-(332+100*Height)*S;
+        bool Fields=Paid && (Shown==Seed::Orchard || Shown==Seed::Rain) && Zoom==2 &&
+            !Alert && Match.omen<0 && !Match.town[0].burn && Citizen<0 && Hover<0;
+        float Top=Fields?111*S:Y-(332+100*Height)*S;
         float Width=712;
         Panel(X-Width*.5f*S,Top,Width,96);
         bool Both=Shown==Seed::Twins || Shown==Seed::Eclipse;
@@ -2647,6 +2896,33 @@ void AMakerHUD::DrawHUD()
             {
                 Jewel(A,B,17,Ink);
                 Icon(It.Kind,A,B,1.18f);
+            }
+        }
+    }
+    // Carry discoveries from the same world-space point to the score.
+    if(Lesson<0 && Match.winner<0 && Zoom>0 && Citizen<0 && Travel>=1)
+    {
+        int W=WorldIndex;
+        const auto& Reaction=Reactions.side[W];
+        bool Star=ViewTime-Reaction.star<3.5;
+        double Flight=ViewTime-(Star?Reaction.star+2.08:Reaction.inspiration+(Reaction.inspiration==Reaction.fruit?1.75:1.12));
+        if(Flight>=0 && Flight<1.24)
+        {
+            FVector Start=Project(Centers[W]+Spins[W].RotateVector(Zoom==1?FVector(0,0,728+(Star?26:0)):
+                Ring(139,Angle+PI-.69,535+(Star?26:0))));
+            if(Start.Z>0)
+            {
+                float EndX=Right+(Star?261:128)*S,EndY=(91+30*W)*S;
+                for(int I=0;I<6;++I)
+                {
+                    float U=FMath::SmoothStep(0.f,.94f,float(Flight)-.045f*I);
+                    if(U<=0 || U>=1)continue;
+                    float A=FMath::Lerp(float(Start.X),EndX,U);
+                    float B=FMath::Lerp(float(Start.Y),EndY,U)-56*S*FMath::Sin(PI*U);
+                    float Size=(I==0?12.f:6.f-I*.85f);
+                    Jewel(A,B,Size+1,Ink);
+                    Jewel(A,B,Size,Star?Gold:W?Rose:0x74deff);
+                }
             }
         }
     }

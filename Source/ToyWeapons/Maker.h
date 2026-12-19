@@ -4,6 +4,7 @@
 #include "GameFramework/HUD.h"
 #include "Seed.h"
 #include "Journal.h"
+#include "Reactions.h"
 #include "SeedSong.h"
 #include "Maker.generated.h"
 
@@ -36,6 +37,8 @@ public:
     virtual void DrawHUD() override;
 private:
     Seed::Duel Match;
+    Seed::Reactions Reactions;
+    bool FinishingEffect=false;
     Seed::Journey Voyage;
     Seed::Journal Logbook,Bookmark;
     bool SaveFailed=false,CheckJournal=false;
@@ -56,11 +59,15 @@ private:
     FString Outcome;
     Seed::Duel::Forecast LastPlays[Seed::Count]{};
     bool Give(int Card);
-    bool QuickReview=false,Stability=false;
+    bool QuickReview=false,Stability=false,Reel=false;
     double ShotTime() const
     {
         // Keep the live interval between the rescue and next refill intact.
-        return QuickReview?1.5+Shot*1.2+FMath::Clamp(Shot-9,0,6)*.8:4.+Shot*2.;
+        const int Index=FMath::Min(Shot,128);
+        double Start=QuickReview?1.5+Index*1.2+FMath::Clamp(Index-9,0,6)*.8:4.+Index*2.;
+        if(Shot<128)return Start;
+        constexpr double Beats[]={0,1.7,2.9,3.15,4.12,4.78,5.54,7.1,7.98,8.85,9.6,11.,12.,13.3,14.1};
+        return Start+Beats[FMath::Clamp(Shot-128,0,14)];
     }
     void BeginDuel(bool Guided);
     void Act(Action Tap,int Card);
