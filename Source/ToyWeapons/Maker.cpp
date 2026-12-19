@@ -25,6 +25,7 @@
 #include "Misc/CommandLine.h"
 #include "Misc/FileHelper.h"
 #include "HAL/FileManager.h"
+#include "HAL/IConsoleManager.h"
 #include "UnrealClient.h"
 #include "Kismet/KismetSystemLibrary.h"
 
@@ -114,6 +115,7 @@ void AMakerHUD::BeginPlay()
 {
     Super::BeginPlay();
     Capture=FParse::Param(FCommandLine::Get(),TEXT("ToyCapture"));
+    Stability=Capture && FParse::Param(FCommandLine::Get(),TEXT("ToyStability"));
     QuickReview=Capture && FParse::Param(FCommandLine::Get(),TEXT("ToyQuickReview"));
     Scene=GetWorld()->SpawnActor<AActor>();
     auto* Root=NewObject<USceneComponent>(Scene);
@@ -393,7 +395,9 @@ void AMakerHUD::Village(int W)
         if(I%4==0)
             Put(Block,0xc18c58,Ring(54,A,445.2),FVector(34,3,.65),Yaw(A));
     }
-    for(int I=0;I<6;++I)Put(Block,0xeabd82,Ring(171,I*PI/3,444),FVector(208,24,1),Yaw(I*PI/3));
+    // Meet the outer paving just below the rim. The old paths shared
+    // the same depth as the full square over 63 units of their length.
+    for(int I=0;I<6;++I)Put(Block,0xeabd82,Ring(202,I*PI/3,443.78),FVector(146,24,1),Yaw(I*PI/3));
     for(int I=0;I<80;++I)
     {
         double A=I*2.4;
@@ -602,7 +606,7 @@ void AMakerHUD::Village(int W)
     bool Lit=T.fire || T.burn;
     Fires[W]->SetWorldLocation(O+FVector(0,0,490));
     double Kindle=T.hearthAge<0?1.:FMath::SmoothStep(0.,.65,(T.hearthAge+Alpha)*.05);
-    Fires[W]->SetIntensity(Lit?Kindle*(T.burn?1660.:840.)*(1+.13*sin(Time*12)+.08*cos(Time*17)):0.);
+    Fires[W]->SetIntensity(Lit?Kindle*(T.burn?1660.:840.)*(1+.045*sin(Time*5)+.025*cos(Time*7)):0.);
     if(Lit)
     {
         for(int I=0;I<14;++I)
@@ -1162,6 +1166,15 @@ void AMakerHUD::Act(Action Tap,int Card)
         UKismetSystemLibrary::QuitGame(this,PlayerOwner,EQuitPreference::Quit,false);
         return;
     }
+    if(Tap==Picture && Guide)
+    {
+        if(auto* Scale=IConsoleManager::Get().FindConsoleVariable(TEXT("r.ScreenPercentage")))
+        {
+            FinePicture=!FinePicture;
+            Scale->Set(FinePicture?125.f:100.f,ECVF_SetByCode);
+        }
+        return;
+    }
     if(Tap==Audio){Muted=!Muted;if(Muted)StopMusic();return;}
     if(Tap==ContinueRun && Title && Bookmark.valid())
     {
@@ -1243,6 +1256,11 @@ void AMakerHUD::Act(Action Tap,int Card)
         return;
     }
     if(Tap==StopTime){Paused=!Paused;if(Paused)SaveRun();}
+    if(Tap==RoundBreak && Match.longGame)
+    {
+        PauseEachRound=!PauseEachRound;
+        if(PauseEachRound){Paused=true;SaveRun();}
+    }
     if(Tap==Faster)Speed=Speed==1?3:1;
     if(Tap==Switch){WorldIndex=1-WorldIndex;Citizen=-1;}
     if(Tap==Founder && Match.patron!=Seed::NoPatron)
@@ -1285,6 +1303,7 @@ void AMakerHUD::Controls(float Dt)
     if(Press(EKeys::Enter))Act(Match.winner>=0?Restart:Next,-1);
     if(Press(EKeys::SpaceBar))Act(StopTime,-1);
     if(Press(EKeys::F))Act(Faster,-1);
+    if(Press(EKeys::T))Act(RoundBreak,-1);
     if(Press(EKeys::Tab))Act(Switch,-1);
     if(Press(EKeys::C))Act(Follow,-1);
     if(Press(EKeys::J))Act(Founder,-1);
@@ -1356,6 +1375,22 @@ void AMakerHUD::Chime(int Phrase)
 }
 void AMakerHUD::Showcase()
 {
+    if(Stability)
+    {
+        // Consecutive fixed-step samples after the camera and lighting settle.
+        if(Shot==0)
+        {
+            BeginDuel(false);Hide=true;
+            IFileManager::Get().MakeDirectory(*(FPaths::ProjectDir()/TEXT("Saved/Stability")),true);
+        }
+        if(Shot==140)Paused=true;
+        if(Shot==270){Paused=false;Focus(1);Speed=3;}
+        if((Shot>=120 && Shot<132) || (Shot>=250 && Shot<262) || (Shot>=400 && Shot<412))
+            FScreenshotRequest::RequestScreenshot(FPaths::ConvertRelativePathToFull(FPaths::ProjectDir()/
+                FString::Printf(TEXT("Saved/Stability/Frame%03d.png"),Shot)),false,false);
+        if(++Shot>415)UKismetSystemLibrary::QuitGame(this,PlayerOwner,EQuitPreference::Quit,false);
+        return;
+    }
     if(ViewTime<ShotTime())return;
     const TCHAR* Shots[]={TEXT("Village"),TEXT("Hearth"),TEXT("Planet"),TEXT("System"),TEXT("City")};
     if(RecordMix && (Shot==5 || Shot==6))
@@ -1695,7 +1730,45 @@ void AMakerHUD::Showcase()
         if(Match.winner!=1 || Bookmark.valid() || SaveFailed){UE_LOG(LogTemp,Error,TEXT("Journal end failed"));}
         else UE_LOG(LogTemp,Display,TEXT("Local run replay passed"));
     }
-    if(Shot>=114)
+    if(Shot==114)
+    {
+        Act(Home,-1);CheckJournal=false;Act(StartRun,-1);Act(PickA,-1);
+        while(Match.tick<2*Seed::Period-1)Match.step();
+        Paused=true;
+    }
+    if(Shot==115){Click();Act(Faster,-1);Act(StopTime,-1);}
+    if(Shot==116)
+    {
+        if(!PauseEachRound || !Paused || Match.tick!=2*Seed::Period || Match.power[0]!=3 || Match.countdown()!=0)
+        {UE_LOG(LogTemp,Error,TEXT("Round stop failed"));}
+        Still(TEXT("TurnMode"));
+    }
+    if(Shot==117)
+    {
+        Act(None,Seed::Rain);Act(None,Seed::Orchard);Act(Switch,-1);Act(None,Seed::Chorus);Act(Switch,-1);
+        if(Match.bonds!=1 || Match.power[0]!=1 || Match.tick!=2*Seed::Period || !Paused)
+        {UE_LOG(LogTemp,Error,TEXT("Paused play failed"));}
+        Act(RoundBreak,-1);Act(StopTime,-1);
+    }
+    if(Shot==118)
+    {
+        if(PauseEachRound || Paused || Match.tick<=2*Seed::Period){UE_LOG(LogTemp,Error,TEXT("Round resume failed"));}
+        else UE_LOG(LogTemp,Display,TEXT("Turn mode passed"));
+    }
+    if(Shot==119){Act(Help,-1);}
+    if(Shot==120)
+    {
+        Click();
+        if(!FinePicture || !Guide){UE_LOG(LogTemp,Error,TEXT("Picture control failed"));}
+        Still(TEXT("PictureMode"));
+    }
+    if(Shot==121)
+    {
+        Act(Picture,-1);Act(Back,-1);
+        if(FinePicture || Guide){UE_LOG(LogTemp,Error,TEXT("Native return failed"));}
+        else UE_LOG(LogTemp,Display,TEXT("Picture mode passed"));
+    }
+    if(Shot>=122)
     {
         if(FrameTimes.Num())
         {
@@ -1811,6 +1884,10 @@ void AMakerHUD::Tick(float Dt)
                 Chime(11+Match.mask);
                 if(Speed==3 && !Match.rituals){Paused=true;Hide=false;Bank=0;break;}
             }
+            if(PauseEachRound && Match.longGame && Lesson<0 && Match.winner<0 && Match.tick%Seed::Period==0)
+            {
+                Paused=true;Hide=false;Bank=0;break;
+            }
             if(Match.omenAt==Match.tick+60)
             {
                 Chime(6);
@@ -1909,6 +1986,8 @@ void AMakerHUD::DrawHUD()
         case 63:MX=X-351*S;MY=Y*.5f+210*S;break;
         case 65:case 72:case 77:MX=X+(Shot==65?0:Shot==72?-349:349)*S;MY=Y*.5f;break;
         case 98:case 102:case 107:MX=X+(Shot==98?-1.5f:Shot==102?1.5f:.5f)*137*S;MY=Y-96*S;break;
+        case 120:MX=X+325*S;MY=Y*.5f-250*S;break;
+        case 115:MX=2*X-218*S;MY=Y-390*S;break;
         case 111:MX=X-351*S;MY=Y*.5f+201*S;break;
         case 106:MX=X;MY=175*S;break;
         case 87:MX=112*S;MY=Y-532*S;break;
@@ -2054,6 +2133,7 @@ void AMakerHUD::DrawHUD()
         DrawRect(Dye(0x030921,.74f),0,0,2*X,Y);
         float Top=Y*.5f-300*S;
         Panel(X-441*S,Top,882,600);
+        Button(Picture,FinePicture?TEXT("Picture   Fine"):TEXT("Picture   Native"),X+236*S,Top+28*S,181,45,FinePicture);
         Text(KeysPage?TEXT("Shortcuts"):Match.longGame?TEXT("Most stars wins"):TEXT("Choose either path"),X,Top+29*S,36,Gold,true);
         if(!KeysPage)
         {
@@ -2140,13 +2220,14 @@ void AMakerHUD::DrawHUD()
     Text(TEXT("3 each round"),X+112*S,64*S,17,Mist,true);
     DrawRect(Dye(Teal),X-155*S,96*S,310*S*(Match.tick%600)/600.f,2*S);
     float Right=Canvas->SizeX-364*S;
-    Panel(Right,22*S,340,119);
+    Panel(Right,22*S,340,Match.longGame?128:119);
     bool Faith=FaithView;
-    Text(Match.longGame?(Faith?TEXT("70% for 2 rounds"):TEXT("100 ideas per star")):Faith?TEXT("Reach 70% faith"):TEXT("Race to 300 ideas"),Right+20*S,34*S,22,Gold);
+    Text(Match.longGame?TEXT("Win with more stars"):Faith?TEXT("Reach 70% faith"):TEXT("Race to 300 ideas"),Right+20*S,31*S,23,Gold);
+    if(Match.longGame)Text(Faith?TEXT("70% twice + 4 abroad"):TEXT("100 ideas = 1 star"),Right+20*S,57*S,17,Milk);
     if(Lesson<0)Button(Progress,FaithView?TEXT("Ideas"):TEXT("Faith"),Right+239*S,32*S,86,34);
     for(int I=0;I<2;++I)
     {
-        float T=(73+I*30)*S;
+        float T=((Match.longGame?81:73)+I*30)*S;
         uint32 HueBar=I?Rose:Teal;
         if(Match.longGame)
         {
@@ -2598,7 +2679,12 @@ void AMakerHUD::DrawHUD()
     Button(Street,TEXT("Hearth"),West+151*S,Base-71*S,143,45,Zoom==3 && Citizen<0);
     Button(StopTime,Paused?TEXT("Resume"):TEXT("Pause"),East,Base-124*S,143,45,Paused);
     Button(Faster,Speed==1?TEXT("Speed  1x"):TEXT("Speed  3x"),East+151*S,Base-124*S,143,45,Speed==3);
-    Button(Help,TEXT("Help & options"),East,Base-71*S,294,45);
+    if(Match.longGame)
+    {
+        Button(RoundBreak,PauseEachRound?TEXT("Auto-pause   On"):TEXT("Pause each round"),East,Base-71*S,197,45,PauseEachRound);
+        Button(Help,TEXT("Help"),East+205*S,Base-71*S,89,45);
+    }
+    else Button(Help,TEXT("Help & options"),East,Base-71*S,294,45);
     }
     if(Citizen>=0)
     {

@@ -46,7 +46,7 @@ private:
     int HandCard(int Slot) const {return Slot<Voyage.handSize()?Voyage.hand(Slot):Match.visitor;}
     double StarUntil=0;
     FString StarMessage;
-    enum Action { None, Sky, Planet, VillageView, Street, Follow, Switch, StopTime, Faster, Help, Audio, Restart, ExitGame, Home, Start, Learn, Next, Skip, Back, Progress, Shortcuts, Quick, StartRun, PickA, PickB, PickC, Founder, ContinueRun };
+    enum Action { None, Sky, Planet, VillageView, Street, Follow, Switch, StopTime, Faster, Help, Audio, Restart, ExitGame, Home, Start, Learn, Next, Skip, Back, Progress, Shortcuts, Quick, StartRun, PickA, PickB, PickC, Founder, ContinueRun, RoundBreak, Picture };
     Action Pointed=None;
     bool Title=true,FaithView=false,KeysPage=false;
     int Lesson=-1,Marker=-1;
@@ -55,7 +55,7 @@ private:
     double GiftUntil=0;
     FString Outcome;
     bool Give(int Card);
-    bool QuickReview=false;
+    bool QuickReview=false,Stability=false;
     double ShotTime() const
     {
         // Keep the live interval between the rescue and next refill intact.
@@ -76,6 +76,7 @@ private:
     int WorldIndex=0,Zoom=2,Hover=-1,Shot=0,Speed=1;
     double Bank=0,Angle=0,Time=0,ViewTime=0;
     bool Guide=false,Muted=false,Paused=false,Capture=false,FirstView=true,Hide=false;
+    bool PauseEachRound=false,FinePicture=false;
     bool StaticReady=false,BuildingSky=false;
     FVector Eye=FVector::ZeroVector,Look=FVector::ZeroVector,Centers[2];
     FVector TravelEye,TravelLook;
