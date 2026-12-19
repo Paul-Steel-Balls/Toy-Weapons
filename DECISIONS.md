@@ -1,5 +1,8 @@
 # Decisions
 
+- Checkpoint 16 gives Vesper three visible strategies with a fixed cost and a response in every starting hand. Counters use regular targeting. A preview can switch worlds but cannot spend a card. Repeating one player strategy lost the seeded final duel. Saving Twin Song for the Nightingale's rounds changed the result.
+- A half-hour run warrants a local resume point. Replay accepted inputs from a seed instead of serializing engine state. Keep one versioned slot, validate before restoring, pause on return and isolate automation. Future rule changes require compatibility testing before reusing this version.
+
 - Checkpoint 15 links card mastery to the villagers the owner liked watching. Use one existing founder per Maker, leave work and allegiance autonomous and let the player discover the pair directly in the hand. A two-round rest makes room for other choices. The visual upgrades carry forward without multiplying the bonus. Keep the standalone lesson and duel rules stable for comparison.
 
 - Checkpoint 14 follows the owner's 8 to 10 minute preference. Keep a 30-second cadence and replace sudden endings in long duels with additive stars. Keep the original short rules under Quick duel. Maker-specific signatures and rewards let players specialize while retaining universal fire and faith defenses. Temporary shared cards introduce decisions during longer duels. Keep the run in memory for this playtest.

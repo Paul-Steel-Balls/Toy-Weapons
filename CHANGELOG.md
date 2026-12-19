@@ -2,6 +2,10 @@
 
 Newest first. See PROGRESS.md for validation evidence and DECISIONS.md for reasoning.
 
+## Checkpoint 16
+
+Vesper changes masks across three duels. Each has its own illustration, sound and counter. Starfall now saves locally and resumes paused.
+
 ## Checkpoint 15
 
 Starfall adds three village friends, card pairs, evolving ornaments, follow controls and three musical replies. The power receipt now reflects Pip's refund.

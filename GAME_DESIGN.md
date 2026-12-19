@@ -10,7 +10,7 @@ The intended victory paths are invention through self-direction and concord thro
 
 Most stars wins after 19 rounds. At 1x this takes 570 seconds of active simulation. Tied stars trigger one more 30-second round. If still tied, compare Legacy, then lower reliance, then Luma. Earn one star per 100 ideas. Holding 70% of the population, including at least four on the opposing world, for two consecutive round endings earns one faith star and resets the streak. Combine both methods. A lost lead leaves earned stars intact.
 
-A run chains three duels. Select a Maker to receive their signature for the entire run. Start fresh settlements in each duel. Every win before the final duel offers one of your two exclusive rewards alongside two shared alternatives. Choose one. Keep your cards until the run ends. Every third round, borrow a shared card you do not own for that round. It appears at the right edge. Losing ends the run. There is no save or permanent unlock system.
+A run chains three duels. Select a Maker to receive their signature for the entire run. Start fresh settlements in each duel. Every win before the final duel offers one of your two exclusive rewards alongside two shared alternatives. Choose one. Keep your cards until the run ends. Every third round, borrow a shared card you do not own for that round. It appears at the right edge. Losing ends the run. Starfall keeps one local run. Continue returns to the last saved simulation step, paused on the selected world. After a win it returns to the next reward choice. A loss or final win closes the slot. Choosing a Maker in a new run replaces it. Single duels keep their original rules and do not replace a Starfall save.
 
 Each run draws three distinct starting conditions. Both worlds receive a minute of rain, lit hearths, full food stores or eight timber. Vesper starts with 0, 15 and 30 ideas in successive duels.
 
@@ -19,6 +19,18 @@ Each run draws three distinct starting conditions. Both worlds receive a minute 
 | Briar | Sunfruit costs 1. Gain 14 food and up to 2 followers, 5 on wet ground. Each excess food yields 2 ideas. | Sweet Rain adds 4 timber | Grove costs 1 for 9 timber or 12 when wet. Windmill trades 8 food on Luma for 1 power below the cap. |
 | Lyra | Twin Song costs 2. Win up to 4 followers on each unshielded world. | Chorus gains one more follower where possible | Feast costs 1 and 6 food on Luma for up to 6 followers. Phoenix costs 1 to light or rescue a hearth safely and recruit up to 3. |
 | Aster | Star Forge costs 1. Spend 6 timber on Luma to earn 34 ideas. | Luma starts with 6 extra timber | Library costs 2 for 4 ideas per home up to 40. Fireflies costs 1 for 4 ideas plus one per local follower. |
+
+### Vesper's masks
+
+Each run shuffles three masks without replacement. The next appears before you draft. On rounds 2, 5, 8, 11, 14, 17 and the optional round 20 Vesper reserves 2 power. The mask acts twelve seconds into the round, even when blocked. Only a home action can follow. The first warning pauses at triple speed.
+
+| Mask | What happens | One response |
+| --- | --- | --- |
+| Sun Moth | Takes up to 8 food from dry Luma and earns 2 ideas per food | Keep Luma wet until the countdown ends. Stone homes alone cannot protect the food. |
+| Nightingale | Wins up to 4 followers on each world | Moon Veil protects one world. Eclipse covers both. Recruit again after the song. |
+| Star Owl | Earns 2 ideas per Vesper follower on Sable | Play The Chorus on Sable. The forecast updates with the actual number of followers. |
+
+In other rounds the Nightingale favors hearth festivals to win Sable back and the Owl favors Compass for ideas. The Moth uses Vesper's original priorities. End-of-duel conversions are cumulative and can include the same person more than once.
 
 ### Village friends
 

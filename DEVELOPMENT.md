@@ -13,20 +13,24 @@ Build the editor module first and run the README checks. From the project root u
 ```powershell
 .\Tools\Build.ps1 -Target ToyWeapons
 .\Tools\Package.ps1
-.\Tools\WindowsZip.ps1 -Version 15
+.\Tools\WindowsZip.ps1 -Version 16
 ```
 
-Package runs the installed cooker on Entry, the project materials and engine shapes. The module stages all 24 PNG dependencies. The Windows target uses DirectX 11. Use a clean checkout or review local configuration first. Inspect the stage and notices. WindowsZip excludes staging manifests and checks extracted hashes. Smoke-test the root launcher in Saved/Unpacked-15 using -ToyCapture -RenderOffscreen -Unattended -windowed -ResX=1280 -ResY=720 -NoSound -UseFixedTimeStep -FPS=30. Check the actual screenshots in ToyWeapons/Saved. Repeat at 1440x900 and 1920x1080. Confirm the asset digest matches the local archive after private release upload.
+Package runs the installed cooker on Entry, the project materials and engine shapes. The module stages all 27 PNG dependencies. The Windows target uses DirectX 11. Use a clean checkout or review local configuration first. Inspect the stage and notices. WindowsZip excludes staging manifests and checks extracted hashes. Smoke-test the root launcher in Saved/Unpacked-16 using -ToyCapture -RenderOffscreen -Unattended -windowed -ResX=1280 -ResY=720 -NoSound -UseFixedTimeStep -FPS=30. Check the actual screenshots in ToyWeapons/Saved. Repeat at 1440x900 and 1920x1080. Confirm the asset digest matches the local archive after private release upload.
 
 ## Focused checks
 
 For slow software rendering only, -ToyQuickReview with -ToyCapture shortens the wait between screenshots but retains the live time to the next refill. Use a silent run with -UseFixedTimeStep -FPS=10. Verify the chosen adapter in the log. Never assume a machine-specific graphics adapter index. Use normal timing for mix checks. The cooker runs with -nullrhi.
 
-Verify.ps1 checks all 44 scenes, including the time stop on the exact incoming fire tick at triple speed. Watch LessonSpent, LessonRain, LessonSafe, LessonFaith, LessonVeil, LessonSaved and Finish. The non-rendering tests exercise four opening timings with and without the festival defense.
+Verify.ps1 checks all 52 scenes, including the time stop on the exact incoming fire tick at triple speed. Watch LessonSpent, LessonRain, LessonSafe, LessonFaith, LessonVeil, LessonSaved and Finish. The non-rendering tests exercise four opening timings with and without the festival defense.
 
 For founder changes inspect PairReady, PipPower, Pip, PipBloom, StarWings, JunBloom and MiriBloom. Seed.h stores the pair in Duel independently of the used-card flags, so Reprise cannot erase a valid play or trigger a second payout. Journey copies the count only after a win. Maker.cpp maps the three Maker indices to Luma's first three residents.
 
-The final capture sequence runs the Maker selection, Twin Song, two reward choices, a temporary ninth card, a complete three-duel win, loss and reset. Capture seeds only the test run. Ordinary play shuffles skies and rewards. Name each runtime texture in ToyWeapons.Build.cs. The package step checks all 24 PNG files against the Windows manifest because an expanded wildcard had missed new art. Keep the three portraits after the three sky textures in the runtime array.
+The Starfall capture sequence runs the Maker selection, Twin Song, two reward choices, a temporary ninth card, a complete three-duel win, loss and reset. Capture seeds only the test run. Ordinary play shuffles skies and rewards. Name each runtime texture in ToyWeapons.Build.cs. The package step checks all 27 PNG files against the Windows manifest because an expanded wildcard had missed new art. Keep the three portraits after the three sky textures in the runtime array, followed by Moth, Nightingale and Owl. Regenerate only mask art with Tools/Illuminate.ps1 -MasksOnly.
+
+Seed.h holds the mask schedule, counter effects and totals. Journal.h replays accepted moves, including multiple plays at a paused tick. Maker.cpp saves after picks, cards, every five simulated seconds and menu actions. Starfall16.sav lives in the game's Saved/SaveGames directory. Automation uses Automation16.sav in its own capture directory. The saved input format is local to this rules version. Verify the replay tests before changing rules, shuffle order or tick scheduling. Use a new version for incompatible changes.
+
+Inspect SunMoth, FoodSafe, BirdSong, SongShield, StarOwl, OwlReply, ContinueRun and Resumed. Verify the last two show a usable Continue button and a paused game on Sable with 2 power and 9 seconds remaining.
 
 ## Earlier checks
 

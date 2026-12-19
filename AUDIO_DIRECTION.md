@@ -1,5 +1,7 @@
 # Audio direction
 
+Vesper's three masks announce their twelve-second countdowns with descending figures. The Sun Moth opens on D, the Nightingale on A and the Star Owl on B. When a mask resolves, a ward or a rival cue reflects the outcome. The native test measures all three new signals independently. Listen to them with music on actual hardware.
+
 The three Starfall combo cues replace the second card sound. Their quick octave, rising fifths and bright final third distinguish the founders. Verify the phrases individually in the rules test. The automated master recording ends before the Starfall sequence, so a live listen for their balance against the score is still needed.
 
 The same little tune should sound as though successive generations learned to play it. Open with a low wooden pulse and an upward fifth, then answer in glass. Luma and Sable share the tune. Reverse the contour and warm the resonance for Sable. Keep silence between phrases.

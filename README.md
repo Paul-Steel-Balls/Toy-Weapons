@@ -1,12 +1,16 @@
 # Toy Weapons | The Last Seed
 
-[Download the Windows playtest](https://github.com/Paul-Steel-Balls/Toy-Weapons/releases/download/playtest-15/ToyWeapons-Windows-15.zip)
+[Download the Windows playtest](https://github.com/Paul-Steel-Balls/Toy-Weapons/releases/download/playtest-16/ToyWeapons-Windows-16.zip)
 
 1. Sign into GitHub with access to this private project.
 2. Choose **Extract All** on the ZIP.
 3. Open **ToyWeapons.exe** and choose **Starfall Run**.
 
 Pick a Maker. Keep each card you earn. Win three duels in a row.
+
+**Watch Vesper's mask.** The warning highlights a card you can play. Click a switch prompt to visit the other world.
+
+**Taking a break?** Choose **Help & options** then **Save & leave**. Use **Continue** on the same installation. You return paused. Picking a Maker for a new run replaces your one local save.
 
 **Try Pip first.** Choose Briar. Play Sweet Rain and Sunfruit in one round. Pip grows wings and gives you 1 power back. Click **Follow Pip** to see them up close.
 
@@ -30,6 +34,7 @@ The lesson continues into the same match. You can skip it or choose **Single due
 | Wheel or O / P / V / B | Sky, planet, village, hearth |
 | A / D | Orbit |
 | C / V | Follow a citizen or leave follow mode |
+| C on the title screen | Continue your saved Starfall run |
 | J | Find your Starfall friend on Luma |
 | G or Esc during play | Goals, shortcuts, main menu and quit |
 | M | Sound |

@@ -1,5 +1,14 @@
 # Progress | 2026-12-19
 
+## Checkpoint 16 - Masks and Continue
+
+Game revision 103ae725314009cd3e6d91f9b8818e98a64034d9. Windows ZIP SHA-256 de227122333db85d99f2361dc59e41e551b0e635b1a70f2b0bfc11a474599a9e.
+
+- Three Vesper masks shuffled across 96 seeded journeys. Guarded examples changed the Moth from 16 ideas to zero, Nightingale from eight followers to four and Owl from 22 ideas to 12. Exercised nine Maker and mask combinations, 12 timed policies, four mixed Aster games, the original 11 quick policies and three timed responses on seed 63. A player using Twin Song on mask rounds won the last duel 7 to 5. Playing it in every round after the opening lost 4 to 6. These are deterministic examples, not general balance evidence.
+- Local journal tests restored simulated play during all three duels and at reward choices. Invalid moves, headers, sizes, draft slots and finished games were rejected. Scripted disk reload used only the automation file. The title reloaded the save, Continue restored 2 power and an active countdown on Sable, and defeat cleared the slot.
+- Unreal 5.9 editor and Shipping targets passed. A local editor listener had attempted to start during capture despite the plugin flag. Added offscreen process settings to leave that listener inactive. Verified 52 scenes on the RX 7700 XT including three counters. The offline opening mix ran 52.01 seconds at 48 kHz stereo, peak 2654 and 2.01 seconds of quiet. All 14 cue and five score tests passed. Actual speaker response to the new signals remains untested.
+- Verified all 27 runtime textures in the manifest and 20 extracted files. The Windows launcher captured 52 scenes at each of 1280 x 720, 1440 x 900 and 1920 x 1080 and exited successfully. Check live interaction, sound and presentation performance separately.
+
 ## Checkpoint 15 - Village friends
 
 Game revision b685d8125c94575dce48ab5ef14f283c6002e41f. Windows ZIP SHA-256 e2057a5bb797b4049802298e73fdfbf45a44958a8db3bdebb7187e3140ba4257.

@@ -2,16 +2,17 @@
 
 ## Current milestone
 
-Checkpoint 15 adds three Starfall founders. Choose Briar and play Sweet Rain with Sunfruit in one round. Follow Pip with J. A third pair unlocks the halo. Windows release target is playtest-15.
+Checkpoint 16 adds Vesper's three masks, forecasts and a local Continue slot. Start Starfall Run, watch the next mask before drafting and try the marked counter in round two. Use Save & leave to return to the title. Windows release target is playtest-16.
 
-Latest verified game commit: `b685d8125c94575dce48ab5ef14f283c6002e41f`
+Latest verified game commit: `103ae725314009cd3e6d91f9b8818e98a64034d9`
 
 This identifies the tested gameplay revision. Documentation commits can follow it. Check the current tip with `git log -1 --oneline`, `git status -sb` and `git ls-remote origin refs/heads/main` before publishing. Preserve any local work.
 
 ## Status and next action
 
-- Unreal 5.9 editor and Shipping builds passed. Verified the 44-scene capture on RX 7700 XT, checked audio, then inspected the extracted Windows game at 1280 x 720. See PROGRESS.md for the ZIP digest and release checks. Confirm GitHub main and the release asset before reporting publication.
-- Keep duels at 9.5 to 10 minutes and runs near 30 minutes. Check whether new players can discover their friend without reading Help, then test how often they vary their strategy during rest rounds. Inspect physical mouse input, speakers, actual frame rate and the laptop display. Next consider different rival plans and saving between duels. See ROADMAP.md.
+- Unreal 5.9 editor and Shipping builds passed. Verified the 52-scene capture on RX 7700 XT, reviewed the offline audio checks and inspected the extracted game. See PROGRESS.md for the ZIP digest. Check the private release asset and main before reporting publication.
+- Preserve the one local Starfall slot. Saved/SaveGames/Starfall16.sav is a versioned input journal. Automated capture uses a different file. Test journal replay when changing the rules. Read DEVELOPMENT.md before changing the game loop.
+- Next check the first mask warning, legibility and whether the player sees Continue. Explore branching upgrades for existing cards. Keep the 9.5 to 10 minute timing and protect the low-reading interface. Physical mouse, speakers, real frame rate, laptop compatibility and player balance still need live play.
 - No owner action required. Leave local editor settings and launcher formatting untouched. Review local configuration before archiving. Use a clean checkout for continuity and source recovery if the editor added machine-specific settings. The private playtest ZIP belongs on GitHub Releases. Keep generated files out of source history.
 
 ## Resume

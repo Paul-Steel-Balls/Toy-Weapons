@@ -1,5 +1,7 @@
 # Known issues
 
+- Starfall has a single local slot per installation. There is no network sync or save migration. Continue restores the world and play state at 1x, paused. Camera, sound and speed preferences are session settings. An abrupt exit can lose time since the last autosave. The new slot uses version-specific deterministic replay. A fresh computer and different CPUs have not been checked.
+
 - The old index.lock problem is resolved for approved commands. GitHub confirmed d9c1669. Use verified ZIPs per owner direction. No owner action pending.
 - Blender absent from PATH, standard installation directories and uninstall records. Use procedural art until located.
 - UE 5.9 default UBT launch rotates %LOCALAPPDATA%\UnrealBuildTool\Trace.uba before log setup. Log.BackupLogFile threw UnauthorizedAccessException (0xe0434352). The prior Log.txt predates this run. An explicit -Session GUID avoids rotating the trace. UE still pre-creates UBA even with -NoUBA. Its Init rejects recursive sessions. Tools/Build.ps1 checks for the specific post-export failure and executes the fresh -WriteOutdatedActions graph using MSVC in dependency order. Check the final script exit code. Do not use direct Build.bat here.
