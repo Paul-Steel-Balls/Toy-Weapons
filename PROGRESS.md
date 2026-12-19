@@ -1,5 +1,13 @@
 # Progress | 2026-12-19
 
+## Checkpoint 13 - show the trade and the danger
+
+Game fcec402. The previous lesson could end with a faith defeat despite leading on ideas. With 0, 30, 90 and 140 elapsed ticks before The Chorus, waiting led to a loss. The second fire on safe Luma drew seven people back and Moon Veil protected them. The guided defense now hands over a fresh hand with three power. No changes to the rival or card prices.
+
+Eleven policies, eight audio cues and five score scenes passed. Editor capture used the Microsoft Basic Render Driver at 1440x900 with reduced 3D quality and a full resolution interface. The first short recording attempted the double ward before the next refill. Restored the live round interval for that part of the test. All 28 screenshots passed including the real triple-speed fire pause, unavailable rain, the rescue and the guided finish. Compared Lesson, LessonRain and Finish with Checkpoint 12. The starting power label now includes the cap and refill amount. The fire warning includes where, when and a response. The result shows the winning score and a replay lesson option. Verify comprehension with a first-time player.
+
+The 20-file Windows archive was extracted and compared byte for byte. SHA-256 `eedc51bedfeda90043d49975046c4ee89ad0fcf8210cdf2a6dc4f386a766d7ca`. No physical input, speaker, laptop or displayed frame rate claims. This was a silent software run.
+
 ## Checkpoint 12 - the playable Windows duel
 
 Game da81110 passed the editor and Shipping builds. Eleven match policies, eight cue tests and five score settings passed. The stereo mixer check covered 52.01 seconds at 48 kHz including 2.01 seconds muted. The 1440x900 editor capture on the RX 7700 XT exercised lesson targets, a blocked card, a Vesper Concord finish and replay. All 23 scene checks passed with screen messages enabled. The reported competing directional lights warning was absent. Primary and fill priorities are 3, 2 and 1.

@@ -8,7 +8,13 @@ The intended victory paths are invention through self-direction and concord thro
 
 ## Learn as you play
 
-Light the hearth, follow a citizen, visit Sable, win followers and return to Luma. Take the next round, give Star Compass and prepare for Vesper's fire with Sweet Rain. Choose Keep playing to take over. The clock waits for each step. The round change resolves the actual simulation. An unexpected card click spends nothing. Skip lesson hands control back immediately.
+Light the hearth, follow a citizen, visit Sable, win followers and return to Luma. Take the next round, give Star Compass and prepare for Vesper's fire with Sweet Rain. Watch the first faith threat. Give First Fire again to hold a festival and take back followers. Use Moon Veil after the festival to protect your gains. Resolve the round, then choose Keep playing to take over. The clock waits for each step. The round change resolves the actual simulation. An unexpected card click spends nothing. Skip lesson hands control back immediately.
+
+## What the numbers mean
+
+You spend power on the selected world. A full hand refreshes with three power every 30 game seconds. The card preview includes cost and remaining power. The confirmation uses the actual change, including food storage limits and the effects of reliance. Giving Star Compass to Sable advances their ideas.
+
+Residents feed themselves from up to 40 food. With room to grow and at least eight food, a new resident costs six food at a growth check. Villagers build a home automatically when they have six timber plus the number of homes. The timber display uses that changing target up to 12 homes.
 
 ## Playable rules
 
@@ -32,7 +38,7 @@ Press C to follow a named citizen. Watch their work, allegiance, friend and numb
 
 ## Omens
 
-Vesper can commit to an opening intervention against Luma three simulation seconds in advance. A visible omen tells you which card is coming. Rain before an unsafe First Fire prepares the ground, giving Vesper credit for the discovery or festival. Rain just after the fire converts three people to your side if you rescue them within eight seconds. Waiting risks a lost home. You can also save your Chorus until after Vesper's conversion. Pause or open G to read the board. Help shows both totals and the number of followers abroad. During a Concord threat the right panel shows how many Vesper followers on Luma would have to leave to break either the global threshold or the four-abroad requirement. Recruiting undecided citizens does not reduce Vesper's count.
+Vesper can commit to an opening intervention against Luma three simulation seconds in advance. A visible omen tells you which card is coming. If the incoming fire would set dry Luma ablaze, normal play pauses automatically. The warning holds until you resume. Play rain on Luma while paused or let time run and attempt a rescue. Active fires have a separate countdown. Rain before an unsafe First Fire prepares the ground, giving Vesper credit for the discovery or festival. Rain just after the fire converts three people to your side if you rescue them within eight seconds. Waiting risks a lost home. You can also save your Chorus until after Vesper's conversion. Pause or open G to read the board. Help shows both totals and the number of followers abroad. During a Concord threat the right panel shows how many Vesper followers on Luma would have to leave to break either the global threshold or the four-abroad requirement. Recruiting undecided citizens does not reduce Vesper's count.
 
 ## Intervention previews
 

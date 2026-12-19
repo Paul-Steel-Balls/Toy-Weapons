@@ -6,7 +6,7 @@ See HANDOFF.md for the tested revision and next action. Download the standalone 
 
 ## Implemented and tested
 
-Two cultures, named people and friends, dedicated timber routes, farms, lantern houses, galleries, observatory, Herald turns, five cards, committed omens, fire rescue and Moon Veil. Both Concord and Invention remain viable in eleven simulated policies. Verification covers the fire, street camera, rescue and ward through player input. Twenty-three captures include the guided game, title, results, the double shield, Concord, restart, two wildfire decisions and two worker routes. The first gift and rescue cues pair a picture in the world with the card in hand.
+Two cultures, named people and friends, dedicated timber routes, farms, lantern houses, galleries, observatory, Herald turns, five cards, committed omens, fire rescue and Moon Veil. Both Concord and Invention remain viable in eleven simulated policies. Verification covers the fire, street camera, rescue and ward through player input. Twenty-eight captures include card spending, fire prevention, faith defense, the guided game, title, results, the double shield, Concord, restart, two wildfire decisions and two worker routes. The first gift and rescue cues pair a picture in the world with the card in hand.
 
 ## Next development loop
 
@@ -14,7 +14,7 @@ Two cultures, named people and friends, dedicated timber routes, farms, lantern 
 2. Exercise interactive controls, mouse hover, chimes and the actual displayed frame rate on the RX 7700 XT. Silent offscreen timings only measure tick deltas.
 3. Test multiple walking routes and camera angles under crowding. Check the new shoulder spacing and greeting gestures in motion. Verify character visibility near towers and farms.
 4. Add neighborhood-led civic projects with distinct silhouettes and strategic tradeoffs. Improve the join between the new coastlines and the raised village.
-5. Check post-lesson decisions with a fresh player and test the ZIP on another Windows computer. Prioritize scalable type, reduced motion, save and replay.
+5. Check recognition of the next faith threat without guidance, the difference between power and supplies and the decision to resume after rain and test the ZIP on another Windows computer. Prioritize scalable type, reduced motion, save and replay.
 
 ## Audio production
 

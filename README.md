@@ -1,12 +1,16 @@
 # Toy Weapons | The Last Seed
 
-[Download the Windows playtest (248 MB)](https://github.com/Paul-Steel-Balls/Toy-Weapons/releases/download/playtest-12/ToyWeapons-Windows-12.zip)
+[Download the Windows playtest](https://github.com/Paul-Steel-Balls/Toy-Weapons/releases/download/playtest-13/ToyWeapons-Windows-13.zip)
 
 1. Sign into GitHub with access to this private project.
 2. Choose **Extract All** on the ZIP.
 3. Open **ToyWeapons.exe** and choose **Learn as you play**.
 
-Click the glowing fire card. Take your time. The game waits for you.
+Click the glowing fire card. The game waits for you.
+
+**Power buys cards.** You get 3 each round. Your people use food and timber on their own.
+
+**Wildfire warning?** Play Sweet Rain on Luma. Choose Resume when ready.
 
 <details>
 <summary>Controls and rules</summary>

@@ -1,5 +1,7 @@
 # Decisions
 
+- Checkpoint 13 follows a playtest where leading on ideas made a faith loss confusing. Show the winning measure, thresholds and both totals. Teach the actual threat with one festival and one shield. Keep the three-power economy and rival unchanged. Auto-pause an incoming wildfire so the warning is usable even at 3x. Calculate card feedback from the actual town before and after the action so capped food and reduced ideas remain honest.
+
 - Checkpoint 12 pairs the existing card illustrations with one instruction at a time. Keep strategy and keyboard details in optional help. Run the lesson inside the real duel so choices persist. Use a unique forward priority for each directional light and keep engine messages visible during editor verification. Distribute the Windows playtest as a private release asset to keep compiled files out of source history.
 
 - 2026-12-19. The complete owner brief supersedes placeholders. Use 5.9.0 CL 61469031. Never edit the engine installation for this project.

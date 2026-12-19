@@ -13,10 +13,16 @@ Build the editor module first and run the README checks. From the project root u
 ```powershell
 .\Tools\Build.ps1 -Target ToyWeapons
 .\Tools\Package.ps1
-.\Tools\WindowsZip.ps1 -Version 12
+.\Tools\WindowsZip.ps1 -Version 13
 ```
 
-Package runs the installed cooker on Entry, the project materials and engine shapes. The module stages all eight PNG dependencies. The Windows target uses DirectX 11. Use a clean checkout or review local configuration first. Inspect the stage and notices. WindowsZip excludes staging manifests and checks extracted hashes. Smoke-test the root launcher in Saved/Unpacked-12 using -ToyCapture -RenderOffscreen -Unattended -windowed -ResX=1280 -ResY=720 -NoSound -UseFixedTimeStep -FPS=30. Check the actual screenshots in ToyWeapons/Saved. Repeat at 1440x900 and 1920x1080. Confirm the asset digest matches the local archive after private release upload.
+Package runs the installed cooker on Entry, the project materials and engine shapes. The module stages all eight PNG dependencies. The Windows target uses DirectX 11. Use a clean checkout or review local configuration first. Inspect the stage and notices. WindowsZip excludes staging manifests and checks extracted hashes. Smoke-test the root launcher in Saved/Unpacked-13 using -ToyCapture -RenderOffscreen -Unattended -windowed -ResX=1280 -ResY=720 -NoSound -UseFixedTimeStep -FPS=30. Check the actual screenshots in ToyWeapons/Saved. Repeat at 1440x900 and 1920x1080. Confirm the asset digest matches the local archive after private release upload.
+
+## Focused checks
+
+For slow software rendering only, -ToyQuickReview with -ToyCapture shortens the wait between screenshots but retains the live time to the next refill. Use a silent run with -UseFixedTimeStep -FPS=10. Verify the chosen adapter in the log. Never assume a machine-specific graphics adapter index. Use normal timing for mix checks. The cooker runs with -nullrhi.
+
+Verify.ps1 checks all 28 scenes, including the time stop on the exact incoming fire tick at triple speed. Watch LessonSpent, LessonRain, LessonSafe, LessonFaith, LessonVeil, LessonSaved and Finish. The non-rendering tests exercise four opening timings with and without the festival defense.
 
 ## Earlier checks
 

@@ -2,16 +2,16 @@
 
 ## Current milestone
 
-Checkpoint 12 adds a standalone Windows playtest. Start with Learn as you play. The lesson opens a real duel against Vesper and waits for each action. See README.md for the download.
+Checkpoint 13 teaches the five cards through a live duel. Spend power, see the result, prevent a wildfire, then defend against a faith loss. The standalone Windows game is on the private playtest-13 release. See README.md.
 
-Latest verified game commit: `da811104e80f0dacce23d3d0ddd170e64570f5a5`
+Latest verified game commit: `fcec4027e45b5fd1f60eaf95575e433c79573a37`
 
 This identifies the tested gameplay revision. Documentation commits can follow it. Check the current tip with `git log -1 --oneline`, `git status -sb` and `git ls-remote origin refs/heads/main` before publishing. Preserve any local work.
 
 ## Status and next action
 
-- Editor and Windows Shipping builds passed. The warm sun now has the highest forward shading priority. Editor capture with screen messages enabled showed no light conflict. Verified 23 scenes, including the guided opening, loss and restart. Launched the unpacked ZIP at 720p, 900p and 1080p on this PC.
-- Preserve the little people and the low-reading approach. Next check the first independent round after Keep playing. Can a fresh player spot a faith threat and save Luma? Review physical controls, actual display timing, speaker playback and laptop compatibility when possible. Continue with character deliveries, civic silhouettes and distinct sounds. See ROADMAP.md.
+- Editor and Windows Shipping builds passed. Verified 28 scenes in silent software rendering. Tested four opening delays, the unattended loss, festival plus shield, automatic pause, the finish and replay. See PROGRESS.md. The player was using the graphics card so this pass used the CPU to render.
+- The owner reported unclear costs and benefits, a missed wildfire and an unexpected loss while leading on ideas. Keep instructions short and tied to actions. Check whether the first independent round is now understandable. Look for competing panels and make later threats easier to anticipate. Preserve the tiny people. Retest physical controls, speaker playback and actual frame rate when available.
 - No owner action required. Leave local editor settings and launcher formatting untouched. Review local configuration before archiving. Use a clean checkout for continuity and source recovery if the editor added machine-specific settings. The private playtest ZIP belongs on GitHub Releases. Keep generated files out of source history.
 
 ## Resume
