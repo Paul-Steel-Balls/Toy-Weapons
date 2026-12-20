@@ -1,5 +1,7 @@
 # Art direction
 
+Carry cause and effect through motion. Let droplets reach the crops before leaves rise. Keep the fruit gold and the trails of ideas cool on Luma and warm on Sable. Reserve the five-pointed star with an orbital wreath for a real score. Use teal and rose hearts for new allegiances. Keep the harvest and scoring effects clear of the interface.
+
 The three Vesper medallions share an engraved rim. Identify the Sun Moth by broad amber wings, the Nightingale by a swept pink crest and the Star Owl by cyan eyes. Keep the silhouette and colors consistent from draft to countdown. The live threat takes the center space normally used by the sky label.
 
 Starfall founders keep their changing hood color. Pip wears a flowering circlet, Jun wears lilac feathers and Miri wears copper horns. First growth adds a wing fan and a spark. The third pairing spreads the fan and adds an orbit. Check the face, held grain, hood and silhouette together from the follow camera.

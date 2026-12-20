@@ -13,10 +13,10 @@ Build the editor module first and run the README checks. From the project root u
 ```powershell
 .\Tools\Build.ps1 -Target ToyWeapons
 .\Tools\Package.ps1
-.\Tools\WindowsZip.ps1 -Version 18
+.\Tools\WindowsZip.ps1 -Version 19.2
 ```
 
-Package runs the installed cooker on Entry, the project materials and engine shapes. The module stages all 27 PNG dependencies. The Windows target uses DirectX 11. Use a clean checkout or review local configuration first. Inspect the stage and notices. WindowsZip excludes staging manifests and checks extracted hashes. Smoke-test the root launcher in Saved/Unpacked-18 using -ToyCapture -RenderOffscreen -Unattended -windowed -ResX=1280 -ResY=720 -NoSound -UseFixedTimeStep -FPS=30. Check the actual screenshots in ToyWeapons/Saved. Repeat at 1440x900 and 1920x1080. Confirm the asset digest matches the local archive after release upload.
+Package runs the installed cooker on Entry, the project materials and engine shapes. The module stages all 27 PNG dependencies. The Windows target uses DirectX 11. Use a clean checkout or review local configuration first. Inspect the stage and notices. WindowsZip excludes staging manifests and checks extracted hashes. Smoke-test the root launcher in Saved/Unpacked-19.2 using -ToyCapture -RenderOffscreen -Unattended -windowed -ResX=1280 -ResY=720 -NoSound -UseFixedTimeStep -FPS=30. Check the actual screenshots in ToyWeapons/Saved. Repeat at 1440x900 and 1920x1080. Confirm the asset digest matches the local archive after release upload.
 
 ## Focused checks
 
@@ -26,7 +26,9 @@ Run Tools/Play.ps1 -Stability and then Tools/MeasureMotion.ps1 in a fresh PowerS
 
 Duel::preview simulates on a copy. Duel::changes compares both worlds before and after a legal play. Give stores the observed result for each card. Journal::restore can rebuild the final round's results without changing the save format. Verify FoodPreview, SunfruitPaid, FaithPaid and RainHistory in sequence. The tests set up a near-full store to exercise surplus and crossing 100 ideas.
 
-Verify.ps1 checks all 58 scenes, including the time stop on the exact incoming fire tick at triple speed. Watch LessonSpent, LessonRain, LessonSafe, LessonFaith, LessonVeil, LessonSaved and Finish. The non-rendering tests exercise four opening timings with and without the festival defense.
+Reactions.h observes accepted plays and normal simulation steps. The effects use presentation time. Inspect RainGarden, SunOrchard, VillageStar, SkyScore, RaisingHome, NewHome and NewFollowers. For a silent review use -ToyCapture -ToyReel -UseFixedTimeStep -FPS=24 -NoSound -Unattended -RenderOffscreen -windowed -ResX=1280 -ResY=720. Expect 312 PNGs in ToyWeapons/Saved/Reel. The scenario starts near full food and the first star. Keep captures out of Git.
+
+Verify.ps1 checks all 65 scenes, including the time stop on the exact incoming fire tick at triple speed. Watch LessonSpent, LessonRain, LessonSafe, LessonFaith, LessonVeil, LessonSaved and Finish. The non-rendering tests exercise four opening timings with and without the festival defense.
 
 For founder changes inspect PairReady, PipPower, Pip, PipBloom, StarWings, JunBloom and MiriBloom. Seed.h stores the pair in Duel independently of the used-card flags, so Reprise cannot erase a valid play or trigger a second payout. Journey copies the count only after a win. Maker.cpp maps the three Maker indices to Luma's first three residents.
 

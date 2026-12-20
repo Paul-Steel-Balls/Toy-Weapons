@@ -1,5 +1,7 @@
 # Known issues
 
+- Reactions can finish while the player watches another world. Try Village for the clearest view. Close portraits omit large effects to protect the face. Continue restores the simulation and spent results without replaying celebrations.
+
 - Card results show immediate changes. Resource movement after the play still requires watching deliveries and construction. The guided lesson retains its own prompts. Live feedback on the new hand and the smallest text at laptop size is pending.
 
 - Some edges can still shimmer. In the fixed-time sample, rapid changes were less common in motion and slightly more common during pause. Check real display behavior separately. Fine renders at 125% per dimension and can cost performance. Picture and automatic pause settings last for the session.

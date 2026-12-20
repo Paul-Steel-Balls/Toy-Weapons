@@ -1,12 +1,14 @@
 # Toy Weapons | The Last Seed
 
-[Download the Windows playtest](https://github.com/Paul-Steel-Balls/Toy-Weapons/releases/download/playtest-18/ToyWeapons-Windows-18.zip)
+[Download the Windows playtest](https://github.com/Paul-Steel-Balls/Toy-Weapons/releases/download/playtest-19/ToyWeapons-Windows-19.2.zip)
 
 1. Download the Windows ZIP above.
 2. Choose **Extract All** on the ZIP.
 3. Open **ToyWeapons.exe** and choose **Starfall Run**.
 
 Pick a Maker. Keep each card you earn. Win three duels in a row.
+
+**Watch the village.** Pick Briar and press **T** to pause. Press **H** to hide the interface. Try **2** for rain and **6** for fruit. Switch with **Tab** and press **4** for the Chorus. Wait for the hearts. Press **H** to see your hand again and **Space** to let the builders work.
 
 **Want time to think?** Press **T** to pause now and at each refill. Play your cards while paused. Press **Space** to continue.
 

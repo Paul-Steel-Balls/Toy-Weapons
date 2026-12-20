@@ -2,17 +2,17 @@
 
 ## Current milestone
 
-Checkpoint 18 connects a card's price to the village and score. Start Starfall Run as Briar and press T. Hover Sweet Rain, play it, then hover Sunfruit. Check the surplus, Pip refund and any star before clicking. After playing Chorus on Sable, return to Luma and hover the spent cards. Windows release target is playtest-18.
+Checkpoint 19 adds field growth, animated construction, villager reactions and a celebration above the scoring world. Test as Briar in Village. T pauses, H hides the interface, then try 2, 6, Tab and 4. The public target is playtest-19 with the Windows 19.2 ZIP.
 
-Latest verified game commit: `d898d7428927d4cc5806a4b9bc3dd0b4e1877ccb`
+Latest verified game commit: `e7220be4b4545fbcc3254e5f72892cbaa7b85031`
 
 This identifies the tested gameplay revision. Documentation commits can follow it. Check the current tip with `git log -1 --oneline`, `git status -sb` and `git ls-remote origin refs/heads/main` before publishing. Preserve any local work.
 
 ## Status and next action
 
-- Unreal 5.9 editor and Shipping builds passed. Inspected 58-scene capture sets on RX 7700 XT and checked the Windows ZIP at three resolutions. See PROGRESS.md for card tests and the release digest. Verify live main and the public release before reporting publication.
+- Editor and Shipping passed. After an interrupted session we restaged and verified the Windows 19.2 archive. Ignore 19 and 19.1. Checked 65 editor and 65 standalone scenes. See PROGRESS.md for evidence and digest. Check live main and the published asset before reporting availability.
 - Keep Saved/SaveGames/Starfall16.sav and its journal version. Saves stay with the installation. Keep automation separate. Read DEVELOPMENT.md before changing the game loop.
-- Next watch a player predict Sunfruit before clicking and identify what changed after a rapid sequence. Consider a visible link from timber to the next house and food to the next delivery. Preserve the low-reading hand and both win routes. Check paused shimmer, physical display pacing, speakers, mouse and laptop play. Keep the current balance until more live runs.
+- Next observe whether a player can recognize a conversion, a harvest, the next house and a star with the interface hidden. Check small screens, physical input, speakers and frame pacing. Keep the current scoring and timing for comparison.
 - No owner action required. Leave local editor settings and launcher formatting untouched. Review local configuration before archiving. Use a clean checkout for continuity and source recovery if the editor added machine-specific settings. The owner confirmed public GitHub distribution. Publish only the reviewed project and its Windows playtest ZIP. Keep generated files out of source history.
 
 ## Resume

@@ -1,5 +1,13 @@
 # Progress | 2026-12-19
 
+## Checkpoint 19 - Living harvest
+
+Game revision e7220be4b4545fbcc3254e5f72892cbaa7b85031. Windows 19.2 ZIP SHA-256 e39fd769858f0f9fd339f22fc07d35907179028062f2272cea5d4a95195a18fc.
+
+- The rules suite passed including two-world scoring, overlapping gifts, shielded followers, 366 legal card outcomes and 96 journeys. The editor and Shipping builds passed on UE 5.9. Inspected scenes with and without the HUD. Moved the harvest result and star to keep both visible. Stereo mix 52.01 seconds at 48 kHz, peak 2654.
+- After an interrupted session the 19.1 ZIP was unreadable and the staged executable failed comparison. Git objects verified. Restaged from the compiled game. Use only 19.2 for release. Verified 27 textures, all 20 archive files, 65 editor scenes at 1440x900 and 65 packaged scenes at 1280x720. The separate silent reel exported 312 frames. Defer other physical display and laptop checks.
+- The release keeps all saved user runs and machine-local settings outside Git. Confirm the published asset digest and live branch and tag before reporting success.
+
 ## Checkpoint 18 - Cards and resources
 
 Game revision d898d7428927d4cc5806a4b9bc3dd0b4e1877ccb. Windows ZIP SHA-256 74f06cd3aa10b7cc99acce119dd8f29162fde96cd2c2a6391b5974ee3980369a.

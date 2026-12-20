@@ -2,6 +2,10 @@
 
 Newest first. See PROGRESS.md for validation evidence and DECISIONS.md for reasoning.
 
+## Checkpoint 19
+
+Watch crops grow in the rain, surplus fruit become ideas, and timber build the next home. New followers answer with hearts. Earn a star to see the village celebrate.
+
 ## Checkpoint 18
 
 See what a card costs, where its gifts land and when surplus food earns ideas. Revisit spent cards through the current round, including after Continue. The Windows playtest is public.
